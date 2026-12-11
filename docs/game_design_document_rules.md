@@ -21,18 +21,18 @@ Each player deploys unit cards onto four distinct horizontal rows representing E
 3. **Pure Theory & Information (*Théorie Pure & Information*)** — Mathematics, climate modeling, Shannon information theory, and epistemology.
 4. **Economy & Philosophy (*Économie & Philosophie*)** — Ecological economics, ethics of responsibility, and ancestral/spiritual stewardship traditions.
 
-### B. Best-of-Three Rounds & Finite Hand Sobriety
-* Each player begins the match with **2 Vitality Gems** and draws **10 cards** for the **entire match** (no automatic hand refill between rounds).
-* Players alternate playing **1 card per turn** or **Passing** the round.
-* When both players pass, the player with the highest total **Rigor / Impact Power** across all three rows wins the round; the loser loses 1 Vitality Gem.
+### B. Best-of-Three Rounds, Finite Hand Sobriety & Formal Termination
+* **Regulated 10-Card Draw**: Each player begins the match with **2 Vitality Gems** and draws **10 cards** for the **entire match** (regulated mulligan guaranteeing $\ge 8$ units and $\le 2$ `planetary_boundary` spells in the opening hand; no automatic hand refill between rounds).
+* **Turn Loop & Auto-Pass**: Players alternate playing **1 card per turn** or **Passing** the round. Any side reaching `0` cards in hand automatically passes (including at the start of a subsequent round).
+* **Scoring, Ties & Draw Termination**: When both players pass, the player with the highest total **Rigor / Impact Power** across all **four** rows (plus round `entropyScore`) wins the round; the loser loses 1 Vitality Gem. On an **exact score tie**, **both sides lose 1 Vitality Gem**—guaranteeing strict termination in **2 or 3 rounds maximum** (yielding a Match Draw ~3% of the time when both reach `0` gems simultaneously).
 * **Strategic Sobriety**: Overcommitting all high-power cards in Round 1 leaves you defenseless in Rounds 2 and 3. Passing strategically to bait opponent resources is the hallmark of mastery.
 
-### C. Card Categories & Spell Resolution
-Every card in the 200-card database belongs to one of four functional types:
-1. **Scientist (`scientist`)**: Real historical or contemporary researchers (Nobel Laureates, Fields Medalists, IPCC authors, Earth system pioneers). Many carry **Hero** immunity or passive **Synergy/Entanglement** auras.
-2. **Process / System (`process`)**: Concrete physical, industrial, or ecological infrastructures (e.g., *Deep-Sea Carbon Sink*, *Agroecology*, *Tar Sands Megaproject*, *Fast Fashion Supply Chain*).
-3. **Spell (`spell`)**: Instant policy breakthroughs, scientific discoveries, or climate tipping points (e.g., *Montreal Protocol*, *Permafrost Methane Burst*). Spells trigger immediately upon play and go to the discard pile without occupying a board row.
-4. **Planetary Boundary (`boundary`)**: Persistent environmental conditions affecting both sides of a specific row (reducing non-Hero units to `2` Power until purified).
+### C. Card Categories & Asymmetric Crisis Resolution
+Every card in the **340-card database (170 Regenerators vs. 170 Destroyers)** belongs to one of four functional types:
+1. **Scientist (`scientist`)**: Real historical or contemporary researchers (Nobel Laureates, Fields Medalists, IPCC authors, Earth system pioneers) and ancestral stewardship traditions. Many carry **Hero** immunity or passive **Synergy/Entanglement** auras.
+2. **Process / System (`process`)**: Concrete physical, industrial, institutional, or ecological infrastructures (e.g., *Carbon Lock-In*, *Petrodollar Architecture*, *Agroforestry*, *Tar Sands*).
+3. **Spell / Planetary Boundary (`spell` / `planetary_boundary`)**: Instant treaties, breakthroughs, or planetary tipping points.
+   * **Thermodynamic Irreversibility & Externalization**: Casting a Crisis Spell immediately grants **`+4` Irreversible Entropy points (`entropyScore`)** to its caster for the remainder of the round (persisting even if the crisis is later purified, modeling irreversible cumulative emissions). While active on an unshielded row, non-Hero **Regenerator** units drop to a base cap of `2` Power, whereas non-Hero **Destroyer** units externalize the shock (`+1` Crisis Speculation Power).
 
 ### D. Active Keywords & Mechanics
 | Keyword ID | In-Game Effect | Scientific Principle Represented |
@@ -43,24 +43,25 @@ Every card in the 200-card database belongs to one of four functional types:
 | `row_morale` | Grants `+2` Power to all other allied units on the same row. | Interdisciplinary scientific collaboration & phase-transition synergy. |
 | `quantum_bond` | Gains `+5` Power if at least one other unit is present on the same row. | Quantum entanglement / Jevons rebound coupling depending on faction. |
 | `draw_one` | Immediately draw `1` extra card from your reserve deck. | Empirical breakthroughs & ice-core/field data discovery. |
-| `shield_row` | Protects all units on its row from cognitive/environmental crises. | Peer-review rigor & percolation thresholds against disinformation. |
-| `scorch_max` | Destroys the strongest non-Hero card on the opponent's board (`Power >= 9`). | Second Law of Thermodynamics (entropy penalizes unsustainable excess). |
-| `crisis_biosphere` | Reduces base Power of all non-Hero units on Biosphere rows to `2`. | Biodiversity collapse, ocean acidification & climate extremes. |
-| `crisis_matter` | Reduces base Power of all non-Hero units on Matter & Energy rows to `2`. | Fossil depletion, EROI decline & resource scarcity. |
-| `crisis_theory` | Reduces base Power of all non-Hero units on Pure Theory rows to `2`. | Manufactured doubt & algorithmic disinformation fog. |
+| `shield_row` | Immunizes all allied units on its row (any of the 4 rows) against Planetary Crises. | Peer-review rigor, agroclimatic resilience, or corporate/legal shielding. |
+| `scorch_max` | Destroys the opponent non-Hero unit with highest **effective** Power (`>= 9`, random tie-break). | Second Law of Thermodynamics (entropy penalizes unsustainable excess). |
+| `crisis_biosphere` | `+4` round entropy to caster; unshielded non-Hero Regenerators -> `2`, Destroyers -> `+1` on Biosphere. | Biodiversity collapse, ocean acidification & climate extremes. |
+| `crisis_matter` | `+4` round entropy to caster; unshielded non-Hero Regenerators -> `2`, Destroyers -> `+1` on Matter & Energy. | Fossil depletion, thermal shocks & resource scarcity. |
+| `crisis_theory` | `+4` round entropy to caster; unshielded non-Hero Regenerators -> `2`, Destroyers -> `+1` on Pure Theory. | Manufactured doubt, deepfakes & algorithmic disinformation fog. |
+| `crisis_economy` | `+4` round entropy to caster; unshielded non-Hero Regenerators -> `2`, Destroyers -> `+1` on Economy & Philosophy. | Deregulation shocks, debt austerity & market externalization. |
 
 ---
 
-## 3. Booster Pack & Collection System (Pokémon TCG Layer)
-Players expand their collection by opening **5-Card Planetary Booster Packs**:
+## 3. Booster Pack & Procedural Audio System (Pokémon × Hearthstone Layer)
+Players expand their collection by opening **5-Card Planetary Booster Packs** featuring face-down rarity hover auras, a **950 ms 3D 180° card-flip reveal**, and a **zero-dependency procedural WebAudio synthesizer** (`soundEngine.js`):
 * **Slots 1 & 2**: Common (`common`) — Foundational processes, field instruments, and everyday industrial/ecological forces.
 * **Slots 3 & 4**: Rare (`rare`) — Specialized researchers, regional ecosystems, and targeted policy/extractive spells.
-* **Slot 5**: Epic (`epic`) or Nobel/Tipping Point Legendary (`legendary`) — Paradigm-shifting scientists (Curie, Grothendieck, Rockström, Arrhenius, Meadows) or global tipping-point spells.
+* **Slot 5**: Epic (`epic`) or Nobel/Systemic Legendary (`legendary`) — Paradigm-shifting scientists (Curie, Grothendieck, Rockström, Arrhenius, Meadows) or systemic lock-in bosses.
 
 ---
 
-## 4. The 320+ Card Set Architecture (13 Booster Expansions)
-The card database (`generatedCards.js` + `expansion_300_cards.js`) contains **321 complete bilingual cards (FR/EN)** structured into 13 thematic sets:
+## 4. The 340-Card Symmetric Set Architecture (170 vs. 170 • Verified Monte-Carlo Balance)
+The card database (`baseDeck.js` + `generatedCards.js` + `expansion_300_cards.js` + `destroyers_15_bosses.js`) contains **340 complete bilingual cards (170 Regenerators vs. 170 Destroyers, mean unit Power 9.39 vs. 9.36)** calibrated via an in-app **1,000-match Monte-Carlo simulator** (**~48.5% Regenerators / ~48.5% Destroyers / ~3.0% Draw**), structured across thematic sets including 15 impersonal Systemic Lock-In Bosses:
 1. **Set 01**: *Climate Change & Radiative Forcing*
 2. **Set 02**: *Biosphere Integrity & Sixth Extinction*
 3. **Set 03**: *Biogeochemical Flows (Nitrogen & Phosphorus)*

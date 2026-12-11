@@ -1,1 +1,69 @@
 @import "tailwindcss";
+
+/* Perspective & Flip 3D lent à 180° style Hearthstone */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+.booster-flip-inner {
+  transition: transform 950ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+/* Halo de rareté au survol d'une carte face cachée (style Hearthstone) */
+.glow-common:hover {
+  box-shadow: 0 0 22px rgba(148, 163, 184, 0.45);
+}
+.glow-rare:hover {
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.7);
+}
+.glow-epic:hover {
+  box-shadow: 0 0 32px rgba(192, 132, 252, 0.8);
+}
+.glow-legendary:hover {
+  box-shadow: 0 0 40px rgba(251, 191, 36, 0.95), 0 0 14px rgba(245, 158, 11, 0.8);
+}
+
+/* Animations d'impact sur le plateau de Duel */
+@keyframes cardDeployPop {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.88);
+  }
+  70% {
+    transform: translateY(-3px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-card-deploy {
+  animation: cardDeployPop 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes scorchShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-1deg); }
+  40% { transform: translateX(6px) rotate(1deg); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.animate-scorch-shake {
+  animation: scorchShake 480ms ease-in-out;
+}

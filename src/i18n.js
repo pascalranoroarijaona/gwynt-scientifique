@@ -1,6 +1,7 @@
 // src/i18n.js
 import { GENERATED_TRANSLATIONS_EN } from './data/generatedTranslationsEn';
 import { EXPANSION_300_EN } from './data/expansion_300_en';
+import { DESTROYERS_15_BOSSES_EN } from './data/destroyers_15_bosses';
 
 export const UI_TEXT = {
   fr: {
@@ -11,7 +12,8 @@ export const UI_TEXT = {
       forge: 'Forger une Carte',
       duel: 'Duel Gwynt',
       print: 'Imprimer (École)',
-      rules: 'Règles & Guide'
+      rules: 'Règles & Guide',
+      demo: 'Démo & Balance'
     },
     manifestoTitle: 'Rappeler à Geralt et aux Pokémon qui sont les vrais Boss sur Terre',
     manifestoBody:
@@ -124,13 +126,14 @@ export const UI_TEXT = {
   },
   en: {
     subtitleTag: 'Earth’s True Bosses',
-    headerDesc: 'French Nobel Laureates, Fields Medalists & Planetary Boundaries Sentinels',
+    headerDesc: 'Nobel Laureates, Fields Medalists & Planetary Boundaries Sentinels',
     tabs: {
       collection: 'Codex & Deck',
       forge: 'Card Forge',
       duel: 'Gwent Duel',
       print: 'Print (A4 Sheet)',
-      rules: 'Rules & Guide'
+      rules: 'Rules & Guide',
+      demo: 'Demo & Balance'
     },
     manifestoTitle: 'Reminding Geralt and Pokémon Who the Real Bosses on Earth Are',
     manifestoBody:
@@ -347,7 +350,7 @@ export const CARD_TRANSLATIONS_EN = {
     planetaryWarning: 'First green presidential candidate in 1974: warned live on TV about freshwater and soil depletion.',
     quote: 'We are heading toward famine and climate chaos if we continue this waste.'
   },
-  'ranaorette-pascal': {
+  'ranaora-pascal': {
     years: 'Born 1987',
     discipline: 'Nashian Aquapoetry & Satoshi Thermodynamics',
     abilityName: 'Reality of the World',
@@ -530,7 +533,12 @@ Object.assign(CARD_TRANSLATIONS_EN, {
   }
 });
 
-Object.assign(CARD_TRANSLATIONS_EN, GENERATED_TRANSLATIONS_EN, EXPANSION_300_EN);
+Object.assign(
+  CARD_TRANSLATIONS_EN,
+  GENERATED_TRANSLATIONS_EN,
+  EXPANSION_300_EN,
+  DESTROYERS_15_BOSSES_EN
+);
 
 export function localizeCard(card, lang = 'fr') {
   if (!card || lang !== 'en') return card;
