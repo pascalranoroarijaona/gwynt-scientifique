@@ -351,13 +351,13 @@ export const EXPANSION_300_EN = {
     "quote": "Stop financing the destruction of our own future."
   },
   "econ-reg-17": {
-    "name": "Thermal Cogeneration & Grid Demand-Response",
-    "years": "Applied Thermodynamics",
-    "discipline": "Waste Heat Recovery & Renewable Curtailment Absorption",
-    "abilityName": "Dual Electro-Thermal Use (Useful Joule Heating)",
-    "abilityEffect": "ENTANGLEMENT: +5 if an ally is on Matter & Energy. Replaces fossil boilers with recovered compute heat.",
-    "planetaryWarning": "Thermodynamically sound when displacing fossil heat and absorbing curtailed renewables, though constrained by chip e-waste and lower COP than heat pumps.",
-    "quote": "In thermodynamics, no calorie should be rejected without performing useful work."
+    "name": "Cogenerative Proof-of-Work (Regenerative PoW)",
+    "years": "Thermodynamics & Consensus",
+    "discipline": "Compute Heat Recovery, Hydroponics & Grid Balancing",
+    "abilityName": "Dual Cryptographic & Thermal Work (Useful Joule Heating)",
+    "abilityEffect": "ENTANGLEMENT: +5 if an ally is on Economy & Philosophy. Absorbs curtailed renewables while heating water and indoor crops.",
+    "planetaryWarning": "Coupling SHA-256 compute with grid demand-response, flared-methane mitigation, and hydroponic heating turns raw electricity burn into circular symbiosis.",
+    "quote": "In thermodynamics, every joule of consensus can warm and nourish life rather than dissipate as waste."
   },
   "econ-reg-16": {
     "name": "Energy & Farm Cooperatives",
