@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+**/.DS_Store
+*.docx
+dist/
+node_modules/
