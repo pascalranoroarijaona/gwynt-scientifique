@@ -108,7 +108,7 @@ Chaque camp déploie ses cartes sur quatre lignes représentant les systèmes co
         ├── generatedTranslationsEn.js# Traductions anglaises des 200 cartes de base
         ├── expansion_300_cards.js    # Extension +100 cartes (Physique, Économie, Philosophie, Sagesses)
         └── expansion_300_en.js       # Traductions anglaises de l'extension
-
+```
 --- 
 
 ## 🛠️ Installation & Développement Local
