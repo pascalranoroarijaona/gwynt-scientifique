@@ -26,3 +26,11 @@ dist-ssr
 *.docx
 dist/
 node_modules/
+
+# Secrets & variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Planches brutes 5x5 haute définition (on ne commit que public/cards/*.webp)
+scripts/mosaics_raw/*.png

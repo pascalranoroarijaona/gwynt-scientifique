@@ -2,6 +2,7 @@
 import { Globe, Atom, Compass, Scale, AlertTriangle } from 'lucide-react';
 import { EXPANSION_CARDS } from './cards';
 import { DESTROYERS_15_BOSSES } from './destroyers_15_bosses';
+import { GENERATED_CARD_IMAGES } from './generatedCardImages';
 
 export const INITIAL_CARDS = [
   {
@@ -504,10 +505,9 @@ function balanceDestroyerCard(card, index = 0) {
     return { ...card, power: basePower };
   }
 
-  // 1. Alignement des 30 Sorts de Crise sur les 4 LIGNES (évite d'avoir 21 sorts redondants sur Biosphère !)
+  // 1. Alignement des 30 Sorts de Crise sur les 4 lignes SANS écraser la vraie description scientifique !
   if (card.row === 'planetary_boundary') {
     let nextSpellMechanic = card.mechanic;
-    let nextSpellEffect = card.abilityEffect || '';
 
     if (
       card.id === 'econ-des-spl-01' ||
@@ -515,23 +515,16 @@ function balanceDestroyerCard(card, index = 0) {
       (card.mechanic === 'crisis_biosphere' && index % 4 === 0)
     ) {
       nextSpellMechanic = 'crisis_economy';
-      nextSpellEffect =
-        'SORT DE CRISE ÉCONOMIQUE : Réduit à 2 les unités adverses non-Héros sur Économie & Philosophie (+4 Choc Irréversible).';
     } else if (card.mechanic === 'crisis_biosphere' && index % 4 === 1) {
       nextSpellMechanic = 'crisis_matter';
-      nextSpellEffect =
-        'SORT DE CRISE MATÉRIELLE : Réduit à 2 les unités adverses non-Héros sur Matière & Énergie (+4 Choc Irréversible).';
     } else if (card.mechanic === 'crisis_biosphere' && index % 4 === 2) {
       nextSpellMechanic = 'crisis_theory';
-      nextSpellEffect =
-        'SORT DE CRISE COGNITIVE : Réduit à 2 les unités adverses non-Héros sur Théorie Pure (+4 Choc Irréversible).';
     }
 
     return {
       ...card,
       power: 0,
-      mechanic: nextSpellMechanic,
-      abilityEffect: nextSpellEffect
+      mechanic: nextSpellMechanic
     };
   }
 
@@ -541,41 +534,27 @@ function balanceDestroyerCard(card, index = 0) {
 
   let nextPower = basePower;
   let nextMechanic = card.mechanic || 'none';
-  let nextEffect = card.abilityEffect || '';
 
-  // 2. Alignement des Unités par Type & Ligne (Force moy. ~9.40, Pioche, Boucliers & Héros Systémiques)
+  // 2. Alignement des Forces & Mécaniques SANS altérer abilityEffect ni abilityName d'origine !
   if (nextMechanic === 'none') {
     if (card.distinction === 'Lobby Fossile') {
       nextMechanic = 'draw_one';
       nextPower = 9;
-      if (!nextEffect.includes('Pioche')) {
-        nextEffect = `LOBBYING : Piochez 1 carte. ${nextEffect}`;
-      }
     } else if (basePower >= 9) {
-      // Les grosses structures extractives deviennent des Héros d'Inertie (immunisées à Carnot comme les Nobel)
       nextMechanic = 'hero';
       nextPower = 12;
-      nextEffect = `INERTIE SYSTÉMIQUE (HÉROS) : Insensible aux crises et destructions. ${nextEffect}`;
     } else if (card.rarity === 'rare' && index % 2 === 0) {
       nextMechanic = 'shield_row';
       nextPower = 9;
-      if (!nextEffect.includes(' Protège')) {
-        nextEffect = `VERROU SYSTÉMIQUE : Protège sa ligne contre les Crises. ${nextEffect}`;
-      }
     } else if (card.rarity === 'rare') {
       nextMechanic = 'draw_one';
       nextPower = 9;
-      if (!nextEffect.includes('Pioche')) {
-        nextEffect = `CRÉDIT EXTRACTIF : Piochez 1 carte. ${nextEffect}`;
-      }
     } else if (index % 3 === 0) {
       nextMechanic = 'row_morale';
       nextPower = 8;
-      nextEffect = `EFFET D'ÉCHELLE : +2 aux alliés de la ligne. ${nextEffect}`;
     } else if (index % 3 === 1) {
       nextMechanic = 'quantum_bond';
       nextPower = 8;
-      nextEffect = `EFFET REBOND : +5 si un autre extracteur est sur la ligne. ${nextEffect}`;
     } else {
       nextPower = 9;
     }
@@ -588,8 +567,7 @@ function balanceDestroyerCard(card, index = 0) {
   return {
     ...card,
     power: nextPower,
-    mechanic: nextMechanic,
-    abilityEffect: nextEffect
+    mechanic: nextMechanic
   };
 }
 
@@ -609,7 +587,10 @@ export const ALL_BASE_CARDS = [
   ),
   ...EXPANSION_CARDS.map((c, idx) => balanceDestroyerCard(c, idx)),
   ...DESTROYERS_15_BOSSES
-];
+].map((c) => ({
+  ...c,
+  customImage: c.customImage || GENERATED_CARD_IMAGES[c.id] || ''
+}));
 
 export const ROW_META = {
   biosphere: {
