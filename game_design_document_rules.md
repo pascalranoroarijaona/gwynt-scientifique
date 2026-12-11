@@ -1,0 +1,85 @@
+# Gwynt Scientifique : Les Boss de la Terre
+## Game Design Document (GDD), Rules & Technical Architecture
+
+---
+
+## 1. High-Level Concept & Vision
+**Gwynt Scientifique** is a strategic, educational Trading Card Game (TCG) blending the **resource-management tension of Gwent**, the **spell & energy curve of Hearthstone**, and the **collectible booster excitement of Pokémon TCG**—grounded entirely in peer-reviewed Earth System Science, Thermodynamics, and the **9 Planetary Boundaries** (Stockholm Resilience Centre).
+
+Players command one of two asymmetric philosophies across a finite planet:
+1. **The Regenerators (*Les Régénérateurs*)**: Peer-reviewed scientists, climate pioneers, ecological treaties, post-growth economists, and ancestral wisdom traditions (*Wu Wei, Laudato Si', Al-Mizan, Bal Tashchit, Pratītyasamutpāda, Vasudhaiva Kutumbakam, Fihavanana, Ayni, Kut, Ubuntu*) that stabilize planetary boundaries and build long-term systemic resilience.
+2. **The Destroyers (*Les Destructeurs*)**: Strictly impersonal extractive practices, industrial lobbies, economic dogmas (infinite growth, market-only valuation, planned obsolescence), and runaway positive feedback loops—never targeting real individuals—that generate explosive short-term power at the cost of breaching planetary thresholds.
+
+---
+
+## 2. Core Gameplay Mechanics (Gwent × Hearthstone × Pokémon)
+
+### A. The Four-Row Biophysical & Societal Board (Gwent Core)   
+Each player deploys unit cards onto four distinct horizontal rows representing Earth's coupled biophysical and human systems:
+1. **Biosphere & Living Terrain (*Biosphère & Terrain*)** — Ecology, agronomy, biodiversity, oceans, and forests.
+2. **Matter & Energy (*Matière & Énergie*)** — Thermodynamics, physics, chemistry, renewables, thermal cogeneration, and fossil extraction.
+3. **Pure Theory & Information (*Théorie Pure & Information*)** — Mathematics, climate modeling, Shannon information theory, and epistemology.
+4. **Economy & Philosophy (*Économie & Philosophie*)** — Ecological economics, ethics of responsibility, and ancestral/spiritual stewardship traditions.
+
+### B. Best-of-Three Rounds & Finite Hand Sobriety
+* Each player begins the match with **2 Vitality Gems** and draws **10 cards** for the **entire match** (no automatic hand refill between rounds).
+* Players alternate playing **1 card per turn** or **Passing** the round.
+* When both players pass, the player with the highest total **Rigor / Impact Power** across all three rows wins the round; the loser loses 1 Vitality Gem.
+* **Strategic Sobriety**: Overcommitting all high-power cards in Round 1 leaves you defenseless in Rounds 2 and 3. Passing strategically to bait opponent resources is the hallmark of mastery.
+
+### C. Card Categories & Spell Resolution
+Every card in the 200-card database belongs to one of four functional types:
+1. **Scientist (`scientist`)**: Real historical or contemporary researchers (Nobel Laureates, Fields Medalists, IPCC authors, Earth system pioneers). Many carry **Hero** immunity or passive **Synergy/Entanglement** auras.
+2. **Process / System (`process`)**: Concrete physical, industrial, or ecological infrastructures (e.g., *Deep-Sea Carbon Sink*, *Agroecology*, *Tar Sands Megaproject*, *Fast Fashion Supply Chain*).
+3. **Spell (`spell`)**: Instant policy breakthroughs, scientific discoveries, or climate tipping points (e.g., *Montreal Protocol*, *Permafrost Methane Burst*). Spells trigger immediately upon play and go to the discard pile without occupying a board row.
+4. **Planetary Boundary (`boundary`)**: Persistent environmental conditions affecting both sides of a specific row (reducing non-Hero units to `2` Power until purified).
+
+### D. Active Keywords & Mechanics
+| Keyword ID | In-Game Effect | Scientific Principle Represented |
+| :--- | :--- | :--- |
+| `hero` | Immune to all Planetary Crises and opponent removal spells. | Fundamental physical laws & verified empirical consensus cannot be repealed. |
+| `purify_boost` | Clears all active Planetary Crises and grants `+2` Power to Biosphere allies. | Systemic ecological restoration & holistic Earth-system governance. |
+| `clear_weather` | Immediately removes all active Planetary Boundary crises on the board. | Binding international scientific treaties (e.g., ozone recovery). |
+| `row_morale` | Grants `+2` Power to all other allied units on the same row. | Interdisciplinary scientific collaboration & phase-transition synergy. |
+| `quantum_bond` | Gains `+5` Power if at least one other unit is present on the same row. | Quantum entanglement / Jevons rebound coupling depending on faction. |
+| `draw_one` | Immediately draw `1` extra card from your reserve deck. | Empirical breakthroughs & ice-core/field data discovery. |
+| `shield_row` | Protects all units on its row from cognitive/environmental crises. | Peer-review rigor & percolation thresholds against disinformation. |
+| `scorch_max` | Destroys the strongest non-Hero card on the opponent's board (`Power >= 9`). | Second Law of Thermodynamics (entropy penalizes unsustainable excess). |
+| `crisis_biosphere` | Reduces base Power of all non-Hero units on Biosphere rows to `2`. | Biodiversity collapse, ocean acidification & climate extremes. |
+| `crisis_matter` | Reduces base Power of all non-Hero units on Matter & Energy rows to `2`. | Fossil depletion, EROI decline & resource scarcity. |
+| `crisis_theory` | Reduces base Power of all non-Hero units on Pure Theory rows to `2`. | Manufactured doubt & algorithmic disinformation fog. |
+
+---
+
+## 3. Booster Pack & Collection System (Pokémon TCG Layer)
+Players expand their collection by opening **5-Card Planetary Booster Packs**:
+* **Slots 1 & 2**: Common (`common`) — Foundational processes, field instruments, and everyday industrial/ecological forces.
+* **Slots 3 & 4**: Rare (`rare`) — Specialized researchers, regional ecosystems, and targeted policy/extractive spells.
+* **Slot 5**: Epic (`epic`) or Nobel/Tipping Point Legendary (`legendary`) — Paradigm-shifting scientists (Curie, Grothendieck, Rockström, Arrhenius, Meadows) or global tipping-point spells.
+
+---
+
+## 4. The 320+ Card Set Architecture (13 Booster Expansions)
+The card database (`generatedCards.js` + `expansion_300_cards.js`) contains **321 complete bilingual cards (FR/EN)** structured into 13 thematic sets:
+1. **Set 01**: *Climate Change & Radiative Forcing*
+2. **Set 02**: *Biosphere Integrity & Sixth Extinction*
+3. **Set 03**: *Biogeochemical Flows (Nitrogen & Phosphorus)*
+4. **Set 04**: *Ocean Acidification & Marine Carbon Pump*
+5. **Set 05**: *Land-System Change & Deforestation*
+6. **Set 06**: *Freshwater Change & Global Hydrological Cycle*
+7. **Set 07**: *Stratospheric Ozone Depletion*
+8. **Set 08**: *Atmospheric Aerosol Loading*
+9. **Set 09**: *Novel Entities (Plastics, PFAS & Synthetic Toxins)*
+10. **Set 10**: *Thermodynamics, Energy Transition & Circular Low-Tech*
+11. **Set 11**: *Fundamental Physics, Relativity & Information Theory* (Einstein, Vernadsky, Mendeleev, Shannon, Tao, Lobachevsky, Pasterski, Korolev, Klein, Vopson)
+12. **Set 12**: *Ecological Economics, Philosophy & Thermodynamic Cogeneration* (Parrique, Marx, Polanyi, Jonas, Illich, Gorz, Thoreau, Weil, Keynes, Schumacher vs. impersonal market dogmas)
+13. **Set 13**: *Ancestral & Spiritual Stewardship Traditions* (Taoism/Wu Wei, Catholic/Laudato Si', Islamic/Al-Mizan, Orthodox/Sobornost, Jewish/Bal Tashchit & Shmita, Buddhist/Interbeing, Hindu/Vasudhaiva Kutumbakam, Malagasy/Fihavanana, Andean/Ayni, Turko-Mongol/Kut, Bantu/Ubuntu, Haudenosaunee/7th Generation, Shinto, Aboriginal/Caring for Country, Polynesian/Rahui, Jain/Aparigraha)
+
+---
+
+## 5. Developer Handoff & Scaling Roadmap
+For a freelance React / Full-Stack Game Developer taking this prototype to production:
+1. **Data Pipeline**: Edit `cards-master.csv` in any spreadsheet editor and run `node generate-cards.mjs` to rebuild `src/data/generatedCards.js` and `src/data/generatedTranslationsEn.js`.
+2. **Multiplayer Architecture**: Move `gameState` resolution (`applyCardEffect`, `computeSideScores`) into a lightweight Node.js / Colyseus or Supabase Realtime server so two students or classes can duel live with server-validated decks.
+3. **Custom Artwork Pipeline**: Replace procedural SVG emblems (`ScientificArtwork`) with commissioned public-domain/illustrated portraits mapped by `card.id` in `/public/cards/{id}.webp`, keeping the procedural SVG as an automatic fallback.
+4. **Deckbuilder Mode**: Enforce a 25-to-30 card deck limit with a maximum of 4 Gold/Legendary Heroes and a single chosen Faction (`regenerators` or `destroyers`) for ranked matches.
