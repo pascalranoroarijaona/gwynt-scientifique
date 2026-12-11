@@ -1949,28 +1949,51 @@ export default function App() {
             </button>
           </div>
 
-          {/* Modale d'ouverture de Booster style Pokémon */}
+          {/* Modale d'ouverture de Booster style Pokémon (optimisée mobile & desktop) */}
           {boosterPackCards && (
             <div
               onClick={() => setBoosterPackCards(null)}
-              className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col items-center justify-center p-4 overflow-y-auto"
+              className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md overflow-y-auto overscroll-contain p-4 sm:p-6 flex items-start sm:items-center justify-center"
             >
-              <div onClick={(e) => e.stopPropagation()} className="max-w-6xl w-full text-center space-y-4">
-                <h3 className="font-serif text-2xl font-bold text-amber-300">
-                  {lang === 'fr' ? '✨ Booster Planétaire Ouvert !' : '✨ Planetary Booster Opened!'}
-                </h3>
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="max-w-6xl w-full text-center space-y-4 my-auto py-4"
+              >
+                <div className="flex items-center justify-between gap-2 max-w-4xl mx-auto px-1">
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-amber-300">
+                    {lang === 'fr' ? '✨ Booster Planétaire Ouvert !' : '✨ Planetary Booster Opened!'}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setBoosterPackCards(null)}
+                    aria-label={t.close}
+                    className="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-lg flex items-center justify-center shrink-0"
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <p className="text-xs text-slate-400 sm:hidden">
+                  {lang === 'fr'
+                    ? 'Fais défiler vers le bas pour voir les 5 cartes ↓'
+                    : 'Scroll down to view all 5 cards ↓'}
+                </p>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 justify-items-center">
                   {boosterPackCards.map((bCard) => (
                     <HoloCard key={bCard.packUid} card={bCard} lang={lang} />
                   ))}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setBoosterPackCards(null)}
-                  className="px-6 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm"
-                >
-                  {t.close}
-                </button>
+
+                <div className="pt-2 pb-4">
+                  <button
+                    type="button"
+                    onClick={() => setBoosterPackCards(null)}
+                    className="px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-lg"
+                  >
+                    {t.close}
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -2165,7 +2188,7 @@ export default function App() {
           return (
             <div
               onClick={() => setInspectedCard(null)}
-              className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+              className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm overflow-y-auto overscroll-contain flex items-start sm:items-center justify-center p-4"
             >
               <div
                 onClick={(e) => e.stopPropagation()}
