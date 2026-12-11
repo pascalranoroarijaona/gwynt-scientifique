@@ -358,7 +358,7 @@ export const CARD_TRANSLATIONS_EN = {
       'HERO OF THE LITTLE MADAGASCAN KIDS: KMS Complex Thermal Time. Defends a Peaceful Kardashev-I transition. Disciple of John Nash. Decorative Card. Very Hard To Get.',
     planetaryWarning:
       'Better to sunbathe peacefully at 37°C all your life. We can mess around occasionally, just not too long all at once.',
-    quote: 'Explaining joyful coexistence to everyone over a small cocktail.'
+    quote: 'Explaining joyful coexistence to everyone over some Coconut Water and 37°C Sunbathing.'
   },
   'crisis-climate': {
     name: 'Climate Chaos (+2.5 °C)',
