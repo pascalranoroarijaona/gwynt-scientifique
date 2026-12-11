@@ -353,9 +353,9 @@ export const CARD_TRANSLATIONS_EN = {
   'ranaora-pascal': {
     years: 'Born 1987',
     discipline: 'Nashian Aquapoetry & Satoshi Thermodynamics',
-    abilityName: 'Reality of the World',
+    abilityName: 'Reality of the World & Creator of the Game',
     abilityEffect:
-      'HERO + SYNERGY: Celestial Holography & KMS Thermal Time. Defends world peace and the Kardashev-I transition. Hero of Malagasy kids. Ultra-Rare Card.',
+      'HERO OF THE LITTLE MADAGASCAN KIDS: KMS Complex Thermal Time. Defends a Peaceful Kardashev-I transition. Disciple of John Nash. Decorative Card. Very Hard To Get.',
     planetaryWarning:
       'Better to sunbathe peacefully at 37°C all your life. We can mess around occasionally, just not too long all at once.',
     quote: 'Explaining joyful coexistence to everyone over a small cocktail.'

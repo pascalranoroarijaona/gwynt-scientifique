@@ -219,7 +219,7 @@ export const INITIAL_CARDS = [
     power: 7,
     mechanic: 'hero',
     abilityName: 'Réalité du Monde & Créateur du Jeu',
-    abilityEffect: 'HÉROS DES PETITS MALGACHES : Temps Thermique & Planète Kardashev-I. Carte Décorative. Ultra-Rare.',
+    abilityEffect: 'HÉROS DES PETITS MALGACHES : Temps Thermique Complexe & Planète Kardashev-I. Disciple de John Nash. Carte Décorative. Très difficile à obtenir.',
     planetaryWarning: 'On peut déconner de temps en temps, mais pas trop longtemps tous ensemble.',
     quote: 'Explique le bon vivre-ensemble avec un peu de noix de coco et de bronzage à 37°C.',
     holoStyle: 'emerald-earth',
