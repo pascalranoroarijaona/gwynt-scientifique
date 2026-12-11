@@ -2,44 +2,25 @@
 # -*- coding: utf-8 -*-
 """
 scripts/generate_card_mosaics.py
-Génère les 340 illustrations personnalisées de Gwynt Scientifique en grilles 3x3 (ratio 240:145) :
-- Lit TOUS les attributs de chaque carte (FR + traductions EN : name, years, discipline, distinction,
-  row, mechanic, abilityName, abilityEffect, planetaryWarning, quote, holoStyle, emblem).
-- Personnalise chaque peinture : ressemblance authentique du scientifique, artefact exact tiré de
-  sa découverte (abilityName/planetaryWarning/quote), posture liée à son pouvoir (mechanic),
-  architecture liée à sa ligne (row) et palette liée à son holoStyle.
-- Maintient l'ambiance épique "Magic: The Gathering x Majesté Seigneur des Anneaux Solaire Futuriste"
-  tout en interdisant strictement tout texte/étiquette sur l'image.
-- Découpe intelligente NumPy 3x3 (384x232 WebP) + injection directe en Base64 dans generatedCardImages.js.
+Générateur INDIVIDUEL (1 carte = 1 peinture 16:9 dédiée, zéro grille, zéro contamination) :
+- Cache photo persistant (scripts/ref_photos_cache/<id>/) : ne retélécharge JAMAIS si déjà présent !
+- Regard humain naturel & expressif (fini les barres laser X-Men et les têtes d'animaux-totems).
+- Arrière-plans monumentaux style Magic: The Gathering (John Avon / Magali Villeneuve / Seb McKinnon)
+  construits sur mesure depuis tous les attributs de la carte.
+- Feature unitaire : `--card-id dumont-rene` (+ `--custom-note "..."`) pour refaire UNE seule carte en 4s !
+- `--rollback` conservé pour tout purger et réinitialiser generatedCardImages.js à {}.
 """
-
-import os
-import re
-import sys
-import json
-import math
-import time
-import base64
-import hashlib
-import argparse
-from io import BytesIO
-from pathlib import Path
-
-import numpy as np
-from PIL import Image, ImageDraw
-
-from google import genai
-from google.genai import types
 
 # =============================================================================
 # HARD Windows SSL / Certifi Bypass (Must be at the absolute top)
 # =============================================================================
+import os
 import ssl
 import certifi
 
-os.environ['SSL_CERT_FILE'] = certifi.where()
-
+os.environ["SSL_CERT_FILE"] = certifi.where()
 _orig_create_default_context = ssl.create_default_context
+
 
 def _custom_create_default_context(purpose=ssl.Purpose.SERVER_AUTH, *, cafile=None, capath=None, cadata=None):
     if cafile is None:
@@ -51,7 +32,26 @@ def _custom_create_default_context(purpose=ssl.Purpose.SERVER_AUTH, *, cafile=No
         pass
     return context
 
+
 ssl.create_default_context = _custom_create_default_context
+
+import re
+import sys
+import html
+import json
+import time
+import shutil
+import base64
+import hashlib
+import argparse
+import urllib.parse
+import urllib.request
+from io import BytesIO
+from pathlib import Path
+
+from PIL import Image
+from google import genai
+from google.genai import types
 
 # ============================================================================
 # 1. CONFIGURATION & CHEMINS
@@ -62,7 +62,19 @@ SRC_DIR = ROOT_DIR / "src"
 SRC_DATA_DIR = SRC_DIR / "data"
 OUTPUT_CARDS_DIR = ROOT_DIR / "public" / "cards"
 RAW_MOSAICS_DIR = ROOT_DIR / "scripts" / "mosaics_raw"
+# Cache PERSISTANT des photos Web : jamais retéléchargé si déjà présent sur le disque !
+PERSISTENT_REFS_DIR = ROOT_DIR / "scripts" / "ref_photos_cache"
+LEGACY_TEMP_REFS_DIR = ROOT_DIR / "scripts" / "ref_photos_tmp"
 BASE64_JS_OUTPUT = SRC_DATA_DIR / "generatedCardImages.js"
+
+HTTP_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9,fr;q=0.8",
+}
 
 ENV_CANDIDATES = [ROOT_DIR / ".env.local", ROOT_DIR / ".env"]
 
@@ -84,10 +96,7 @@ JS_EN_TRANSLATION_SOURCES = [
 
 DEFAULT_MODEL = "gemini-2.5-flash-image"
 
-GRID_COLS = 3
-GRID_ROWS = 3
-BATCH_SIZE = GRID_COLS * GRID_ROWS  # 9 cartes par planche 3x3 -> 38 planches ultra-précises
-
+# Ratio exact du cadre illustration de HoloCard (240:145 -> 384x232 px)
 TARGET_W = 384
 TARGET_H = 232
 
@@ -125,7 +134,7 @@ def load_gemini_api_key(cli_key: str = "") -> str:
 
 
 # ============================================================================
-# 3. LECTURE COMPLÈTE DES ATTRIBUTS FR + TRADUCTIONS ANGLAISES DE CHAQUE CARTE
+# 3. LECTURE COMPLÈTE DES ATTRIBUTS FR + EN DE CHAQUE CARTE
 # ============================================================================
 
 def extract_field(block: str, field: str) -> str:
@@ -141,12 +150,8 @@ def extract_num_field(block: str, field: str, default: int = 0) -> int:
 
 
 def load_english_translations() -> dict[str, dict]:
-    """Charge les textes anglais (discipline, abilityName, planetaryWarning, quote) par ID."""
     en_map: dict[str, dict] = {}
-    pattern = re.compile(
-        r"""['"]([a-z0-9-]+)['"]\s*:\s*\{([^{}]*?)\}""",
-        re.DOTALL,
-    )
+    pattern = re.compile(r"""['"]([a-z0-9-]+)['"]\s*:\s*\{([^{}]*?)\}""", re.DOTALL)
 
     for filepath in JS_EN_TRANSLATION_SOURCES:
         if not filepath.exists():
@@ -154,7 +159,6 @@ def load_english_translations() -> dict[str, dict]:
         content = filepath.read_text(encoding="utf-8")
         for m in pattern.finditer(content):
             cid, body = m.group(1), m.group(2)
-            # Vérifie que c'est bien une traduction de carte (contient discipline ou abilityName)
             disc = extract_field(body, "discipline")
             ab_name = extract_field(body, "abilityName")
             if not disc and not ab_name:
@@ -172,7 +176,6 @@ def load_english_translations() -> dict[str, dict]:
 
 
 def load_all_cards_from_repo() -> list[dict]:
-    """Extrait l'intégralité des attributs de chacune des 340 cartes et fusionne leur version EN."""
     en_map = load_english_translations()
     seen_ids = set()
     cards = []
@@ -190,7 +193,7 @@ def load_all_cards_from_repo() -> list[dict]:
 
         obj_matches = re.finditer(
             r"\{\s*(?:['\"]?id['\"]?\s*:\s*['\"][^'\"]+['\"])[\s\S]*?\}",
-            content
+            content,
         )
 
         for match in obj_matches:
@@ -255,97 +258,340 @@ def load_all_cards_from_repo() -> list[dict]:
 
 
 # ============================================================================
-# 4. MOTEUR DE PERSONNALISATION VISUELLE PAR ATTRIBUTS DE CARTE
+# 4. CLASSIFICATION HUMAIN vs SCÉNOGRAPHIE & CACHE PHOTO PERSISTANT
 # ============================================================================
 
-# 1. Architecture & royaume selon la LIGNE (row)
-ROW_ARCHITECTURE = {
-    "biosphere": {
-        "regenerators": "Lothlórien-inspired futuristic biosphere sanctuary with living tree-bridges, waterfalls, coral pools, and bioluminescent flora",
-        "destroyers": "scarred industrial wasteland encroaching upon a fragile dying forest edge under ash-filled skies",
-    },
-    "matter_energy": {
-        "regenerators": "Minas Tirith solar-citadel laboratory with towering crystal condensers, brass-and-gold astrolabes, and clean fusion/solar arcs",
-        "destroyers": "Isengard-like colossal dark-steel refinery cavern of roaring furnaces, slag rivers, and high-voltage smokestacks",
-    },
-    "pure_theory": {
-        "regenerators": "Rivendell astral observatory suspended among starry nebulae, floating geometric holographic constellations, and marble arches",
-        "destroyers": "labyrinthine obsidian data-monolith projecting chaotic red glitching fractals and fragmented optical illusions",
-    },
-    "economy_philosophy": {
-        "regenerators": "Numenorean open-air marble council amphitheater harmoniously overgrown with olive trees, terraced gardens, and golden scales of balance",
-        "destroyers": " monolithic gilded brutalist vault-fortress of cold black marble, ticker-light beams, and iron chains draining the earth below",
-    },
-    "planetary_boundary": {
-        "regenerators": "planetary orbital vista of Earth wrapped in a healing emerald-and-gold aurora lattice against deep space",
-        "destroyers": "planetary-scale cataclysm viewed from high altitude as crimson atmospheric shockwaves fracture the horizon",
-    },
+NON_PERSON_NAME_KEYWORDS = (
+    "Tradition ",
+    "Sagesse ",
+    "Wisdom",
+    "Principe de la Septième",
+    "Seventh Generation",
+    "Sort :",
+    "Spell:",
+)
+
+NON_PERSON_IDS = {
+    "crisis-climate",
+    "crisis-entropy",
+    "crisis-fog",
+    "awakening-sobriety",
 }
 
-# 2. Palette lumineuse selon HOLO_STYLE
-HOLO_LIGHTING = {
-    "gold-nobel": "warm Valinor solar-gold god-rays, burnished bronze highlights, and deep sapphire shadows",
-    "prism-fields": "iridescent celestial cyan, ultraviolet starlight, and prismatic diamond refractions",
-    "emerald-earth": "vibrant emerald sunbeams, lush jade bioluminescence, and warm golden dawn mist",
-    "crimson-crisis": "dramatic volcanic crimson rim-lighting, smoldering ember orange, and storm-cloud obsidian",
+DUO_PHOTO_QUERIES = {
+    "masson-delmotte-jouzel": [
+        "Valérie Masson-Delmotte climatologue portrait photo",
+        "Jean Jouzel climatologue portrait photo",
+    ],
+    "reg-041": [
+        "Fritz Haber chemist portrait photo",
+        "Carl Bosch chemist portrait photo",
+    ],
+    "reg-061": [
+        "Roger Revelle oceanographer portrait photo",
+        "Hans Suess physicist portrait photo",
+    ],
 }
 
-# 3. Action magique & mise en scène selon MECHANIC
-MECHANIC_ACTION = {
-    "hero": "standing with commanding mythic majesty, surrounded by an unbreakable golden-runic aura of physical law",
-    "purify_boost": "raising a radiant crystalline staff that banishes dark storm clouds and sends a wave of blooming green life outward",
-    "clear_weather": "parting dark tempest clouds overhead with a beam of pure clarifying starlight, revealing clear blue skies",
-    "scorch_max": "channeling a focused lance of thermodynamic solar judgment that shatters an overheating dark machine in the background",
-    "shield_row": "projecting a translucent hexagonal dome-shield of shimmering geometric runes protecting the realm behind",
-    "quantum_bond": "weaving twin entangled ribbons of glowing quantum light spiraling in a double-helix across the scene",
-    "row_morale": "inspiring luminous harmonic wave-rings that connect surrounding instruments and nature in golden resonance",
-    "draw_one": "peering into a floating holographic orb / crystal lens revealing a hidden cosmic discovery",
-    "crisis_biosphere": "unleashing a tidal shockwave of fire, drought cracks, and bleaching ocean turmoil across the biosphere",
-    "crisis_matter": "erupting with superheated industrial steam, dark oil plumes, and entropic lightning",
-    "crisis_theory": "engulfing the horizon in a blinding vortex of phantom mirrors and static storm clouds",
-    "crisis_economy": "crushing a fragile landscape beneath giant spectral iron gears and collapsing gilded pillars",
-    "none": "depicted in dramatic full-scale environmental action with rich narrative detail",
-}
 
-# 4. Caméras variées déterministes (évite l'effet "photo d'identité répétée")
-CAMERA_COMPOSITIONS = [
-    "dynamic three-quarter waist-up heroic angle looking slightly upward",
-    "cinematic environmental medium shot from the side-front with rich depth of field",
-    "dramatic low-angle mythic framing emphasizing grandeur against the sky",
-    "expressive over-the-shoulder / angled action pose turning toward the viewer while casting",
-    "wide majestic medium-long composition showcasing both the protagonist and vast elemental scenery",
+def is_real_human_card(card: dict) -> bool:
+    cid = card["id"]
+    if cid in NON_PERSON_IDS or card["faction"] == "destroyers":
+        return False
+    if card["row"] == "planetary_boundary" or card["cardType"] in ("spell", "process", "boundary"):
+        return False
+
+    name_fr, name_en = card.get("name", ""), card.get("name_en", "")
+    if name_fr.startswith("Sort") or name_en.startswith("Spell"):
+        return False
+    if "Pierre Rabhi" in name_fr or "Lao Tseu" in name_fr:
+        return True
+    if any(kw in name_fr or kw in name_en for kw in NON_PERSON_NAME_KEYWORDS):
+        return False
+
+    return card["cardType"] == "scientist"
+
+
+def _http_get_bytes(url: str, timeout: float = 6.5) -> bytes:
+    req = urllib.request.Request(url, headers=HTTP_HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def search_web_portrait_urls(query: str, max_urls: int = 10) -> list[str]:
+    urls: list[str] = []
+    seen: set[str] = set()
+
+    def _add(u: str):
+        u = html.unescape(u).strip()
+        if not u.startswith("http"):
+            return
+        low = u.lower()
+        if any(bad in low for bad in ("gstatic.com/images", "favicon", ".svg", "1x1", "pixel", "logo")):
+            return
+        if u not in seen:
+            seen.add(u)
+            urls.append(u)
+
+    # 1. Google Images
+    try:
+        q_enc = urllib.parse.quote_plus(query)
+        g_html = _http_get_bytes(f"https://www.google.com/search?q={q_enc}&tbm=isch&hl=en").decode("utf-8", errors="ignore")
+        for m in re.finditer(r'\["(https?://[^"]+\.(?:jpg|jpeg|png|webp))",\d+,\d+\]', g_html, re.IGNORECASE):
+            _add(m.group(1))
+            if len(urls) >= max_urls:
+                return urls
+    except Exception:
+        pass
+
+    # 2. Bing Images
+    try:
+        q_enc = urllib.parse.quote_plus(query)
+        b_html = _http_get_bytes(f"https://www.bing.com/images/search?q={q_enc}&form=HDRSC2&first=1").decode("utf-8", errors="ignore")
+        for m in re.finditer(r"murl&quot;:&quot;(https?://[^&]+?)&quot;", b_html):
+            _add(m.group(1))
+            if len(urls) >= max_urls:
+                return urls
+    except Exception:
+        pass
+
+    # 3. Wikimedia Commons
+    try:
+        q_enc = urllib.parse.quote_plus(query.replace("scientist portrait photo", "").strip())
+        w_url = (
+            f"https://commons.wikimedia.org/w/api.php?action=query&generator=search"
+            f"&gsrsearch={q_enc}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=512&format=json"
+        )
+        w_data = json.loads(_http_get_bytes(w_url).decode("utf-8", errors="ignore"))
+        for p in w_data.get("query", {}).get("pages", {}).values():
+            for ii in p.get("imageinfo", []):
+                thumb = ii.get("thumburl") or ii.get("url") or ""
+                if thumb:
+                    _add(thumb)
+    except Exception:
+        pass
+
+    return urls[:max_urls]
+
+
+def get_or_download_reference_images(
+    card: dict, max_photos: int = 4, refresh_refs: bool = False
+) -> list[Image.Image]:
+    """
+    Charge les photos de référence depuis le CACHE DISQUE PERSISTANT (`scripts/ref_photos_cache/<id>/`).
+    - S'il y a déjà >= 1 image dans ce dossier (ou dans l'ancien dossier ref_photos_tmp), ZÉRO téléchargement Web !
+    - Tu peux aussi déposer ta propre photo dans `scripts/ref_photos_cache/<card-id>/` et le script l'utilisera directement.
+    """
+    if not is_real_human_card(card):
+        return []
+
+    cid = card["id"]
+    card_cache_dir = PERSISTENT_REFS_DIR / cid
+    card_cache_dir.mkdir(parents=True, exist_ok=True)
+
+    # Migration automatique si des photos existaient déjà dans l'ancien dossier ref_photos_tmp
+    legacy_dir = LEGACY_TEMP_REFS_DIR / cid
+    if legacy_dir.exists() and not any(card_cache_dir.iterdir()):
+        for old_img in legacy_dir.glob("*.*"):
+            shutil.copy2(old_img, card_cache_dir / old_img.name)
+
+    if refresh_refs:
+        for f in card_cache_dir.glob("ref_*.*"):
+            f.unlink()
+
+    cached_files = sorted(
+        [f for f in card_cache_dir.iterdir() if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")]
+    )
+
+    # Si on a déjà des photos sur le disque -> ZÉRO requête Web !
+    if cached_files:
+        loaded = []
+        for f in cached_files[:max_photos]:
+            try:
+                loaded.append(Image.open(f).convert("RGB"))
+            except Exception:
+                pass
+        if loaded:
+            print(f"   📁 [{cid}] {len(loaded)} photo(s) chargée(s) depuis le cache local (0 téléchargement)")
+            return loaded
+
+    # Sinon seulement, on télécharge 3 à 4 portraits une seule fois et on les garde en cache
+    raw_name = card["name"].replace("Sort : ", "").replace("Spell: ", "")
+    clean_person = re.sub(r"\s*\([^)]*\)", "", raw_name).split("—")[0].split("•")[0].strip()
+
+    if cid in DUO_PHOTO_QUERIES:
+        q1, q2 = DUO_PHOTO_QUERIES[cid]
+        u1 = search_web_portrait_urls(q1, max_urls=6)
+        u2 = search_web_portrait_urls(q2, max_urls=6)
+        candidate_urls = [u for pair in zip(u1, u2) for u in pair] + u1[len(u2):] + u2[len(u1):]
+    elif cid == "ranaora-pascal":
+        # Pas de scraping aléatoire si aucune photo perso n'est mise dans ref_photos_cache/ranaora-pascal/
+        return []
+    else:
+        candidate_urls = search_web_portrait_urls(f"{clean_person} scientist portrait photo", max_urls=12)
+
+    loaded_imgs: list[Image.Image] = []
+    idx = 1
+    for url in candidate_urls:
+        if len(loaded_imgs) >= max_photos:
+            break
+        try:
+            raw = _http_get_bytes(url, timeout=5.5)
+            im = Image.open(BytesIO(raw)).convert("RGB")
+            if im.width < 110 or im.height < 110:
+                continue
+            im.thumbnail((512, 512), Image.Resampling.LANCZOS)
+            out_f = card_cache_dir / f"ref_{idx:02d}.jpg"
+            im.save(out_f, format="JPEG", quality=86)
+            loaded_imgs.append(im)
+            idx += 1
+        except Exception:
+            continue
+
+    print(f"   🌐 [{cid}] {len(loaded_imgs)} photo(s) téléchargée(s) et mises en cache permanent")
+    return loaded_imgs
+
+
+# ============================================================================
+# 5. DIRECTION ARTISTIQUE "MAGIC: THE GATHERING" (YEUX NATURELS & GRANDS DÉCORS)
+# ============================================================================
+
+# 12 styles de tenues variés (fini le même plastron métallique cloné sur tout le monde !)
+NOBLE_ATTIRE_STYLES = [
+    "flowing deep-indigo astronomical velvet robes embroidered with fine gold constellation threads",
+    "tailored emerald-and-linen Lothlórien scholar tunic with delicate botanical silver filigree",
+    "regal burgundy-and-bronze Renaissance-futuristic longcoat with high collar and intricate astrolabe clasp",
+    "ivory-and-sapphire silk celestial vestments with subtle woven geometric light-patterns",
+    "weathered expedition cloak of warm russet wool and subtle mithril trim over finely tailored field attire",
+    "opulent forest-green and amber velvet mantle with carved wooden-and-gold botanical brooches",
+    "sleek midnight-teal solarpunk scholar coat accented with warm copper and luminous crystal inlays",
+    "saffron-gold and deep-ocean-blue ceremonial silk robes with flowing sleeves",
+    "charcoal-velvet and silver-thread academic high-mage cape with a subtle luminous prism medallion",
+    "warm ochre and olive-green master-artisan cloak with finely crafted brass instruments at the belt",
 ]
 
-# 5. Surcharges sur-mesure pour les cartes emblématiques (détails intimes de leurs textes !)
-ICONIC_CUSTOM_DETAILS = {
-    "curie-marie": "authentic likeness of Marie Curie in futuristic royal lab-mage vestments, glowing emerald eyes, holding a silver staff cradling two glowing green radium vials",
-    "grothendieck-alexandre": "authentic likeness of Alexandre Grothendieck (shaved head / ascetic sage aura) in Lothlórien-futuristic robes, holding a wooden-and-crystal staff projecting floating algebraic-geometry topos polyhedra over wild olive trees",
-    "carnot-sadi": "authentic likeness of young 19th-century physicist Sadi Carnot in regal gold-trimmed futuristic officer-archmage coat, wielding a staff with a miniature glowing Carnot heat-engine turbine of fire and frost",
-    "lorius-claude": "authentic likeness of glaciologist Claude Lorius in polar fur-and-mithril archmage coat in Antarctica, holding a glowing translucent ice-core cylinder staff and a crystal tumbler with bubbling ancient polar ice cubes",
-    "de-gennes-pg": "authentic likeness of Pierre-Gilles de Gennes, charismatic gaze, holding a staff swirling liquid-crystal droplets and polymer light-ribbons",
-    "duminil-copin-hugo": "authentic likeness of mathematician Hugo Duminil-Copin, wielding a crystal staff lighting up a giant floating 3D percolation lattice threshold",
-    "aspect-alain": "authentic likeness of physicist Alain Aspect (with iconic mustache), holding a twin-photon crystal staff shooting two entangled cyan-and-magenta laser beams across optical prisms",
-    "lhuillier-anne": "authentic likeness of physicist Anne L'Huillier, radiant golden-ruby eyes, wielding a high-harmonic prism staff firing ultra-fast attosecond pulses illuminating orbiting electrons",
-    "masson-delmotte-jouzel": "two allied climate archmages—one woman (Valérie Masson-Delmotte) and one silver-haired man (Jean Jouzel)—standing side-by-side raising ice-core and global-climate-globe staffs dispersing dark storm clouds",
-    "villani-cedric": "authentic likeness of mathematician Cédric Villani wearing his iconic futuristic cravat and a glowing golden spider-brooch on a velvet Elven-archmage coat, conjuring smooth plasma kinetic waves",
-    "duflo-esther": "authentic likeness of Esther Duflo as a compassionate solarpunk sage-mage amidst flourishing village gardens, holding a staff of balanced golden scales and blooming seedlings",
-    "dumont-rene": "authentic likeness of agronomist René Dumont wearing his iconic red sweater beneath an emerald druid-archmage cloak, holding a simple glass of pure water in one hand and a glowing red apple atop his wooden staff",
-    "ranaora-pascal": "charismatic Malagasy-French solar archmage in his late 30s (Ranaora Pascal), warm smile and glowing amber-emerald eyes, futuristic Gondor-meets-tropical-Madagascar robes, holding a crystalline thermodynamic staff and a fresh coconut under a radiant golden Sun above turquoise ocean waves and baobabs",
-    "reg-rockstrom": "authentic likeness of Johan Rockström projecting a glowing circular hologram of the 9 Planetary Boundaries around Earth from his emerald archmage staff",
-    "reg-meadows": "authentic likeness of biophysicist Donella Meadows weaving glowing feedback-loop light curves and resilient forest ecosystems with her crystal scepter",
-    "clim-reg-jancovici": "authentic likeness of Jean-Marc Jancovici as a stern, sharp-eyed thermodynamic archmage in futuristic armor-coat, wielding a blazing physical-accounting staff shattering an illusory smoke-castle while Measuring real kilowatt-hour energy spheres",
-    "bios-reg-zaka": "authentic likeness of agroclimatologist Serge Zaka with beard and warm heroic expression, raising a sun-and-rain shield staff protecting blossoming fruit orchards and vineyards from a heatwave",
-    "phys-reg-01": "authentic likeness of Albert Einstein with iconic wild silver hair as a cosmic archmage bending a glowing spacetime grid and golden photons around his celestial staff",
-    "phys-reg-02": "authentic likeness of bearded biogeochemist Vladimir Vernadsky conjuring a luminous living biosphere and golden noosphere halo around Earth",
-    "phys-reg-03": "authentic likeness of bearded chemist Dmitri Mendeleev orchestrating floating glowing elemental crystals arranged in a celestial periodic constellation",
-    "phys-reg-04": "authentic likeness of Claude Shannon filtering chaotic red static noise into a pure crystalline cyan beam of binary starlight",
-    "reg-161": "authentic likeness of Rachel Carson by a rocky tidal coast, emerald archmage cloak, songbirds and bioluminescent sea life gathering around her protective crystal staff",
-    "reg-022": "authentic likeness of Wangari Maathai in vibrant patterned royal green-and-gold robes, planting a monumental glowing staff that sprouts an entire belt of lush forest trees across Kenyan hills",
+# Grands arrière-plans panoramiques style John Avon / Magali Villeneuve (MTG Lands)
+MTG_GRAND_BACKGROUNDS = {
+    "biosphere": [
+        "vast sun-drenched valley of giant ancient trees, cascading turquoise waterfalls, and distant misty peaks",
+        "luminous coastal sanctuary where wildflower cliffs overlook crystal coral reefs and golden sunrise waves",
+        "majestic terraced botanical gardens bathed in golden-hour sunbeams with birds soaring in the distance",
+        "emerald rainforest canopy pierced by cathedral shafts of warm morning light and rising river mist",
+        "serene alpine meadow and glacial mirror-lake framed by blooming forests and towering snow-capped mountains",
+        "ancient sacred mangrove lagoon glowing with soft turquoise bioluminescence at twilight",
+    ],
+    "matter_energy": [
+        "grand sunlit marble observatory-atrium with towering stained-glass windows, brass astrolabes, and warm sunbeams",
+        "majestic cliffside solar sanctuary above a sea of golden clouds with crystalline light-collectors",
+        "cathedral-like hall of warm copper coils, suspended glass prisms, and gentle arcs of golden starlight",
+        "high mountain astronomical terrace at sunset overlooking dramatic thunderheads and golden horizon light",
+        "grand vaulted alchemical library lit by warm amber lanterns and floating spheres of gentle golden light",
+        "crystalline geothermal sanctuary where warm mineral springs meet sleek golden solarpunk arches",
+    ],
+    "pure_theory": [
+        "open-air marble balcony suspended before a breathtaking starry nebula and golden celestial armillary spheres",
+        "vast luminous library of soaring stone arches, floating geometric polyhedra of soft starlight, and twilight sky",
+        "still twilight mirror-water sanctuary reflecting constellations, aurora ribbons, and delicate geometric light-lines",
+        "high Rivendell-inspired colonnade overlooking infinite starry cosmos and shimmering harmonic wave-patterns",
+        "serene observatory dome open to the Milky Way with subtle translucent mathematical constellations in the air",
+    ],
+    "economy_philosophy": [
+        "sunlit classical marble amphitheater harmoniously intertwined with ancient olive trees and flowing water channels",
+        "peaceful solarpunk hillside town of warm stone, lush rooftop gardens, windmills, and golden afternoon light",
+        "majestic open rotunda overlooking fertile terraced valleys, winding rivers, and balanced golden light",
+        "timeless courtyard sanctuary with a giant ancient banyan/oak tree, warm lantern light, and distant mountains",
+        "harmonious harbor plaza at golden sunrise where sailboats, gardens, and graceful arches meet the sea",
+    ],
+    "planetary_boundary": [
+        "breathtaking orbital vista of planet Earth shining in deep space with delicate atmospheric aurora light",
+        "sweeping high-altitude panorama where Earth's curved blue-and-green horizon meets the starry cosmos",
+    ],
+}
+
+MTG_DESTROYER_BACKGROUNDS = [
+    "vast volcanic industrial basin of towering dark smokestacks, glowing magma fissures, and ash-laden storm clouds",
+    "colossal rust-and-obsidian strip-mine canyon under a dramatic blood-orange eclipse sky",
+    "endless brutalist labyrinth of dark cooling towers and red warning lights beneath turbulent lightning clouds",
+    "scorched cracked-earth wasteland stretching toward a horizon of roaring oil-fire plumes",
+    "storm-battered iron offshore mega-rig surrounded by churning ink-black ocean swells",
+]
+
+HOLO_COLOR_HARMONY = {
+    "gold-nobel": "warm golden-hour sunlight, rich amber highlights, and deep ultramarine sky contrast",
+    "prism-fields": "ethereal twilight sapphire, soft cyan starlight, and delicate violet atmospheric haze",
+    "emerald-earth": "lush emerald foliage tones, warm sunlit gold, and crisp turquoise water reflections",
+    "crimson-crisis": "dramatic chiaroscuro of smoldering ember-crimson, slate grey smoke, and stormy ochre",
+}
+
+# Détails biographiques subtils, naturels et élégants (SANS yeux lasers ni têtes d'animaux !)
+CUSTOM_CARD_ART_DIRECTION = {
+    "curie-marie": (
+        "authentic, dignified portrait of Marie Curie with natural expressive eyes and warm intelligent gaze, "
+        "dressed in dark-sapphire and silver-embroidered velvet scholar robes, holding a delicate glass flask "
+        "emitting a soft, enchanting Cherenkov emerald-turquoise glow that illuminates her hands and face, "
+        "set before a grand vaulted Parisian-meets-Rivendell sunlit stone laboratory with brass electrometer instruments"
+    ),
+    "grothendieck-alexandre": (
+        "authentic, deeply expressive portrait of elder Alexandre Grothendieck (shaved head, gentle piercing natural eyes, ascetic wisdom) "
+        "in a humble yet noble olive-and-linen sage cloak, standing in a sunlit southern-French wild olive grove overlooking misty mountains, "
+        "with a subtle translucent golden geometric topos polyhedron floating softly above his open palm"
+    ),
+    "carnot-sadi": (
+        "authentic portrait of young Sadi Carnot with natural thoughtful eyes, wearing an elegant 19th-century dark-navy and gold-braided "
+        "scholar-officer coat, standing in a grand sunlit hall of gleaming brass thermodynamic cylinders where a gentle swirl of warm golden flame "
+        "and cool blue mist dances in perfect equilibrium"
+    ),
+    "lorius-claude": (
+        "authentic portrait of Claude Lorius with natural warm weathered eyes in a noble fur-trimmed polar expedition coat, "
+        "standing before breathtaking towering sapphire Antarctic glaciers under a soft green-and-violet aurora australis, "
+        "examining a translucent cylinder of ancient Vostok ice sparkling with tiny trapped golden air bubbles"
+    ),
+    "de-gennes-pg": (
+        "authentic portrait of Pierre-Gilles de Gennes (tall lean French physicist, silver-grey hair, clean-shaven—no mustache, warm natural eyes), "
+        "in a refined slate-blue velvet scholar coat, observing shimmering iridescent soap-film and liquid-crystal ribbons floating in sunbeams "
+        "before an open marble archway overlooking the sea"
+    ),
+    "duminil-copin-hugo": (
+        "authentic portrait of curly-haired mathematician Hugo Duminil-Copin wearing his glasses with natural bright friendly eyes, "
+        "in a tailored midnight-blue scholar coat on a Rivendell-like stone terrace, with a delicate glowing 3D honeycomb percolation crystal lattice "
+        "suspended gently in the air beside him against misty mountains"
+    ),
+    "aspect-alain": (
+        "authentic portrait of Alain Aspect with his iconic mustache, glasses, and natural warm intelligent eyes, "
+        "wearing a deep-burgundy and gold-trimmed velvet scholar coat in a grand astronomical optics gallery, "
+        "as two delicate entangled threads of cyan and rose starlight curve gracefully between crystal prisms behind him"
+    ),
+    "lhuillier-anne": (
+        "authentic portrait of Anne L'Huillier wearing her glasses with natural warm radiant eyes, dressed in elegant royal-crimson and gold-embroidered "
+        "velvet robes, standing in a luminous vaulted gallery where a crystal prism splits a sunbeam into delicate ultra-fine golden harmonic light-waves"
+    ),
+    "masson-delmotte-jouzel": (
+        "double portrait of two real French climatologists side-by-side with natural warm expressive eyes—curly-haired Valérie Masson-Delmotte on the left "
+        "and silver-haired Jean Jouzel on the right—in noble emerald-and-silver cloaks atop a sunlit alpine ridge where dark storm clouds part "
+        "to reveal a brilliant blue sky over glaciers and forests"
+    ),
+    "villani-cedric": (
+        "authentic portrait of Cédric Villani with natural expressive eyes, wearing his signature silk lavaliere cravat, small golden spider brooch, "
+        "and a rich plum-velvet Romantic-futuristic coat, standing under a starry astronomical dome where delicate golden kinetic-wave curves shimmer softly"
+    ),
+    "duflo-esther": (
+        "authentic portrait of Esther Duflo with natural warm compassionate eyes, in an emerald-and-gold embroidered cloak, "
+        "standing before a magnificent sunlit golden banyan tree and flourishing terraced village gardens with a subtle golden balance-scale emblem"
+    ),
+    "dumont-rene": (
+        "authentic human portrait of elder French agronomist René Dumont (100% real human face with white hair, wrinkles, and natural passionate eyes—NO animal head!) "
+        "wearing his iconic red knit sweater beneath an open forest-green cloak, holding a simple clear glass of pure water in one hand and a ripe red apple in the other, "
+        "standing before a sweeping sunlit panorama of lush agroforestry orchards and clear flowing streams"
+    ),
+    "ranaora-pascal": (
+        "flattering, majestic Magic: The Gathering portrait of a charismatic 38-year-old Malagasy-French polymath (Ranaora Pascal) with natural warm confident eyes, "
+        "wearing an elegant emerald-and-solar-gold linen-and-leather coastal archmage coat, standing on a panoramic cliff overlooking turquoise tropical ocean waves, "
+        "Nosy Lonjo sugarloaf island, and ancient baobabs at golden sunrise, with a subtle glowing golden thermodynamic sun-astrolabe floating above his palm"
+    ),
 }
 
 
 def strip_card_jargon(text: str) -> str:
-    """Nettoie les termes de règles ('Piochez 1 carte', '+2', 'SORT :') pour ne garder que l'imagerie concrète."""
     cleaned = re.sub(r"^[A-ZÀ-ÖØ-Þ\s\+\-]+:\s*", "", text or "")
     cleaned = re.sub(
         r"\b(Draw \d+[^.]*\.?|Piochez \d+[^.]*\.?|Grants \+\d+[^.]*\.?|Octroie \+\d+[^.]*\.?|Power|Force|non-Hero|non-Héros|row|ligne|card|carte|unit|unité|spell|sort)\b",
@@ -354,15 +600,10 @@ def strip_card_jargon(text: str) -> str:
         flags=re.IGNORECASE,
     )
     cleaned = re.sub(r"\(\d{4}\)", "", cleaned)
-    cleaned = re.sub(r"\s+", " ", cleaned).strip(" .,;:-")
-    return cleaned[:150]
+    return re.sub(r"\s+", " ", cleaned).strip(" .,;:-")[:160]
 
 
 def extract_concrete_props(card: dict) -> str:
-    """
-    Lit discipline_en, abilityName_en, planetaryWarning_en et quote_en pour extraire
-    les objets physiques, animaux, phénomènes ou instruments uniques de la carte !
-    """
     corpus = " ".join([
         card.get("discipline_en", ""),
         card.get("abilityName_en", ""),
@@ -373,292 +614,156 @@ def extract_concrete_props(card: dict) -> str:
 
     props = []
     keyword_visuals = [
-        (("ozone", "cfc", "dobson", "uv-b"), "a shimmering stratospheric ozone shield deflecting harsh ultraviolet rays"),
-        (("coral", "reef", "aragonite", "pteropod"), "vibrant underwater coral reefs and delicate glowing sea-butterfly shells"),
-        (("peatland", "tourbi", "mangrove", "kelp", "seagrass"), "misty ancient carbon-rich wetlands, mangrove roots, and underwater kelp forests"),
-        (("amazon", "flying river", "rainforest", "deforest"), "towering Amazonian canopy releasing luminous 'flying rivers' of mist into the sky"),
-        (("bee", "pollinat", "insect", "butterfly"), "swarms of glowing golden bees and butterflies pollinating blossoms"),
-        (("seed", "svalbard", "legume", "soil", "humus", "mycorrhiz"), "glowing golden seeds, deep living root networks, and bioluminescent mycorrhizal fungi"),
-        (("aquifer", "river", "water", "hydrolog", "irrigation", "subak", "aral"), "terraced water channels, underground crystal aquifers, and flowing river deltas"),
-        (("glacier", "ice", "antarctic", "arctic", "albedo", "permafrost", "amoc"), "towering blue glaciers, polar sea-ice mirrors, and swirling ocean currents"),
-        (("nitrogen", "phosphor", "ammonia", "eutrophic", "alga"), "swirling alchemical nutrient cycles and emerald coastal waters"),
-        (("aerosol", "cloud", "monsoon", "smog", "pm2.5", "soot"), "dramatic atmospheric cloud formations and shafts of sunlight piercing mist"),
-        (("plastic", "pfas", "chemical", "ddt", "lead", "toxic", "e-waste"), "dark toxic crystalline sludge vs. purifying enzymatic light"),
-        (("coal", "oil", "petroleum", "tar sand", "methane", "gas", "bunker", "diesel"), "roaring hydrocarbon pipelines, black smoke plumes, and fiery industrial towers"),
-        (("solar", "photovolt", "wind", "rail", "cogeneration", "cookstove"), "sleek golden solar crystal arrays, futuristic clean electric arches, and warm hearth light"),
-        (("satellite", "orbit", "sputnik", "rocket", "kessler"), "orbital view above Earth's curved glowing horizon with sleek brass-and-crystal satellites"),
-        (("entropy", "thermodynam", "heat", "eroi", "joule"), "swirling golden fire-and-frost energy vortexes and radiant thermodynamic dials"),
-        (("bicycle", "convivial", "workweek", "commons", "cooperat", "jubilee"), "harmonious human-scale solarpunk village plaza with gardens, bicycles, and shared light"),
-        (("whale", "wolf", "shark", "ape", "chimpanzee", "bird", "megafauna", "fish"), "majestic wild animals—birds, forest megafauna, or ocean life—thriving in the scene"),
+        (("ozone", "cfc", "dobson", "uv-b"), "shimmering high-altitude ozone aurora filtering harsh sunlight above stratospheric clouds"),
+        (("coral", "reef", "aragonite", "pteropod"), "sunlit underwater coral reef gardens and delicate translucent sea-butterflies"),
+        (("peatland", "mangrove", "kelp", "seagrass"), "misty emerald mangrove roots, clear coastal lagoons, and swaying underwater kelp"),
+        (("amazon", "flying river", "rainforest", "deforest"), "vast emerald Amazonian rainforest canopy with golden mist rising like flying rivers"),
+        (("bee", "pollinat", "insect", "butterfly"), "wildflowers visited by golden honeybees and butterflies in warm sunlight"),
+        (("seed", "svalbard", "legume", "soil", "humus", "mycorrhiz"), "rich living soil, golden seeds, and softly glowing root networks"),
+        (("aquifer", "river", "water", "hydrolog", "irrigation", "subak", "aral"), "crystal-clear terraced water channels, winding river deltas, and lush riverbanks"),
+        (("glacier", "ice", "antarctic", "arctic", "albedo", "permafrost", "amoc"), "majestic blue-white glaciers, polar sea ice, and deep ocean currents"),
+        (("nitrogen", "phosphor", "ammonia", "eutrophic"), "fertile green watersheds, crystalline minerals, and clear mountain lakes"),
+        (("plastic", "pfas", "chemical", "ddt", "lead", "toxic"), "contrast between dark industrial residue and crystal-clear purified nature"),
+        (("coal", "oil", "tar sand", "methane", "gas", "diesel"), "towering dark iron refineries, glowing furnace smoke, and scorched earth"),
+        (("solar", "photovolt", "wind", "rail", "cogeneration", "cookstove"), "graceful solarpunk architecture, gleaming solar glass panels, and clean electric rail arches"),
+        (("satellite", "orbit", "sputnik", "rocket", "kessler"), "Earth's glowing blue curved horizon seen from orbit with golden brass-and-glass satellites"),
     ]
-
     for keys, visual in keyword_visuals:
         if any(k in low for k in keys):
             props.append(visual)
         if len(props) >= 2:
             break
 
-    # Ajoute le cœur narratif nettoyé de abilityName_en + planetaryWarning_en
     ab_concept = strip_card_jargon(card.get("abilityName_en", ""))
     warn_concept = strip_card_jargon(card.get("planetaryWarning_en", ""))
-    narrative = f"visually depicting {ab_concept} ({warn_concept})" if ab_concept else f"visually depicting {warn_concept}"
-
-    if props:
-        return f"{', '.join(props)}; {narrative}"
-    return narrative
+    detail = f"{ab_concept} — {warn_concept}".strip(" —")
+    return f"{', '.join(props)}; illustrating {detail}" if props else f"illustrating {detail}"
 
 
-def build_personalized_card_scene(card: dict) -> str:
+def build_single_card_prompt(card: dict, has_ref_photos: bool, custom_note: str = "") -> str:
     """
-    Assemble une scène 100% unique pour CHAQUE carte à partir de tous ses attributs !
+    Construit un prompt plein-cadre 16:9 digne d'une illustration Magic: The Gathering :
+    - Vraies personnes : portrait fidèle aux yeux naturels + vêtements nobles variés + paysage/arrière-plan grandiose lié à leur œuvre.
+    - Sorts / Processus / Traditions : pure scénographie grandiose sans aucun visage humain.
     """
     cid = card["id"]
     faction = card["faction"]
     c_type = card["cardType"]
     row = card.get("row") or "biosphere"
     holo = card.get("holoStyle") or "emerald-earth"
-    mechanic = card.get("mechanic") or "none"
 
-    # Choix déterministe d'une composition de caméra variée basée sur le hash de l'ID
-    cam_idx = int(hashlib.md5(cid.encode("utf-8")).hexdigest(), 16) % len(CAMERA_COMPOSITIONS)
-    camera = CAMERA_COMPOSITIONS[cam_idx]
+    h_val = int(hashlib.md5(cid.encode("utf-8")).hexdigest(), 16)
+    color_harmony = HOLO_COLOR_HARMONY.get(holo, HOLO_COLOR_HARMONY["emerald-earth"])
+    props = extract_concrete_props(card)
 
-    arch = ROW_ARCHITECTURE.get(row, ROW_ARCHITECTURE["biosphere"]).get(faction, "majestic landscape")
-    lighting = HOLO_LIGHTING.get(holo, HOLO_LIGHTING["emerald-earth"])
-    action = MECHANIC_ACTION.get(mechanic, MECHANIC_ACTION["none"])
-    specific_props = extract_concrete_props(card)
+    bg_pool = MTG_GRAND_BACKGROUNDS.get(row, MTG_GRAND_BACKGROUNDS["biosphere"])
+    grand_bg = bg_pool[h_val % len(bg_pool)]
+    des_bg = MTG_DESTROYER_BACKGROUNDS[h_val % len(MTG_DESTROYER_BACKGROUNDS)]
+    attire = NOBLE_ATTIRE_STYLES[h_val % len(NOBLE_ATTIRE_STYLES)]
 
-    # 1. Si la carte a un descriptif iconique sur-mesure, on l'enrichit avec le décor et l'éclairage
-    if cid in ICONIC_CUSTOM_DETAILS:
-        return (
-            f"{camera}: {ICONIC_CUSTOM_DETAILS[cid]}, {action}, set in a {arch}, "
-            f"bathed in {lighting} (strictly pure painting, zero text)"
+    extra_directive = f"\nSPECIAL ART DIRECTION NOTE FOR THIS CARD: {custom_note}\n" if custom_note else ""
+
+    # CAS A : VRAIE PERSONNE PHYSIQUE
+    if is_real_human_card(card):
+        framer_list = [
+            "off-center rule-of-thirds medium portrait opening onto a vast sweeping background vista",
+            "cinematic environmental portrait (waist-up) showcasing a breathtaking deep landscape behind them",
+            "majestic three-quarter portrait framed by grand architecture opening onto a panoramic horizon",
+            "narrative medium shot in action amidst a richly detailed natural and scientific sanctuary",
+        ]
+        framing = framer_list[h_val % len(framer_list)]
+        clean_name = card["name_en"].replace("Spell: ", "").replace("Sort : ", "")
+
+        ref_instruction = (
+            "- ATTACHED REFERENCE PHOTOS: Use the attached real photographs to preserve **100% of this person's true, unmistakable human facial likeness** "
+            "(exact facial bone structure, hairstyle, glasses if worn, mustache/beard, age, and warm intelligent human expression). Combine into ONE seamless painting."
+            if has_ref_photos
+            else f"- Depict the recognizable historical likeness of {clean_name} ({card['years_en']})."
         )
 
-    clean_name = card["name_en"].replace("Spell: ", "").replace("Sort : ", "")
-
-    # 2. Cartes Régénérateurs
-    if faction == "regenerators":
-        is_tradition = any(
-            kw in card["name"] or kw in card["name_en"]
-            for kw in ("Tradition", "Sagesse", "Wisdom", "Principle", "Principe", "Laozi", "Lao Tseu", "Rabhi")
-        )
-        if is_tradition:
-            return (
-                f"{camera}: Majestic culturally-authentic sage guardian embodying the spirit of {clean_name} "
-                f"({card['discipline_en']}), wearing ornate ancestral-meets-futuristic-Elven vestments, "
-                f"glowing serene eyes, wielding a sacred ceremonial staff, {action}, surrounded by {specific_props} "
-                f"in a {arch}, {lighting}"
-            )
-        elif c_type == "scientist":
-            return (
-                f"{camera}: Flattering heroic portrait with authentic recognizable facial likeness of scientist "
-                f"{clean_name} ({card['years_en']}, {card['discipline_en']}) reimagined as a majestic "
-                f"Lord-of-the-Rings-meets-futuristic-solarpunk Archmage, glowing elemental eyes, wielding a custom "
-                f"crystalline wizard staff inspired by {card['abilityName_en']}, {action}, surrounded by "
-                f"{specific_props} inside a {arch}, {lighting}"
-            )
-        elif c_type == "spell":
-            return (
-                f"Wide epic cinematic Magic: The Gathering spell illustration: a monumental burst of healing "
-                f"planetary magic representing {card['discipline_en']} — {specific_props}, {action}, "
-                f"across a {arch}, {lighting}"
-            )
+        if cid in CUSTOM_CARD_ART_DIRECTION:
+            subject_desc = CUSTOM_CARD_ART_DIRECTION[cid]
         else:
-            return (
-                f"Majestic wide architectural & ecological painting: futuristic solarpunk wonder showing "
-                f"{specific_props} ({card['discipline_en']}), {action}, harmoniously integrated into a {arch}, "
-                f"{lighting}"
+            subject_desc = (
+                f"{framing} of {clean_name} ({card['years_en']}, {card['discipline_en']}), wearing {attire}, "
+                f"with **natural, expressive, lifelike human eyes** catching warm ambient light, "
+                f"interacting with subtle refined scientific instruments or natural elements ({props}) "
+                f"set against a breathtaking background of a {grand_bg}"
             )
 
-    # 3. Cartes Destructeurs (Zéro individu réel : Titans, Monolithes, Machines de Mordor futuriste ou Cataclysmes)
-    if c_type == "spell":
-        return (
-            f"Epic apocalyptic Magic: The Gathering disaster-spell painting: {specific_props} "
-            f"({card['discipline_en']}), {action}, tearing through a {arch}, {lighting}"
+        return f"""Create a single, full-bleed 16:9 masterwork digital oil painting in the prestigious artistic tradition of **Magic: The Gathering** (by Magali Villeneuve, John Avon, and Donato Giancola) and **The Lord of the Rings** fine art.
+
+SUBJECT & SCENOGRAPHY:
+{subject_desc}
+Color & Lighting Harmony: {color_harmony}.{extra_directive}
+
+CRITICAL PORTRAIT & QUALITY RULES:
+{ref_instruction}
+- NATURAL EYES & REAL HUMAN ANATOMY: Paint **natural, expressive human eyes** (NO glowing X-Men laser beams shooting across the face! At most a gentle natural catchlight). NEVER replace a human head with an animal head!
+- BREATHTAKING BACKGROUND: Make the background environment expansive, luminous, deeply detailed, and uniquely tailored to their scientific domain—like a flagship Magic: The Gathering legendary card!
+- NO TEXT OR BORDERS: Edge-to-edge full-bleed painting filling 100% of the 16:9 frame. Strictly ZERO text, ZERO letters, ZERO names, ZERO card frames or watermarks!
+"""
+
+    # CAS B : SORTS, PROCESSUS, CRISES & TRADITIONS COLLECTIVES (0 HUMAIN)
+    disc = card.get("discipline_en") or card.get("discipline", "")
+    warning = strip_card_jargon(card.get("planetaryWarning_en") or card.get("planetaryWarning", ""))
+
+    if faction == "regenerators":
+        scene_core = (
+            f"Sweeping, awe-inspiring wide-angle environmental & architectural painting illustrating '{disc}': "
+            f"{props}, set within a {grand_bg}. Conveys the ecological truth: '{warning}'."
         )
     else:
-        return (
-            f"{camera}: Dark-majestic Mordor-meets-dystopian-sci-fi colossal construct or industrial scene "
-            f"personifying {card['discipline_en']} — {specific_props}, {action}, looming inside a {arch}, "
-            f"{lighting} (no real human portrait, pure impersonal machine/monolith/phenomenon)"
+        scene_core = (
+            f"Dramatic, monumental wide-angle dark-industrial / climatic phenomenon painting illustrating '{disc}': "
+            f"{props}, unfolding across a {des_bg}. Conveys the physical warning: '{warning}'."
         )
 
+    return f"""Create a single, full-bleed 16:9 masterwork environmental painting in the prestigious landscape tradition of **Magic: The Gathering** (like John Avon, Noah Bradley, and Seb McKinnon Lands & Spells).
 
-def build_3x3_prompt(batch_cards: list[dict]) -> str:
-    pos_names = [
-        "Top-Left", "Top-Center", "Top-Right",
-        "Middle-Left", "Middle-Center", "Middle-Right",
-        "Bottom-Left", "Bottom-Center", "Bottom-Right",
-    ]
-    lines = []
-    for idx in range(BATCH_SIZE):
-        pos = pos_names[idx]
-        if idx < len(batch_cards):
-            scene = build_personalized_card_scene(batch_cards[idx])
-        else:
-            scene = (
-                "Wide majestic painting of a golden futuristic Gondor-like solar astrolabe floating above "
-                "Earth's green biosphere in warm Valinor starlight"
-            )
-        lines.append(f"- Panel {idx + 1} ({pos}): {scene}.")
+SCENOGRAPHY & ATMOSPHERE:
+{scene_core}
+Color & Lighting Harmony: {color_harmony}.{extra_directive}
 
-    panels_text = "\n".join(lines)
-
-    return f"""Paint 9 completely distinct, richly personalized masterwork illustrations inside the exact 3x3 grid of the attached reference template image.
-
-UNIFIED ARTISTIC UNIVERSE (MAGIC: THE GATHERING x LORD OF THE RINGS FUTURISTIC MAJESTY):
-- Masterpiece digital oil painting style combining the mythic majesty of The Lord of the Rings (Rivendell, Lothlórien, Minas Tirith, dramatic volumetric god-rays) with futuristic solarpunk / arcane-science elegance (like flagship Magic: The Gathering illustrations by Magali Villeneuve, Seb McKinnon, and John Avon).
-- MAXIMUM VISUAL DIVERSITY ACROSS ALL 9 PANELS: Every panel MUST strictly depict its unique historical person's authentic facial likeness (age, hair, features), their specific scientific instruments/phenomena, unique camera angle, and distinct color lighting described below. Do NOT repeat generic identical faces!
-
-STRICT ZERO-TEXT & EXACT 3x3 GRID RULES (CRITICAL):
-- ABSOLUTELY NO TEXT: Never write any names, words, letters, titles, numbers, plaques, or captions anywhere inside any panel! Even when a historical person's likeness is requested, paint ONLY their visual portrait and scene—ZERO written text!
-- Preserve the exact 3 columns x 3 rows geometry of the black reference template edge-to-edge (100% canvas coverage, thin 6px solid black #000000 dividers between panels, ZERO white outer border).
-- Keep full heads and shoulders comfortably inside each panel with breathing room below the top edge.
-
-9 UNIQUE PERSONALIZED PANELS TO PAINT (left-to-right, top-to-bottom):
-{panels_text}
+CRITICAL RULES:
+- STRICTLY NO HUMAN PORTRAITS OR FACES: Focus 100% on the breathtaking landscape, architecture, natural phenomenon, or industrial machinery at a grand epic scale!
+- Edge-to-edge full-bleed painting filling 100% of the 16:9 canvas. Strictly ZERO text, ZERO letters, ZERO numbers, ZERO borders, ZERO card frames!
 """
 
 
 # ============================================================================
-# 5. GABARIT 3x3 & DÉCOUPE INTELLIGENTE ANTI-BORDURE (384x232 EXACT)
+# 6. GÉNÉRATION UNITAIRE 16:9 & MISE À JOUR BASE64 INCRÉMENTALE
 # ============================================================================
 
-def make_3x3_guide_template(width: int = 1536, height: int = 864, border: int = 8) -> Image.Image:
-    img = Image.new("RGB", (width, height), (18, 24, 38))
-    draw = ImageDraw.Draw(img)
-    cell_w = width / GRID_COLS
-    cell_h = height / GRID_ROWS
-    for c in range(1, GRID_COLS):
-        x = int(round(c * cell_w))
-        draw.line([(x, 0), (x, height)], fill=(0, 0, 0), width=border)
-    for r in range(1, GRID_ROWS):
-        y = int(round(r * cell_h))
-        draw.line([(0, y), (width, y)], fill=(0, 0, 0), width=border)
-    return img
-
-
-def trim_outer_uniform_border(img: Image.Image) -> Image.Image:
-    arr = np.asarray(img.convert("RGB"), dtype=np.float32)
-    h, w, _ = arr.shape
-    row_std, row_mean = arr.std(axis=(1, 2)), arr.mean(axis=(1, 2))
-    col_std, col_mean = arr.std(axis=(0, 2)), arr.mean(axis=(0, 2))
-    valid_rows = np.where((row_std > 14) & (row_mean < 240))[0]
-    valid_cols = np.where((col_std > 14) & (col_mean < 240))[0]
-
-    if len(valid_rows) > h * 0.6 and len(valid_cols) > w * 0.6:
-        return img.crop((int(valid_cols[0]), int(valid_rows[0]), int(valid_cols[-1]) + 1, int(valid_rows[-1]) + 1))
-    return img
-
-
-def find_grid_cuts(arr_axis_std: np.ndarray, expected_splits: int) -> list[int]:
-    length = len(arr_axis_std)
-    cuts = [0]
-    search_radius = int(length * 0.055)
-    for k in range(1, expected_splits):
-        ideal = int(round((k * length) / expected_splits))
-        lo = max(1, ideal - search_radius)
-        hi = min(length - 1, ideal + search_radius)
-        cuts.append(lo + int(np.argmin(arr_axis_std[lo:hi])))
-    cuts.append(length)
-    return cuts
-
-
-def clean_single_tile_edges(tile: Image.Image) -> Image.Image:
-    arr = np.asarray(tile.convert("RGB"), dtype=np.float32)
-    h, w, _ = arr.shape
-    max_tx, max_ty = int(w * 0.08), int(h * 0.08)
-
-    def is_border(line_px: np.ndarray) -> bool:
-        return line_px.std() < 18 or line_px.mean() > 232 or line_px.mean() < 20
-
-    top = 0
-    while top < max_ty and is_border(arr[top, :, :]):
-        top += 1
-    bottom = h - 1
-    while (h - 1 - bottom) < max_ty and is_border(arr[bottom, :, :]):
-        bottom -= 1
-    left = 0
-    while left < max_tx and is_border(arr[:, left, :]):
-        left += 1
-    right = w - 1
-    while (w - 1 - right) < max_tx and is_border(arr[:, right, :]):
-        right -= 1
-
-    pad_x = max(2, int((right - left) * 0.02))
-    pad_y = max(2, int((bottom - top) * 0.02))
-    return tile.crop((left + pad_x, top + pad_y, right - pad_x, bottom - pad_y))
-
-
-def crop_to_exact_aspect(tile: Image.Image, target_w: int = TARGET_W, target_h: int = TARGET_H) -> Image.Image:
-    w, h = tile.size
+def crop_to_card_aspect(img: Image.Image, target_w: int = TARGET_W, target_h: int = TARGET_H) -> Image.Image:
+    """Ajuste l'image 16:9 plein cadre au ratio exact 240:145 (384x232) de HoloCard."""
+    img = img.convert("RGB")
+    w, h = img.size
     target_ratio = target_w / target_h
     current_ratio = w / h
 
     if current_ratio > target_ratio:
         new_w = int(round(h * target_ratio))
         x0 = (w - new_w) // 2
-        tile = tile.crop((x0, 0, x0 + new_w, h))
+        img = img.crop((x0, 0, x0 + new_w, h))
     elif current_ratio < target_ratio:
         new_h = int(round(w / target_ratio))
-        y0 = int((h - new_h) * 0.22)
-        tile = tile.crop((0, y0, w, y0 + new_h))
+        y0 = int((h - new_h) * 0.20)  # Garde le haut pour ne jamais couper le sommet d'un crâne
+        img = img.crop((0, y0, w, y0 + new_h))
 
-    return tile.resize((target_w, target_h), Image.Resampling.LANCZOS)
-
-
-def smart_slice_3x3(mosaic_img: Image.Image, batch_cards: list[dict], output_dir: Path) -> list[str]:
-    trimmed = trim_outer_uniform_border(mosaic_img.convert("RGB"))
-    arr = np.asarray(trimmed, dtype=np.float32)
-    x_cuts = find_grid_cuts(arr.std(axis=(0, 2)), GRID_COLS)
-    y_cuts = find_grid_cuts(arr.std(axis=(1, 2)), GRID_ROWS)
-
-    saved_ids = []
-    for idx, card in enumerate(batch_cards):
-        r, c = idx // GRID_COLS, idx % GRID_COLS
-        raw_tile = trimmed.crop((x_cuts[c], y_cuts[r], x_cuts[c + 1], y_cuts[r + 1]))
-        final_tile = crop_to_exact_aspect(clean_single_tile_edges(raw_tile), TARGET_W, TARGET_H)
-        out_path = output_dir / f"{card['id']}.webp"
-        final_tile.save(out_path, format="WEBP", quality=82, method=6)
-        saved_ids.append(card["id"])
-
-    return saved_ids
+    return img.resize((target_w, target_h), Image.Resampling.LANCZOS)
 
 
-# ============================================================================
-# 6. EXPORT BASE64 AUTOMATIQUE DANS src/data/generatedCardImages.js
-# ============================================================================
-
-def export_base64_js_bundle(cards_dir: Path, js_out_path: Path) -> int:
-    webp_files = sorted(cards_dir.glob("*.webp"))
-    entries = {
-        f.stem: f"data:image/webp;base64,{base64.b64encode(f.read_bytes()).decode('ascii')}"
-        for f in webp_files
-    }
-    js_content = (
-        "// AUTO-GENERATED BY scripts/generate_card_mosaics.py — DO NOT EDIT MANUALLY\n"
-        f"// Contains {len(entries)} personalized Base64 WebP illustrations (384x232)\n"
-        "export const GENERATED_CARD_IMAGES = "
-        + json.dumps(entries, indent=2)
-        + ";\n"
-    )
-    js_out_path.write_text(js_content, encoding="utf-8")
-    size_mb = js_out_path.stat().st_size / (1024 * 1024)
-    print(f"📦 Bundle Base64 synchronisé : {js_out_path.relative_to(ROOT_DIR)} ({len(entries)} cartes, {size_mb:.2f} Mo)")
-    return len(entries)
-
-
-# ============================================================================
-# 7. APPEL GEMINI & BOUCLE PRINCIPALE
-# ============================================================================
-
-def generate_3x3_with_template(
-    client: genai.Client, model_name: str, prompt: str, guide_img: Image.Image
+def generate_single_card_artwork(
+    client: genai.Client,
+    model_name: str,
+    prompt: str,
+    ref_images: list[Image.Image],
 ) -> Image.Image:
+    contents = [*ref_images, prompt] if ref_images else prompt
     response = client.models.generate_content(
         model=model_name,
-        contents=[guide_img, prompt],
+        contents=contents,
         config=types.GenerateContentConfig(
             response_modalities=["IMAGE"],
             image_config=types.ImageConfig(aspect_ratio="16:9"),
@@ -673,104 +778,168 @@ def generate_3x3_with_template(
     raise RuntimeError("Aucune image retournée par Gemini.")
 
 
+def export_base64_js_bundle(cards_dir: Path, js_out_path: Path) -> int:
+    webp_files = sorted(cards_dir.glob("*.webp"))
+    entries = {
+        f.stem: f"data:image/webp;base64,{base64.b64encode(f.read_bytes()).decode('ascii')}"
+        for f in webp_files
+    }
+    js_content = (
+        "// AUTO-GENERATED BY scripts/generate_card_mosaics.py — DO NOT EDIT MANUALLY\n"
+        f"// Contains {len(entries)} personalized Magic-style Base64 WebP illustrations (384x232)\n"
+        "export const GENERATED_CARD_IMAGES = "
+        + json.dumps(entries, indent=2)
+        + ";\n"
+    )
+    js_out_path.write_text(js_content, encoding="utf-8")
+    size_mb = js_out_path.stat().st_size / (1024 * 1024)
+    print(f"📦 Bundle Base64 à jour : {js_out_path.relative_to(ROOT_DIR)} ({len(entries)} cartes, {size_mb:.2f} Mo)")
+    return len(entries)
+
+
+def rollback_all_generated_assets(purge_photo_cache: bool = False) -> None:
+    removed_cards = 0
+    if OUTPUT_CARDS_DIR.exists():
+        for f in OUTPUT_CARDS_DIR.glob("*.webp"):
+            f.unlink()
+            removed_cards += 1
+
+    if RAW_MOSAICS_DIR.exists():
+        for f in RAW_MOSAICS_DIR.glob("*"):
+            if f.is_file():
+                f.unlink()
+
+    if LEGACY_TEMP_REFS_DIR.exists():
+        shutil.rmtree(LEGACY_TEMP_REFS_DIR, ignore_errors=True)
+
+    if purge_photo_cache and PERSISTENT_REFS_DIR.exists():
+        shutil.rmtree(PERSISTENT_REFS_DIR, ignore_errors=True)
+
+    BASE64_JS_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    BASE64_JS_OUTPUT.write_text(
+        "// AUTO-GENERATED BY scripts/generate_card_mosaics.py — RESET VIA --rollback\n"
+        "export const GENERATED_CARD_IMAGES = {};\n",
+        encoding="utf-8",
+    )
+    print(f"⏪ ROLLBACK EFFECTUÉ ({removed_cards} cartes supprimées, generatedCardImages.js remis à {{}}).")
+    if not purge_photo_cache:
+        print("   💡 (Le cache photo scripts/ref_photos_cache/ a été conservé pour t'éviter tout retéléchargement !)")
+
+
+# ============================================================================
+# 7. CLI PRINCIPALE (MODE UNITAIRE --card-id, PLAGE --limit, OU COMPLET)
+# ============================================================================
+
 def main():
-    parser = argparse.ArgumentParser(description="Générateur 3x3 Personnalisé par Attributs + Base64")
+    parser = argparse.ArgumentParser(description="Générateur Individuel (1 par 1) Style Magic: The Gathering")
     parser.add_argument("--api-key", default="", help="Clé API Gemini (sinon lue depuis .env)")
     parser.add_argument("--model", default=DEFAULT_MODEL, help="gemini-2.5-flash-image ou gemini-3-pro-image-preview")
-    parser.add_argument("--batch", type=int, default=0, help="Générer uniquement le batch N (1 à 38). 0 = tous.")
-    parser.add_argument("--card-id", default="", help="Régénérer le batch contenant un ID précis (ex: ranaora-pascal)")
-    parser.add_argument("--force", action="store_true", help="Régénérer même si les fichiers .webp existent déjà")
-    parser.add_argument("--reslice-only", action="store_true", help="Redécouper les PNG locaux + recompiler Base64")
+    parser.add_argument(
+        "--card-id",
+        default="",
+        help="Régénérer UNIQUEMENT une ou plusieurs cartes précises séparées par des virgules (ex: dumont-rene,curie-marie)",
+    )
+    parser.add_argument(
+        "--custom-note",
+        default="",
+        help="Instruction artistique libre ajoutée au prompt (super utile avec --card-id pour peaufiner UNE carte !)",
+    )
+    parser.add_argument("--limit", type=int, default=0, help="Limiter le nombre de nouvelles cartes générées dans ce run (ex: --limit 15)")
+    parser.add_argument("--photos-per-card", type=int, default=3, help="Max photos de référence par scientifique (défaut: 3)")
+    parser.add_argument("--refresh-refs", action="store_true", help="Forcer le retéléchargement Web des photos de référence")
+    parser.add_argument("--no-web-refs", action="store_true", help="Ne pas utiliser de photos de référence")
+    parser.add_argument("--force", action="store_true", help="Écraser l'image .webp même si elle existe déjà")
     parser.add_argument("--bundle-only", action="store_true", help="Recompiler uniquement generatedCardImages.js")
-    parser.add_argument("--clean-old", action="store_true", help="Purger toutes les anciennes images avant génération")
-    parser.add_argument("--dry-run", action="store_true", help="Afficher les prompts personnalisés sans appeler l'API")
+    parser.add_argument("--rollback", action="store_true", help="Supprimer toutes les cartes générées + reset Base64 (garde le cache photo)")
+    parser.add_argument("--purge-photo-cache", action="store_true", help="Avec --rollback, supprime aussi scripts/ref_photos_cache/")
+    parser.add_argument("--dry-run", action="store_true", help="Afficher le prompt exact sans appeler l'API")
     args = parser.parse_args()
 
-    OUTPUT_CARDS_DIR.mkdir(parents=True, exist_ok=True)
-    RAW_MOSAICS_DIR.mkdir(parents=True, exist_ok=True)
+    if args.rollback:
+        rollback_all_generated_assets(purge_photo_cache=args.purge_photo_cache)
+        return
 
-    if args.clean_old:
-        removed = 0
-        for old_f in list(OUTPUT_CARDS_DIR.glob("*.webp")) + list(RAW_MOSAICS_DIR.glob("mosaic_*.png")):
-            old_f.unlink()
-            removed += 1
-        print(f"🧹 {removed} anciennes images supprimées !")
+    OUTPUT_CARDS_DIR.mkdir(parents=True, exist_ok=True)
+    PERSISTENT_REFS_DIR.mkdir(parents=True, exist_ok=True)
 
     if args.bundle_only:
         export_base64_js_bundle(OUTPUT_CARDS_DIR, BASE64_JS_OUTPUT)
         return
 
-    cards = load_all_cards_from_repo()
-    total_batches = math.ceil(len(cards) / BATCH_SIZE)
-    print(f"🧙‍♂️ {len(cards)} cartes chargées avec tous leurs attributs FR+EN -> {total_batches} planches 3x3.")
+    all_cards = load_all_cards_from_repo()
 
-    target_batch = args.batch
+    # Mode chirurgical : filtrer sur une seule carte (ou liste d'IDs séparés par virgule)
     if args.card_id:
-        for idx, c in enumerate(cards):
-            if c["id"] == args.card_id:
-                target_batch = (idx // BATCH_SIZE) + 1
-                print(f"🎯 Carte '{args.card_id}' trouvée dans le Batch {target_batch:02d} (case {(idx % BATCH_SIZE) + 1}/9).")
-                break
-        if not target_batch:
-            print(f"❌ ID de carte introuvable : {args.card_id}", file=sys.stderr)
+        wanted = [x.strip() for x in args.card_id.split(",") if x.strip()]
+        card_map = {c["id"]: c for c in all_cards}
+        missing = [cid for cid in wanted if cid not in card_map]
+        if missing:
+            print(f"❌ ID(s) introuvable(s) : {', '.join(missing)}", file=sys.stderr)
             sys.exit(1)
+        target_cards = [card_map[cid] for cid in wanted]
+        # Quand on cible explicitement --card-id, on force automatiquement le remplacement de cette carte !
+        force_overwrite = True
+    else:
+        target_cards = all_cards
+        force_overwrite = args.force
 
     if args.dry_run:
-        b_idx = (target_batch - 1) if target_batch else 0
-        sample = cards[b_idx * BATCH_SIZE : (b_idx + 1) * BATCH_SIZE]
-        print(f"\n--- PROMPT PERSONNALISÉ (BATCH {b_idx + 1:02d}/{total_batches}) ---\n")
-        print(build_3x3_prompt(sample))
+        sample = target_cards[0]
+        print(f"\n--- APERÇU DU PROMPT INDIVIDUEL MTG POUR [{sample['id']} — {sample['name']}] ---\n")
+        print(build_single_card_prompt(sample, has_ref_photos=is_real_human_card(sample), custom_note=args.custom_note))
         return
 
-    guide_template = make_3x3_guide_template()
-    client = None
-    if not args.reslice_only:
-        client = genai.Client(api_key=load_gemini_api_key(args.api_key))
+    client = genai.Client(api_key=load_gemini_api_key(args.api_key))
 
-    for b_idx in range(total_batches):
-        batch_num = b_idx + 1
-        if target_batch and target_batch != batch_num:
+    generated_count = 0
+    total_targets = len(target_cards)
+
+    for idx, card in enumerate(target_cards, start=1):
+        cid = card["id"]
+        out_webp = OUTPUT_CARDS_DIR / f"{cid}.webp"
+
+        if out_webp.exists() and not force_overwrite:
             continue
 
-        batch_cards = cards[b_idx * BATCH_SIZE : (b_idx + 1) * BATCH_SIZE]
-        raw_path = RAW_MOSAICS_DIR / f"mosaic_3x3_{batch_num:02d}.png"
+        print(f"🎨 [{idx}/{total_targets}] Peinture individuelle : {cid} ({card['name']})...")
 
-        all_exist = all((OUTPUT_CARDS_DIR / f"{c['id']}.webp").exists() for c in batch_cards)
-        if all_exist and not args.force and not args.reslice_only and not args.card_id:
-            print(f"⏭️  Batch {batch_num:02d}/{total_batches} déjà présent, suivant.")
-            continue
+        ref_imgs = []
+        if not args.no_web_refs:
+            ref_imgs = get_or_download_reference_images(
+                card, max_photos=args.photos_per_card, refresh_refs=args.refresh_refs
+            )
 
-        if args.reslice_only:
-            if raw_path.exists():
-                smart_slice_3x3(Image.open(raw_path), batch_cards, OUTPUT_CARDS_DIR)
-                print(f"✂️  Batch {batch_num:02d} redécoupé.")
-            continue
+        prompt = build_single_card_prompt(card, has_ref_photos=bool(ref_imgs), custom_note=args.custom_note)
 
-        prompt = build_3x3_prompt(batch_cards)
-        names_preview = ", ".join(c["name"] for c in batch_cards[:3])
-        print(f"🎨 Batch {batch_num:02d}/{total_batches} [{names_preview}, ...]")
-
-        mosaic_img = None
+        art_img = None
         for attempt in range(1, 4):
             try:
-                mosaic_img = generate_3x3_with_template(client, args.model, prompt, guide_template)
+                art_img = generate_single_card_artwork(client, args.model, prompt, ref_imgs)
                 break
             except Exception as exc:
-                print(f"   ⚠️ Tentative {attempt}/3 : {exc}")
+                print(f"   ⚠️ Tentative {attempt}/3 échouée : {exc}")
                 if attempt == 3:
                     raise
-                time.sleep(4 * attempt)
+                time.sleep(3 * attempt)
 
-        mosaic_img.save(raw_path, format="PNG")
-        sliced = smart_slice_3x3(mosaic_img, batch_cards, OUTPUT_CARDS_DIR)
-        print(f"   ✅ {len(sliced)} illustrations uniques découpées !")
-        export_base64_js_bundle(OUTPUT_CARDS_DIR, BASE64_JS_OUTPUT)
+        final_card_art = crop_to_card_aspect(art_img, TARGET_W, TARGET_H)
+        final_card_art.save(out_webp, format="WEBP", quality=85, method=6)
+        generated_count += 1
+        print(f"   ✅ Sauvegardé : public/cards/{cid}.webp")
 
-        if batch_num < total_batches and not target_batch:
-            time.sleep(1.8)
+        # Synchronise le bundle Base64 immédiatement si on retouche 1 à 5 cartes, sinon tous les 10 pour aller vite
+        if total_targets <= 5 or generated_count % 10 == 0:
+            export_base64_js_bundle(OUTPUT_CARDS_DIR, BASE64_JS_OUTPUT)
+
+        if args.limit and generated_count >= args.limit:
+            print(f"⏹️ Limite atteinte (--limit {args.limit}). Relance la commande pour continuer la suite !")
+            break
+
+        if idx < total_targets:
+            time.sleep(1.0)
 
     export_base64_js_bundle(OUTPUT_CARDS_DIR, BASE64_JS_OUTPUT)
-    print("\n🎉 Toutes les cartes personnalisées sont injectées dans src/data/generatedCardImages.js !")
+    print(f"\n🎉 Terminé ! {generated_count} nouvelle(s) illustration(s) générée(s) et synchronisée(s) dans le deck.")
 
 
 if __name__ == "__main__":
