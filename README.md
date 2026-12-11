@@ -115,7 +115,7 @@ Chaque camp déploie ses cartes sur quatre lignes représentant les systèmes co
 
 ```bash
 # 1. Cloner le dépôt
-git clone [https://github.com/VOTRE-PSEUDO/gwynt-scientifique.git](https://github.com/VOTRE-PSEUDO/gwynt-scientifique.git)
+git clone [https://github.com/pascalranoroarijaona/gwynt-scientifique.git](https://github.com/pascalranoroarijaona/gwynt-scientifique.git)
 cd gwynt-scientifique
 
 # 2. Installer les dépendances
