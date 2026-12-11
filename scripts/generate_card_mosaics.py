@@ -65,6 +65,7 @@ RAW_MOSAICS_DIR = ROOT_DIR / "scripts" / "mosaics_raw"
 # Cache PERSISTANT des photos Web : jamais retéléchargé si déjà présent sur le disque !
 PERSISTENT_REFS_DIR = ROOT_DIR / "scripts" / "ref_photos_cache"
 LEGACY_TEMP_REFS_DIR = ROOT_DIR / "scripts" / "ref_photos_tmp"
+CUSTOM_NOTES_JSON = ROOT_DIR / "scripts" / "card_custom_notes.json"
 BASE64_JS_OUTPUT = SRC_DATA_DIR / "generatedCardImages.js"
 
 HTTP_HEADERS = {
@@ -94,7 +95,7 @@ JS_EN_TRANSLATION_SOURCES = [
     SRC_DATA_DIR / "destroyers_15_bosses.js",
 ]
 
-DEFAULT_MODEL = "gemini-2.5-flash-image"
+DEFAULT_MODEL = "gemini-3.1-flash-image"
 
 # Ratio exact du cadre illustration de HoloCard (240:145 -> 384x232 px)
 TARGET_W = 384
@@ -681,7 +682,13 @@ def build_single_card_prompt(card: dict, has_ref_photos: bool, custom_note: str 
             else f"- Depict the recognizable historical likeness of {clean_name} ({card['years_en']})."
         )
 
-        if cid in CUSTOM_CARD_ART_DIRECTION:
+        if custom_note:
+            subject_desc = (
+                f"{framing} of {clean_name} ({card['years_en']}, {card['discipline_en']}): "
+                f"{custom_note}. Clothed with noble Magic: The Gathering / solarpunk elegance ({attire} adapted to their real signature look), "
+                f"with **natural, expressive, lifelike human eyes** and authentic facial likeness"
+            )
+        elif cid in CUSTOM_CARD_ART_DIRECTION:
             subject_desc = CUSTOM_CARD_ART_DIRECTION[cid]
         else:
             subject_desc = (
@@ -868,6 +875,24 @@ def main():
 
     all_cards = load_all_cards_from_repo()
 
+    # Chargement automatique du dictionnaire biographique & scénographique `scripts/card_custom_notes.json`
+    saved_custom_notes: dict[str, str] = {}
+    if CUSTOM_NOTES_JSON.exists():
+        try:
+            saved_custom_notes = json.loads(CUSTOM_NOTES_JSON.read_text(encoding="utf-8"))
+            print(f"📖 {len(saved_custom_notes)} custom notes chargées depuis {CUSTOM_NOTES_JSON.name}")
+        except Exception as exc:
+            print(f"⚠️ Lecture impossible de {CUSTOM_NOTES_JSON.name} : {exc}")
+
+    # Si l'utilisateur passe --card-id XXX --custom-note "...", on l'enregistre aussi dans le JSON !
+    if args.card_id and args.custom_note:
+        for cid_item in [x.strip() for x in args.card_id.split(",") if x.strip()]:
+            saved_custom_notes[cid_item] = args.custom_note.strip()
+        CUSTOM_NOTES_JSON.write_text(
+            json.dumps(saved_custom_notes, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        print(f"💾 Custom note enregistrée dans {CUSTOM_NOTES_JSON.name} pour : {args.card_id}")
+
     # Mode chirurgical : filtrer sur une seule carte (ou liste d'IDs séparés par virgule)
     if args.card_id:
         wanted = [x.strip() for x in args.card_id.split(",") if x.strip()]
@@ -885,8 +910,9 @@ def main():
 
     if args.dry_run:
         sample = target_cards[0]
+        resolved_note = args.custom_note or saved_custom_notes.get(sample["id"], "")
         print(f"\n--- APERÇU DU PROMPT INDIVIDUEL MTG POUR [{sample['id']} — {sample['name']}] ---\n")
-        print(build_single_card_prompt(sample, has_ref_photos=is_real_human_card(sample), custom_note=args.custom_note))
+        print(build_single_card_prompt(sample, has_ref_photos=is_real_human_card(sample), custom_note=resolved_note))
         return
 
     client = genai.Client(api_key=load_gemini_api_key(args.api_key))
@@ -909,7 +935,10 @@ def main():
                 card, max_photos=args.photos_per_card, refresh_refs=args.refresh_refs
             )
 
-        prompt = build_single_card_prompt(card, has_ref_photos=bool(ref_imgs), custom_note=args.custom_note)
+        card_note = args.custom_note or saved_custom_notes.get(cid, "")
+        if card_note:
+            print(f"   📝 Note : {card_note[:95]}{'...' if len(card_note) > 95 else ''}")
+        prompt = build_single_card_prompt(card, has_ref_photos=bool(ref_imgs), custom_note=card_note)
 
         art_img = None
         for attempt in range(1, 4):

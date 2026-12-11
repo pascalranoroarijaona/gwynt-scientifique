@@ -228,6 +228,50 @@ export const INITIAL_CARDS = [
     isCustom: false
   },
   {
+    id: 'nash-ideal-21',
+    faction: 'regenerators',
+    cardType: 'scientist',
+    rarity: 'mythic',
+    manaCost: 7,
+    name: 'John Nash — L’Équilibre Solaire (21)',
+    years: '1928 – 2015 • Édition Mythique',
+    discipline: 'Théorie des Jeux Coopératifs & Monnaie Idéale (Ideal Money)',
+    distinction: 'Prix Nobel',
+    row: 'economy_philosophy',
+    power: 21,
+    mechanic: 'purify_boost',
+    abilityName: 'Convergence Asymptotique & Étalon Énergétique (21M)',
+    abilityEffect: 'MYTHIQUE (HÉROS + LUCIDITÉ) : Force inaltérable de 21. Dissipe toutes les Crises Planétaires actives et octroie +2 à toute la Biosphère.',
+    planetaryWarning: 'Une monnaie adossée à une constante physique incorruptible aligne l’intérêt individuel sur la préservation long-terme de la Terre.',
+    quote: 'Une bonne monnaie devrait avoir la constance d’une mesure physique universelle.',
+    holoStyle: 'gold-nobel',
+    emblem: 'topology',
+    customImage: '',
+    isCustom: false
+  },
+  {
+    id: 'moloch-trap-21',
+    faction: 'destroyers',
+    cardType: 'process',
+    rarity: 'mythic',
+    manaCost: 7,
+    name: 'Piège de Moloch — Dilemme Multipolaire',
+    years: 'Défaillance de Coordination Globale',
+    discipline: 'Équilibre Non-Coopératif Sous-Optimal & Course à l’Abîme',
+    distinction: 'Limite Planétaire',
+    row: 'economy_philosophy',
+    power: 21,
+    mechanic: 'hero',
+    abilityName: 'Dilemme du Prisonnier Planétaire',
+    abilityEffect: 'MYTHIQUE (HÉROS SYSTÉMIQUE) : Force brute inaltérable de 21. Insensible aux crises et au Second Principe tant que personne ne coopère.',
+    planetaryWarning: 'Quand chaque acteur craint de ralentir seul face à ses rivaux, la compétition aveugle sacrifie la biosphère commune.',
+    quote: 'Individuellement rationnel à court terme, collectivement suicidaire à l’échelle géologique.',
+    holoStyle: 'crimson-crisis',
+    emblem: 'crisis',
+    customImage: '',
+    isCustom: false
+  },
+  {
     id: 'crisis-climate',
     name: 'Chaos Climatique (+2,5 °C)',
     years: 'Limite Planétaire #1',
@@ -528,7 +572,7 @@ function balanceDestroyerCard(card, index = 0) {
     };
   }
 
-  if (card.id?.startsWith('des-boss-')) {
+  if (card.id?.startsWith('des-boss-') || card.rarity === 'mythic' || basePower >= 21) {
     return { ...card, power: basePower };
   }
 

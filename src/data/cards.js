@@ -15,10 +15,11 @@ export const CARD_TYPES = {
 };
 
 export const RARITIES = {
-  common: { fr: 'Commune', en: 'Common', weight: 60 },
+  common: { fr: 'Commune', en: 'Common', weight: 59 },
   rare: { fr: 'Rare', en: 'Rare', weight: 25 },
   epic: { fr: 'Épique', en: 'Epic', weight: 10 },
-  legendary: { fr: 'Nobel / Légendaire', en: 'Nobel / Legendary', weight: 5 }
+  legendary: { fr: 'Nobel / Légendaire', en: 'Nobel / Legendary', weight: 5 },
+  mythic: { fr: '★ Super-Rare (21)', en: '★ Mythic Rare (21)', weight: 1 }
 };
 
 // New Faction, Spell & Booster cards built directly in your existing HoloCard format

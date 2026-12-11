@@ -522,6 +522,24 @@ Object.assign(CARD_TRANSLATIONS_EN, {
     planetaryWarning: 'Arctic permafrost holds twice as much carbon as the entire current atmosphere.',
     quote: 'Certain climate thresholds trigger their own irreversible acceleration.'
   },
+  'nash-ideal-21': {
+    name: 'John Nash — The Solar Equilibrium (21)',
+    years: '1928 – 2015 • Mythic Edition',
+    discipline: 'Cooperative Game Theory & Ideal Money',
+    abilityName: 'Asymptotic Convergence & Thermodynamic Standard (21M)',
+    abilityEffect: 'MYTHIC (HERO + LUCIDITY): Unalterable 21 Power. Clears all active Planetary Crises and grants +2 across Biosphere.',
+    planetaryWarning: 'A currency anchored to an incorruptible physical benchmark aligns individual self-interest with long-term planetary stewardship.',
+    quote: 'Good money should approach the constancy of a universal physical standard of measure.'
+  },
+  'moloch-trap-21': {
+    name: 'Trap of Moloch — Multipolar Dilemma',
+    years: 'Global Coordination Failure',
+    discipline: 'Sub-Optimal Non-Cooperative Equilibrium & Race to the Bottom',
+    abilityName: 'Planetary Prisoner’s Dilemma',
+    abilityEffect: 'MYTHIC (SYSTEMIC HERO): Unalterable 21 Power. Immune to crises and the Second Law while global actors fail to cooperate.',
+    planetaryWarning: 'When every actor fears slowing down alone against rivals, blind multipolar competition sacrifices the shared biosphere.',
+    quote: 'Individually rational in the short run, collectively catastrophic on a geological scale.'
+  },
   'des-pfas-forever': {
     name: 'Forever Chemicals (PFAS)',
     years: 'Boundary #9: Novel Entities',

@@ -144,10 +144,14 @@ export default function App() {
     const rares = cards.filter((c) => c.rarity === 'rare');
     const epics = cards.filter((c) => c.rarity === 'epic');
     const legendaries = cards.filter((c) => c.rarity === 'legendary');
+    const mythics = cards.filter((c) => c.rarity === 'mythic');
 
-    // Dernier slot à suspense style Hearthstone (Épique ou Nobel/Légendaire !)
+    // Dernier slot à suspense style Hearthstone : 3% Super-Rare Mythique (21) | 33% Légendaire | 64% Épique !
+    const roll = Math.random();
     const highPool =
-      Math.random() < 0.35 && legendaries.length
+      roll < 0.03 && mythics.length
+        ? mythics
+        : roll < 0.36 && legendaries.length
         ? legendaries
         : epics.length
         ? epics
