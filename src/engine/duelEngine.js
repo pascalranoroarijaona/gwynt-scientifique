@@ -36,7 +36,7 @@ export function shuffleArray(arr) {
 
 /**
  * Calcule les scores exacts d'un camp en tenant compte :
- * 1. Des Héros (immunisés à tout : Crises ET boosts passifs de ligne, fidèle au Gwynt Witcher 3)
+ * 1. Des Héros (immunisés à tout : Crises ET boosts passifs de ligne, fidèle au Noosphere Witcher 3)
  * 2. Des Boucliers de ligne (unités shield_row + sorts de bouclier + Donella Meadows reg-meadows)
  * 3. Des Crises Planétaires actives sur chaque ligne non-protégée
  * 4. De l'Intrication Quantique / Effet Rebond (+5 si >= 2 unités sur la ligne)
@@ -132,7 +132,7 @@ export function createInitialMatchState(allCards, playerFaction = 'regenerators'
   const aiPool = allCards.filter((c) => c.faction === opponentFaction);
   const sourceAi = aiPool.length >= 12 ? aiPool : AI_OPPONENT_DECK;
 
-  // Tirage équilibré type Mulligan Gwynt : garantit au moins 8 unités (max 2 Sorts planetary_boundary) en main de départ
+  // Tirage équilibré type Mulligan Noosphere : garantit au moins 8 unités (max 2 Sorts planetary_boundary) en main de départ
   const drawBalancedTen = (pool, prefix) => {
     const shuffled = shuffleArray(pool).map((c, idx) => ({
       ...c,

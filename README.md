@@ -1,4 +1,4 @@
-# 🌍🃏 Gwynt Scientifique : Les Boss de la Terre (The Bosses of Earth)
+# 🌍🃏 Noosphere Scientifique : Les Boss de la Terre (The Bosses of Earth)
 
 > **Bêta Open-Source • Jeu de cartes stratégique et éducatif bilingue (FR / EN) • 340 Cartes**  
 > *Un jeu pour rappeler à Geralt et aux Pokémon qui sont les vrais boss sur cette Terre.*
@@ -11,7 +11,7 @@
 
 ---
 
-![Gwynt Scientifique — Les Boss de la Terre](./GwyntScientifique.jpeg)
+![Noosphere Scientifique — Les Boss de la Terre](./NoosphereScientifique.jpeg)
 
 ---
 
@@ -19,7 +19,7 @@
 
 Pourquoi connaissons-nous par cœur les statistiques d’un Dracaufeu ou les signes d’un Sorceleur, mais beaucoup moins les lois de la thermodynamique, les cycles biogéochimiques ou les **9 limites planétaires** qui maintiennent la Terre habitable ?
 
-**Gwynt Scientifique** transforme la science du Système Terre, l'économie écologique et les sagesses ancestrales en un jeu de cartes stratégique et collectionnable :
+**Noosphere Scientifique** transforme la science du Système Terre, l'économie écologique et les sagesses ancestrales en un jeu de cartes stratégique et collectionnable :
 * **La tension tactique du Gwent** : déploiement par lignes, gestion sobre d'une main unique de 10 cartes sur 3 manches, bluff et passage stratégique.
 * **Les sorts et synergies de Hearthstone** : sorts instantanés de régulation, percées scientifiques et points de bascule climatiques.
 * **Le plaisir de collection Pokémon × Hearthstone** : boosters de 5 cartes à retourner une par une (flip 3D lent à 180°, halo de rareté et carillon WebAudio procédural sans fichier MP3), reflets holographiques 3D à taille fixe et planches A4 imprimables (`63 × 88 mm`) pour la cour d'école.
@@ -87,7 +87,7 @@ Chaque camp déploie ses cartes sur quatre lignes représentant les systèmes co
 ├── vite.config.js                    # Configuration Vite & GitHub Pages
 ├── LICENSE                           # Licence MIT Open-Source
 ├── README.md                         # Documentation principale
-├── GwyntScientifique.jpeg            # Illustration officielle du jeu
+├── NoosphereScientifique.jpeg            # Illustration officielle du jeu
 ├── cards-master.csv                  # Base source CSV éditable pour générer les cartes en lot
 ├── docs/
 │   └── game_design_document_rules.md # Game Design Document complet & règles détaillées
@@ -95,7 +95,7 @@ Chaque camp déploie ses cartes sur quatre lignes représentant les systèmes co
 │   ├── generate-cards.mjs            # Script Node.js : compile cards-master.csv -> JS
 │   └── generate_extension.py         # Script Python : génération d'extensions thématiques
 ├── public/
-│   ├── GwyntScientifique.jpeg        # Copie statique accessible dans l'app
+│   ├── NoosphereScientifique.jpeg        # Copie statique accessible dans l'app
 │   ├── favicon.svg
 │   └── icons.svg
 └── src/

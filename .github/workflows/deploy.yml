@@ -1,4 +1,4 @@
-name: Deploy Gwynt Scientifique to GitHub Pages
+name: Deploy Noosphere Scientifique to GitHub Pages
 
 on:
   push:

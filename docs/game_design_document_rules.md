@@ -1,10 +1,10 @@
-# Gwynt Scientifique : Les Boss de la Terre
+# Noosphere Scientifique : Les Boss de la Terre
 ## Game Design Document (GDD), Rules & Technical Architecture
 
 ---
 
 ## 1. High-Level Concept & Vision
-**Gwynt Scientifique** is a strategic, educational Trading Card Game (TCG) blending the **resource-management tension of Gwent**, the **spell & energy curve of Hearthstone**, and the **collectible booster excitement of Pokémon TCG**—grounded entirely in peer-reviewed Earth System Science, Thermodynamics, and the **9 Planetary Boundaries** (Stockholm Resilience Centre).
+**Noosphere Scientifique** is a strategic, educational Trading Card Game (TCG) blending the **resource-management tension of Gwent**, the **spell & energy curve of Hearthstone**, and the **collectible booster excitement of Pokémon TCG**—grounded entirely in peer-reviewed Earth System Science, Thermodynamics, and the **9 Planetary Boundaries** (Stockholm Resilience Centre).
 
 Players command one of two asymmetric philosophies across a finite planet:
 1. **The Regenerators (*Les Régénérateurs*)**: Peer-reviewed scientists, climate pioneers, ecological treaties, post-growth economists, and ancestral wisdom traditions (*Wu Wei, Laudato Si', Al-Mizan, Bal Tashchit, Pratītyasamutpāda, Vasudhaiva Kutumbakam, Fihavanana, Ayni, Kut, Ubuntu*) that stabilize planetary boundaries and build long-term systemic resilience.

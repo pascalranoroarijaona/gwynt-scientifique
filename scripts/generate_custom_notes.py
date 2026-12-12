@@ -102,7 +102,7 @@ def build_notes_batch_prompt(batch_cards: list[dict]) -> str:
             "quote": c["quote_en"] or c["quote"],
         })
 
-    return f"""You are an elite Art Director for a prestigious scientific Magic: The Gathering card set ("Gwynt Scientifique").
+    return f"""You are an elite Art Director for a prestigious scientific Magic: The Gathering card set ("Noosphere Scientifique").
 For each of the {len(batch_cards)} cards below, write a vivid, historically & scientifically authentic English visual art-direction `custom_note` (30 to 50 words max per card) that captures the SOUL of that card.
 
 STRICT RULES BY CATEGORY:

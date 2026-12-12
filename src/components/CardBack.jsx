@@ -46,7 +46,7 @@ export default function CardBack({ lang = 'fr', forPrint = false, rarity = 'comm
           <Atom className={forPrint ? 'w-11 h-11' : 'w-14 h-14'} />
         </div>
         <h4 className={`font-serif font-bold ${forPrint ? 'text-sm' : 'text-lg'} tracking-widest text-amber-200 uppercase`}>
-          Gwynt Scientifique
+          Noosphere Scientifique
         </h4>
         <p className={`${forPrint ? 'text-[9px]' : 'text-xs'} text-emerald-300 tracking-wider uppercase mt-1`}>
           {t.subtitleTag}

@@ -218,7 +218,7 @@ export default function DuelArena({
                 <p className="text-xs sm:text-sm text-slate-300 mt-1">
                   {gameState.matchWinner === 'player'
                     ? 'Tu as géré tes 10 cartes sur la durée comme un vrai stratège du climat et de la thermodynamique.'
-                    : 'Astuce Gwynt : laisse filer une manche où l’adversaire sur-investit ses cartes fossiles pour dominer la manche décisive !'}
+                    : 'Astuce Noosphere : laisse filer une manche où l’adversaire sur-investit ses cartes fossiles pour dominer la manche décisive !'}
                 </p>
               </div>
               <button

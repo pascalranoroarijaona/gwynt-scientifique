@@ -1419,7 +1419,7 @@ export default function App() {
                     : 'Official Rulebook • 340 Cards (170 vs 170) • 48.5% / 48.5% Monte-Carlo Balance'}
                 </span>
                 <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">
-                  {lang === 'fr' ? 'Règles Officielles de Gwynt Scientifique' : 'Scientific Gwent Official Rules'}
+                  {lang === 'fr' ? 'Règles Officielles de Noosphere Scientifique' : 'Scientific Gwent Official Rules'}
                 </h2>
               </div>
               <div className="flex gap-2">

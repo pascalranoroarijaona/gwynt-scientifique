@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 organize_repo.py
-Nettoie, structure et documente automatiquement le dépôt Gwynt Scientifique.
+Nettoie, structure et documente automatiquement le dépôt Noosphere Scientifique.
 """
 
 import os
@@ -64,12 +64,12 @@ def organize_folders_and_assets():
             shutil.move(str(src), str(dst))
             print(f"📚 Déplacé : {doc_name} -> docs/{doc_name}")
 
-    # 3. Gérer l'image principale GwyntScientifique.jpeg
-    cover_img = ROOT / "GwyntScientifique.jpeg"
+    # 3. Gérer l'image principale NoosphereScientifique.jpeg
+    cover_img = ROOT / "NoosphereScientifique.jpeg"
     old_webp = ROOT / "gwynt-scientifique-cover.webp"
     if cover_img.exists():
-        shutil.copy2(str(cover_img), str(public_dir / "GwyntScientifique.jpeg"))
-        print("🖼️  Copié : GwyntScientifique.jpeg -> public/GwyntScientifique.jpeg")
+        shutil.copy2(str(cover_img), str(public_dir / "NoosphereScientifique.jpeg"))
+        print("🖼️  Copié : NoosphereScientifique.jpeg -> public/NoosphereScientifique.jpeg")
         if old_webp.exists():
             old_webp.unlink()
             print("🗑️  Ancien visuel gwynt-scientifique-cover.webp remplacé et supprimé.")
@@ -78,7 +78,7 @@ def create_mit_license():
     license_path = ROOT / "LICENSE"
     license_text = """MIT License
 
-Copyright (c) 2026 Gwynt Scientifique — Les Boss de la Terre
+Copyright (c) 2026 Noosphere Scientifique — Les Boss de la Terre
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -103,7 +103,7 @@ SOFTWARE.
 
 def write_clean_readme():
     readme_path = ROOT / "README.md"
-    readme_content = """# 🌍🃏 Gwynt Scientifique : Les Boss de la Terre (The Bosses of Earth)
+    readme_content = """# 🌍🃏 Noosphere Scientifique : Les Boss de la Terre (The Bosses of Earth)
 
 > **Bêta Open-Source • Jeu de cartes stratégique et éducatif bilingue (FR / EN) • +320 Cartes**  
 > *Un jeu pour rappeler à Geralt et aux Pokémon qui sont les vrais boss sur cette Terre.*
@@ -115,7 +115,7 @@ def write_clean_readme():
 
 ---
 
-![Gwynt Scientifique — Les Boss de la Terre](./GwyntScientifique.jpeg)
+![Noosphere Scientifique — Les Boss de la Terre](./NoosphereScientifique.jpeg)
 
 ---
 
@@ -123,7 +123,7 @@ def write_clean_readme():
 
 Pourquoi connaissons-nous par cœur les statistiques d’un Dracaufeu ou les signes d’un Sorceleur, mais beaucoup moins les lois de la thermodynamique, les cycles biogéochimiques ou les **9 limites planétaires** qui maintiennent la Terre habitable ?
 
-**Gwynt Scientifique** transforme la science du Système Terre, l'économie écologique et les sagesses ancestrales en un jeu de cartes stratégique et collectionnable :
+**Noosphere Scientifique** transforme la science du Système Terre, l'économie écologique et les sagesses ancestrales en un jeu de cartes stratégique et collectionnable :
 * **La tension tactique du Gwent** : déploiement par lignes, gestion sobre d'une main unique de 10 cartes sur 3 manches, bluff et passage stratégique.
 * **Les sorts et synergies de Hearthstone** : sorts instantanés de régulation, percées scientifiques et points de bascule climatiques.
 * **Le plaisir de collection de Pokémon TCG** : ouverture de boosters de 5 cartes, reflets holographiques 3D interactifs et planches A4 imprimables pour la cour d'école.
@@ -189,7 +189,7 @@ Chaque camp déploie ses cartes sur quatre lignes représentant les systèmes co
 ├── vite.config.js                    # Configuration Vite & GitHub Pages
 ├── LICENSE                           # Licence MIT Open-Source
 ├── README.md                         # Documentation principale
-├── GwyntScientifique.jpeg            # Illustration officielle du jeu
+├── NoosphereScientifique.jpeg            # Illustration officielle du jeu
 ├── cards-master.csv                  # Base source CSV éditable pour générer les cartes en lot
 ├── docs/
 │   └── game_design_document_rules.md # Game Design Document complet & règles détaillées
@@ -197,7 +197,7 @@ Chaque camp déploie ses cartes sur quatre lignes représentant les systèmes co
 │   ├── generate-cards.mjs            # Script Node.js : compile cards-master.csv -> JS
 │   └── generate_extension.py         # Script Python : génération d'extensions thématiques
 ├── public/
-│   ├── GwyntScientifique.jpeg        # Copie statique accessible dans l'app
+│   ├── NoosphereScientifique.jpeg        # Copie statique accessible dans l'app
 │   ├── favicon.svg
 │   └── icons.svg
 └── src/
@@ -244,7 +244,7 @@ Ce projet est distribué sous licence **[MIT](./LICENSE)** — libre d'utilisati
 """
 
     readme_path.write_text(readme_content, encoding="utf-8")
-    print("📝 README.md mis à jour avec la nouvelle structure et GwyntScientifique.jpeg.")
+    print("📝 README.md mis à jour avec la nouvelle structure et NoosphereScientifique.jpeg.")
 
 def clean_app_jsx():
     app_path = ROOT / "src" / "App.jsx"
@@ -277,7 +277,7 @@ def clean_app_jsx():
 
 
 if __name__ == "__main__":
-    print("🚀 Organisation et nettoyage du dépôt Gwynt Scientifique...\n")
+    print("🚀 Organisation et nettoyage du dépôt Noosphere Scientifique...\n")
     remove_ds_store()
     update_gitignore()
     organize_folders_and_assets()
