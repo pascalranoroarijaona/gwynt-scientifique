@@ -27,10 +27,10 @@ Each player deploys unit cards onto four distinct horizontal rows representing E
 * **Scoring, Ties & Draw Termination**: When both players pass, the player with the highest total **Rigor / Impact Power** across all **four** rows (plus round `entropyScore`) wins the round; the loser loses 1 Vitality Gem. On an **exact score tie**, **both sides lose 1 Vitality Gem**—guaranteeing strict termination in **2 or 3 rounds maximum** (yielding a Match Draw ~3% of the time when both reach `0` gems simultaneously).
 * **Strategic Sobriety**: Overcommitting all high-power cards in Round 1 leaves you defenseless in Rounds 2 and 3. Passing strategically to bait opponent resources is the hallmark of mastery.
 
-### C. Card Categories & Asymmetric Crisis Resolution
-Every card in the **340-card database (170 Regenerators vs. 170 Destroyers)** belongs to one of four functional types:
-1. **Scientist (`scientist`)**: Real historical or contemporary researchers (Nobel Laureates, Fields Medalists, IPCC authors, Earth system pioneers) and ancestral stewardship traditions. Many carry **Hero** immunity or passive **Synergy/Entanglement** auras.
-2. **Process / System (`process`)**: Concrete physical, industrial, institutional, or ecological infrastructures (e.g., *Carbon Lock-In*, *Petrodollar Architecture*, *Agroforestry*, *Tar Sands*).
+### C. Card Categories, Adaptive 3-Block Card Layout & Asymmetric Crisis Resolution
+Every card in the **342+ card database** belongs to one of three functional categories and renders in `HoloCard.jsx` (`290×430 px` on screen / `63×88 mm` poker size for A4 school print sheets) with a **DOM-measured adaptive 3-block body** (zero dead black space, zero text truncation):
+1. **Scientist (`scientist`)**: Real historical or contemporary researchers (Nobel Laureates, Fields Medalists, IPCC authors, game theorists such as John Nash, and Earth system pioneers) alongside ancestral stewardship traditions. Displays a dedicated **Bio & Key Achievement (`shortBio`)** panel between the tactical ability and the planetary lesson.
+2. **Process / System (`process`)**: Concrete physical, industrial, institutional, or ecological infrastructures (e.g., *Carbon Lock-In*, *Petrodollar Architecture*, *Agroforestry*, *Tar Sands*). Displays an **Issue → Resolution / Systemic Lock-In (`shortBio`)** panel.
 3. **Spell / Planetary Boundary (`spell` / `planetary_boundary`)**: Instant treaties, breakthroughs, or planetary tipping points.
    * **Thermodynamic Irreversibility & Externalization**: Casting a Crisis Spell immediately grants **`+4` Irreversible Entropy points (`entropyScore`)** to its caster for the remainder of the round (persisting even if the crisis is later purified, modeling irreversible cumulative emissions). While active on an unshielded row, non-Hero **Regenerator** units drop to a base cap of `2` Power, whereas non-Hero **Destroyer** units externalize the shock (`+1` Crisis Speculation Power).
 
@@ -78,9 +78,15 @@ The card database (`baseDeck.js` + `generatedCards.js` + `expansion_300_cards.js
 
 ---
 
-## 5. Developer Handoff & Scaling Roadmap
-For a freelance React / Full-Stack Game Developer taking this prototype to production:
-1. **Data Pipeline**: Edit `cards-master.csv` in any spreadsheet editor and run `node generate-cards.mjs` to rebuild `src/data/generatedCards.js` and `src/data/generatedTranslationsEn.js`.
-2. **Multiplayer Architecture**: Move `gameState` resolution (`applyCardEffect`, `computeSideScores`) into a lightweight Node.js / Colyseus or Supabase Realtime server so two students or classes can duel live with server-validated decks.
-3. **Custom Artwork Pipeline**: Replace procedural SVG emblems (`ScientificArtwork`) with commissioned public-domain/illustrated portraits mapped by `card.id` in `/public/cards/{id}.webp`, keeping the procedural SVG as an automatic fallback.
-4. **Deckbuilder Mode**: Enforce a 25-to-30 card deck limit with a maximum of 4 Gold/Legendary Heroes and a single chosen Faction (`regenerators` or `destroyers`) for ranked matches.
+## 5. Repository Architecture, Automated Pipelines & Scaling Roadmap
+For contributors or a Full-Stack Game Developer taking **Noosphere Scientifique** to physical & digital production:
+1. **CSV & Bilingual Bio Pipelines (`scripts/`)**:
+   * Edit `cards-master.csv` and run `node scripts/generate-cards.mjs` to rebuild `src/data/generatedCards.js` and `src/data/generatedTranslationsEn.js`.
+   * Run `python scripts/generate_card_bios.py` (using `GEMINI_API_KEY` from `.env`) to generate bilingual 130–165 character summaries (`Bio & Achievement` for scientists, `Issue → Resolution` for systems/spells) into `src/data/generatedCardBios.js`.
+2. **Hybrid Artwork Pipeline (`public/cards/` + `scripts/ref_photos_cache/`)**:
+   * Run `python scripts/generate_card_mosaics.py` to generate illustrated portraits grounded in `scripts/ref_photos_cache/{card_id}/`, automatically exporting files to `public/cards/` and updating `src/data/generatedCardImages.js` (with `ScientificArtwork.jsx` providing an automatic procedural SVG fallback).
+3. **GitHub Pages CI/CD (`.github/workflows/`)**:
+   * Automated Vite static build (`base: './'` in `vite.config.js`) deploying directly to GitHub Pages on push.
+4. **Multiplayer & Physical Box Edition Roadmap**:
+   * **Starter Duel Box (Classroom & Retail)**: Extract two balanced 30-to-55 card Starter Decks (`Regenerators` vs. `Destroyers`) aligned with High School science & economics curricula, playable in 15 minutes.
+   * **Live Online Duels**: Port `src/engine/duelEngine.js` (`applyCardEffect`, `computeSideScores`) to a lightweight Supabase Realtime or Cloudflare Durable Objects room server for live inter-school tournaments.

@@ -1,13 +1,13 @@
 # 🌍🃏 Noosphere Scientifique : Les Boss de la Terre (The Bosses of Earth)
 
-> **Bêta Open-Source • Jeu de cartes stratégique et éducatif bilingue (FR / EN) • 340 Cartes**  
+> **Édition Duel • Jeu de cartes stratégique et éducatif bilingue (FR / EN) • 342 Cartes**  
 > *Un jeu pour rappeler à Geralt et aux Pokémon qui sont les vrais boss sur cette Terre.*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg?style=flat-square)](./LICENSE)
 [![React](https://img.shields.io/badge/React-18+-61dafb?style=flat-square&logo=react)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-5+-646cff?style=flat-square&logo=vite)](https://vite.dev/)
+[![Vite](https://img.shields.io/badge/Vite-6+-646cff?style=flat-square&logo=vite)](https://vite.dev/)
 [![Bilingue](https://img.shields.io/badge/Langues-FR%20%2F%20EN-amber?style=flat-square)](#)
-[![Balance Monte-Carlo](https://img.shields.io/badge/Monte--Carlo-48.5%25%20vs%2048.5%25%20(170%2F170)-38bdf8?style=flat-square)](#)
+[![Balance Monte-Carlo](https://img.shields.io/badge/Monte--Carlo-48.5%25%20vs%2048.5%25-38bdf8?style=flat-square)](#)
 
 ---
 
@@ -82,31 +82,38 @@ Chaque camp déploie ses cartes sur quatre lignes représentant les systèmes co
 
 ```text
 .
-├── index.html                        # Point d'entrée HTML
-├── package.json                      # Dépendances (React, Vite, Tailwind CSS, Lucide Icons)
-├── vite.config.js                    # Configuration Vite & GitHub Pages
+├── .github/
+│   └── workflows/                    # Pipeline CI/CD de déploiement GitHub Pages
+├── index.html                        # Point d'entrée HTML (NOOSPHÈRE SCIENTIFIQUE)
+├── package.json                      # Dépendances (React, Vite, Tailwind CSS v4, Lucide Icons)
+├── vite.config.js                    # Configuration Vite & base relative GitHub Pages
 ├── LICENSE                           # Licence MIT Open-Source
 ├── README.md                         # Documentation principale
-├── NoosphereScientifique.jpeg            # Illustration officielle du jeu
+├── NoosphereScientifique.jpeg        # Affiche & couverture officielle (Édition Duel)
 ├── cards-master.csv                  # Base source CSV éditable pour générer les cartes en lot
 ├── docs/
 │   └── game_design_document_rules.md # Game Design Document complet & règles détaillées
+├── public/
+│   ├── NoosphereScientifique.jpeg    # Copie statique de la couverture accessible dans l'app
+│   ├── favicon.svg
+│   ├── icons.svg
+│   └── cards/                        # Portraits & mosaïques illustrées des cartes ({card_id}.png / .webp)
 ├── scripts/
 │   ├── generate-cards.mjs            # Script Node.js : compile cards-master.csv -> JS
-│   └── generate_extension.py         # Script Python : génération d'extensions thématiques
-├── public/
-│   ├── NoosphereScientifique.jpeg        # Copie statique accessible dans l'app
-│   ├── favicon.svg
-│   └── icons.svg
+│   ├── generate_extension.py         # Script Python : génération d'extensions thématiques
+│   ├── generate_card_mosaics.py      # Script Python (Gemini API) : génération des illustrations de cartes
+│   ├── generate_card_bios.py         # Script Python (Gemini API) : génération des micro-bios & résolutions FR/EN
+│   └── ref_photos_cache/             # Cache local des portraits de référence par ID de scientifique
 └── src/
     ├── main.jsx                      # Montage de l'application React
     ├── App.jsx                       # Coquille principale (Navigation, Collection, Forge, Impression A4, Règles)
     ├── index.css                     # Tailwind CSS v4 & animations 3D (Flip 180°, déploiement, secousse Scorch)
-    ├── i18n.js                       # Dictionnaire bilingue FR / EN et localiseur des 340 cartes
+    ├── i18n.js                       # Dictionnaire bilingue FR / EN et localiseur des cartes + micro-bios
+    ├── assets/                       # Ressources statiques bundlées
     ├── components/
-    │   ├── HoloCard.jsx              # Carte 3D taille fixe (290×430 px / 63×88 mm) à typographie adaptative
-    │   ├── CardBack.jsx              # Verso officiel A4 & dos interactif à halo de rareté
-    │   ├── ScientificArtwork.jsx     # Gravures vectorielles SVG procédurales
+    │   ├── HoloCard.jsx              # Carte 3D (290×430 px / 63×88 mm) à 3 blocs & police auto-adaptative DOM
+    │   ├── CardBack.jsx              # Verso officiel Noosphere Scientifique A4 & dos interactif à halo de rareté
+    │   ├── ScientificArtwork.jsx     # Rendu hybride : illustration custom (/public/cards) + fallback SVG procédural
     │   ├── BoosterModal.jsx          # Ouverture Booster style Hearthstone (flip 3D lent 180° en 950 ms)
     │   ├── DuelArena.jsx             # Plateau de duel animé sur 4 lignes
     │   └── BalanceDemoLab.jsx        # Replays tactiques pas-à-pas & Simulateur Monte-Carlo (1 000 duels)
@@ -115,13 +122,15 @@ Chaque camp déploie ses cartes sur quatre lignes représentant les systèmes co
     │   ├── demoScenarios.js          # Scénarios commentés & banc statistique Monte-Carlo
     │   └── soundEngine.js            # Synthétiseur WebAudio 100 % procédural (sans fichier MP3)
     └── data/
-        ├── baseDeck.js               # Cartes fondatrices, métadonnées des 4 lignes & équilibrage systémique
+        ├── baseDeck.js               # Cartes fondatrices (incl. John Nash), métadonnées des 4 lignes & équilibrage
         ├── destroyers_15_bosses.js   # 15 Boss Systémiques & Verrous Institutionnels (FR / EN)
         ├── cards.js                  # Fusion des decks, factions, types et raretés
         ├── generatedCards.js         # 200 cartes de base (FR)
         ├── generatedTranslationsEn.js# Traductions anglaises des 200 cartes de base
         ├── expansion_300_cards.js    # Extension +100 cartes (Physique, Économie, Philosophie, Sagesses)
-        └── expansion_300_en.js       # Traductions anglaises de l'extension
+        ├── expansion_300_en.js       # Traductions anglaises de l'extension
+        ├── generatedCardImages.js    # Registre auto-généré des illustrations dans /public/cards/
+        └── generatedCardBios.js      # Micro-biographies & analyses Problème -> Résolution bilingues (FR / EN)
 ```
 --- 
 
@@ -137,6 +146,19 @@ npm install
 
 # 3. Lancer le serveur de développement (http://localhost:5173)
 npm run dev
+```
+
+### Pipelines de génération de données, biographies & illustrations
+
+```bash
+# Compiler cards-master.csv vers src/data/generatedCards.js
+node scripts/generate-cards.mjs
+
+# Générer les micro-biographies & analyses Problème -> Résolution (FR + EN) via Gemini API
+python scripts/generate_card_bios.py
+
+# Générer les illustrations de cartes dans public/cards/ et src/data/generatedCardImages.js
+python scripts/generate_card_mosaics.py
 ```
 
 ### Générer de nouvelles cartes depuis le CSV
