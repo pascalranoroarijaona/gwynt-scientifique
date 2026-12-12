@@ -244,7 +244,7 @@ export function playBoosterFlipSound(rarity = 'common') {
 }
 
 // ============================================================================
-// 2. SONS D'IMPACTS DE SORTS & POUVOIRS EN DUEL GWYNT
+// 2. SONS D'IMPACTS DE SORTS & POUVOIRS EN DUEL NOOSPHERE
 // ============================================================================
 
 /**

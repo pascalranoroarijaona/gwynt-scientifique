@@ -365,7 +365,7 @@ export default function App() {
     });
   };
 
-  // --- DUEL GWYNT ANIMÉ ---
+  // --- DUEL NOOSPHERE ANIMÉ ---
   const [gameState, setGameState] = useState(null);
   const [aiThinking, setAiThinking] = useState(false);
 
@@ -499,7 +499,7 @@ export default function App() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-serif text-lg sm:text-xl font-bold tracking-wide text-amber-100">
-                  GWYNT SCIENTIFIQUE
+                  NOOSPHERE SCIENTIFIQUE
                 </h1>
                 <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
                   {t.subtitleTag}
