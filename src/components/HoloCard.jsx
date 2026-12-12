@@ -1,6 +1,6 @@
 // src/components/HoloCard.jsx
-import React, { useState, useRef } from 'react';
-import { Sparkles, Shield } from 'lucide-react';
+import React, { useState, useRef, useLayoutEffect } from 'react';
+import { Sparkles, Shield, BookOpen } from 'lucide-react';
 import { UI_TEXT, localizeCard } from '../i18n';
 import { ROW_META } from '../data/baseDeck';
 import ScientificArtwork from './ScientificArtwork';
@@ -10,21 +10,18 @@ function renderFormattedText(text, accentClass = 'text-amber-300') {
   if (!text) return null;
   const str = String(text).trim();
 
-  // Détection d'un préfixe mot-clé avant ":" (ex: "SORT DE CRISE : Réduit à 2...")
   const colonIdx = str.indexOf(':');
   let prefix = null;
   let body = str;
 
   if (colonIdx > 1 && colonIdx <= 34) {
     const candidate = str.slice(0, colonIdx).trim();
-    // Vérifie si le préfixe est majoritairement en majuscules
     if (candidate === candidate.toUpperCase()) {
       prefix = candidate;
       body = str.slice(colonIdx + 1).trim();
     }
   }
 
-  // Mise en valeur des valeurs numériques clés (+2, +5, ≥ 9, Force 2)
   const highlightTokens = (segment) => {
     const parts = segment.split(/(\+\d+|≥\s*\d+|\b2\b(?=\s*(?:la Force|Power|les unités|toutes)))/g);
     return parts.map((part, idx) =>
@@ -50,41 +47,21 @@ function renderFormattedText(text, accentClass = 'text-amber-300') {
   );
 }
 
-// Calcule les tailles de police adaptatives selon la densité totale de caractères de la carte
-function computeAdaptiveTypography(card, forPrint) {
+// Taille adaptative pour l'en-tête (Titre) et le pied de carte (Citation)
+function computeHeaderFooterSizes(card, forPrint) {
   const titleLen = (card.name || '').length;
-  const subLen = (card.abilityName || '').length;
-  const effectLen = (card.abilityEffect || '').length;
-  const warnLen = (card.planetaryWarning || '').length;
   const quoteLen = (card.quote || '').length;
-  const totalBodyLen = subLen + effectLen + warnLen + quoteLen;
 
   if (forPrint) {
     return {
-      titleSize: titleLen > 28 ? 'text-[9.5px]' : 'text-[10.8px]',
-      subtitleSize: subLen > 36 ? 'text-[7.5px]' : 'text-[8.5px]',
-      effectSize: totalBodyLen > 240 ? 'text-[7px] leading-[1.2]' : 'text-[7.8px] leading-snug',
-      warnSize: totalBodyLen > 240 ? 'text-[6.8px] leading-[1.18]' : 'text-[7.3px] leading-tight',
-      quoteSize: 'text-[7px]'
+      titleSize: titleLen > 28 ? 'text-[9.3px]' : 'text-[10.6px]',
+      quoteSize: quoteLen > 90 ? 'text-[6.4px] leading-[1.15]' : 'text-[6.9px] leading-tight'
     };
   }
 
   return {
     titleSize: titleLen > 30 ? 'text-[12px]' : titleLen > 22 ? 'text-[13px]' : 'text-sm',
-    subtitleSize: subLen > 42 ? 'text-[9.8px] leading-tight' : 'text-[11px] leading-snug',
-    effectSize:
-      totalBodyLen > 290 || effectLen > 105
-        ? 'text-[9.3px] leading-[1.25]'
-        : totalBodyLen > 230
-        ? 'text-[10px] leading-[1.28]'
-        : 'text-[10.8px] leading-snug',
-    warnSize:
-      totalBodyLen > 290 || warnLen > 115
-        ? 'text-[9px] leading-[1.22]'
-        : totalBodyLen > 230
-        ? 'text-[9.6px] leading-[1.25]'
-        : 'text-[10.2px] leading-snug',
-    quoteSize: quoteLen > 85 ? 'text-[9.2px] leading-tight' : 'text-[10px] leading-snug'
+    quoteSize: quoteLen > 90 ? 'text-[8.8px] leading-tight' : 'text-[9.6px] leading-snug'
   };
 }
 
@@ -101,7 +78,54 @@ export default function HoloCard({
   const card = localizeCard(rawCard, lang);
   const t = UI_TEXT[lang] || UI_TEXT.fr;
   const cardRef = useRef(null);
+  const bodyZoneRef = useRef(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, hovering: false });
+  const [bodyFontPx, setBodyFontPx] = useState(forPrint ? 7.4 : 9.8);
+
+  const isScientistBio =
+    (card.cardType || (card.row === 'planetary_boundary' ? 'spell' : 'scientist')) === 'scientist' &&
+    card.faction !== 'destroyers';
+
+  const bioLabel = isScientistBio
+    ? t.cardLabelBio || (lang === 'en' ? 'Bio & Achievement:' : 'Vie & Découverte :')
+    : t.cardLabelProblem || (lang === 'en' ? 'Issue & Resolution:' : 'Enjeu & Résolution :');
+
+  // Garantit qu'aucune carte n'a un espace noir vide même avant d'avoir lancé generate_card_bios.py
+  const resolvedShortBio =
+    card.shortBio ||
+    (isScientistBio
+      ? `${card.distinction ? card.distinction + ' • ' : ''}${card.discipline} (${card.years}).`
+      : '');
+
+  // Ajustement dynamique au pixel près dans le conteneur central pour occuper tout l'espace sans déborder
+  useLayoutEffect(() => {
+    if (compact) return;
+    const el = bodyZoneRef.current;
+    if (!el) return;
+
+    const maxPx = forPrint ? 8.1 : 10.5;
+    const minPx = forPrint ? 5.7 : 7.2;
+    const step = 0.25;
+
+    let current = maxPx;
+    el.style.fontSize = `${current}px`;
+
+    while (el.scrollHeight > el.clientHeight + 1 && current > minPx) {
+      current = Number((current - step).toFixed(2));
+      el.style.fontSize = `${current}px`;
+    }
+
+    setBodyFontPx(current);
+  }, [
+    compact,
+    forPrint,
+    lang,
+    card.id,
+    card.abilityName,
+    card.abilityEffect,
+    resolvedShortBio,
+    card.planetaryWarning
+  ]);
 
   const handleMouseMove = (e) => {
     if (forPrint || compact || !cardRef.current) return;
@@ -124,30 +148,40 @@ export default function HoloCard({
       border: 'border-amber-400/85',
       badgeBg: 'bg-gradient-to-br from-amber-300 via-amber-500 to-yellow-700 text-slate-950',
       tag: 'text-amber-300 bg-amber-950/85 border-amber-500/40',
+      bioBox: 'bg-amber-950/25 border-amber-500/30 text-slate-200',
+      bioTitle: 'text-amber-300',
       glare: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(251,191,36,0.34), rgba(245,158,11,0.12) 38%, transparent 70%)`
     },
     'prism-fields': {
       border: 'border-cyan-400/85',
       badgeBg: 'bg-gradient-to-br from-cyan-300 via-sky-400 to-purple-600 text-slate-950',
       tag: 'text-cyan-200 bg-cyan-950/85 border-cyan-400/40',
+      bioBox: 'bg-cyan-950/25 border-cyan-500/30 text-slate-200',
+      bioTitle: 'text-cyan-300',
       glare: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(56,189,248,0.36), rgba(192,132,252,0.18) 42%, transparent 72%)`
     },
     'emerald-earth': {
       border: 'border-emerald-400/85',
       badgeBg: 'bg-gradient-to-br from-emerald-300 via-emerald-500 to-teal-700 text-slate-950',
       tag: 'text-emerald-200 bg-emerald-950/85 border-emerald-400/40',
+      bioBox: 'bg-teal-950/30 border-teal-500/30 text-slate-200',
+      bioTitle: 'text-teal-300',
       glare: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(52,211,153,0.34), rgba(163,230,53,0.12) 40%, transparent 70%)`
     },
     'crimson-crisis': {
       border: 'border-rose-500/85',
       badgeBg: 'bg-gradient-to-br from-rose-400 via-red-500 to-orange-700 text-white',
       tag: 'text-rose-200 bg-rose-950/85 border-rose-500/40',
+      bioBox: 'bg-rose-950/30 border-rose-500/30 text-rose-100/95',
+      bioTitle: 'text-rose-300',
       glare: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(251,113,133,0.34), rgba(249,115,22,0.14) 40%, transparent 70%)`
     }
   }[card.holoStyle] || {
     border: 'border-amber-400/70',
     badgeBg: 'bg-amber-400 text-slate-950',
     tag: 'text-amber-200 bg-slate-900 border-amber-500/40',
+    bioBox: 'bg-slate-900/80 border-slate-700/70 text-slate-200',
+    bioTitle: 'text-cyan-300',
     glare: 'none'
   };
 
@@ -211,7 +245,7 @@ export default function HoloCard({
     );
   }
 
-  const typo = computeAdaptiveTypography(card, forPrint);
+  const typo = computeHeaderFooterSizes(card, forPrint);
 
   return (
     <div
@@ -238,7 +272,7 @@ export default function HoloCard({
         />
       )}
 
-      {/* En-tête fixe : Force + Nom (jusqu'à 2 lignes) + Icône Ligne */}
+      {/* En-tête fixe : Force + Nom + Icône Ligne */}
       <div className="flex items-start justify-between gap-2 shrink-0">
         <div className="flex items-start gap-2 min-w-0 flex-1">
           <div
@@ -254,7 +288,7 @@ export default function HoloCard({
             >
               {card.name}
             </h3>
-            <p className={`${forPrint ? 'text-[7.5px]' : 'text-[9.5px]'} text-slate-400 truncate mt-0.5`}>
+            <p className={`${forPrint ? 'text-[7.2px]' : 'text-[9.5px]'} text-slate-400 truncate mt-0.5`}>
               {card.years} • {card.discipline}
             </p>
           </div>
@@ -272,7 +306,7 @@ export default function HoloCard({
       {/* Cadre Illustration de hauteur fixe */}
       <div
         className={`relative rounded-lg overflow-hidden border border-amber-500/30 shrink-0 ${
-          forPrint ? 'h-[21mm] my-1' : 'h-[118px] my-1.5'
+          forPrint ? 'h-[19.5mm] my-1' : 'h-[112px] my-1'
         }`}
       >
         <ScientificArtwork
@@ -282,7 +316,7 @@ export default function HoloCard({
         />
         <div className="absolute bottom-1 left-1.5 right-1.5 flex items-center justify-between gap-1">
           <span
-            className={`px-1.5 py-0.5 rounded text-[8.5px] font-bold uppercase tracking-wider border backdrop-blur-sm truncate max-w-[62%] ${frameStyles.tag}`}
+            className={`px-1.5 py-0.5 rounded text-[8.5px] font-bold uppercase tracking-wider border backdrop-blur-sm truncate max-w-[64%] ${frameStyles.tag}`}
           >
             ★ {card.distinction}
           </span>
@@ -292,44 +326,69 @@ export default function HoloCard({
         </div>
       </div>
 
-      {/* Corps central flexible à hauteur contenue (Capacité jaune multi-lignes + Alerte Planétaire) */}
-      <div className="flex-1 min-h-0 flex flex-col justify-between gap-1.5 overflow-hidden">
-        {/* Bloc Capacité : Correction du sous-titre jaune sur PC (plus de truncate, retour à la ligne propre !) */}
+      {/* Zone centrale auto-calibrée à 3 blocs (Capacité + Bio/Résolution + Limite Planétaire) */}
+      <div
+        ref={bodyZoneRef}
+        style={{ fontSize: `${bodyFontPx}px`, lineHeight: 1.23 }}
+        className={`flex-1 min-h-0 flex flex-col justify-between ${
+          forPrint ? 'gap-0.5' : 'gap-1'
+        } overflow-hidden`}
+      >
+        {/* 1. Bloc Capacité Tactique */}
         <div
-          className={`rounded-lg bg-slate-900/90 border border-slate-800 flex flex-col justify-center ${
-            forPrint ? 'p-1' : 'px-2 py-1.5'
+          className={`rounded-lg bg-slate-900/95 border border-slate-800 flex-1 flex flex-col justify-center ${
+            forPrint ? 'px-1 py-0.5' : 'px-2 py-1'
           }`}
         >
-          <div className={`flex items-start gap-1 text-amber-300 font-bold mb-0.5 ${typo.subtitleSize}`}>
-            <Sparkles className="w-3 h-3 shrink-0 mt-0.5 text-amber-400" />
+          <div className="flex items-start gap-1 text-amber-300 font-bold mb-0.5 text-[1.05em]">
+            <Sparkles className="w-2.5 h-2.5 shrink-0 mt-0.5 text-amber-400" />
             <strong className="font-bold text-amber-300 whitespace-normal break-words leading-tight">
               {card.abilityName}
             </strong>
           </div>
-          <p className={`${typo.effectSize} text-slate-200 whitespace-normal break-words`}>
+          <p className="text-slate-200 whitespace-normal break-words">
             {renderFormattedText(card.abilityEffect, 'text-amber-200')}
           </p>
         </div>
 
-        {/* Bloc Limite Planétaire / Leçon scientifique */}
+        {/* 2. NOUVEAU BLOC (comble l'espace noir) : Vie & Découverte / Enjeu & Résolution */}
+        {resolvedShortBio && (
+          <div
+            className={`rounded-lg border flex-1 flex flex-col justify-center ${frameStyles.bioBox} ${
+              forPrint ? 'px-1 py-0.5' : 'px-2 py-1'
+            }`}
+          >
+            <p className="whitespace-normal break-words">
+              <BookOpen className={`inline w-2.5 h-2.5 mr-1 -mt-0.5 ${frameStyles.bioTitle}`} />
+              <strong className={`font-extrabold ${frameStyles.bioTitle}`}>{bioLabel}</strong>{' '}
+              {resolvedShortBio}
+            </p>
+          </div>
+        )}
+
+        {/* 3. Bloc Limite Planétaire / Leçon scientifique */}
         <div
-          className={`rounded-lg bg-emerald-950/30 border border-emerald-700/35 flex flex-col justify-center ${
-            forPrint ? 'p-1' : 'px-2 py-1.5'
+          className={`rounded-lg bg-emerald-950/35 border border-emerald-700/40 flex-1 flex flex-col justify-center ${
+            forPrint ? 'px-1 py-0.5' : 'px-2 py-1'
           }`}
         >
-          <p className={`${typo.warnSize} text-emerald-200/95 whitespace-normal break-words`}>
+          <p className="text-emerald-200/95 whitespace-normal break-words">
             <strong className="font-extrabold text-emerald-300">{t.cardLabelLimit}</strong>{' '}
             {card.planetaryWarning}
           </p>
         </div>
       </div>
 
-      {/* Pied de carte fixe : Citation historique (affichée proprement ou devise de secours si vide) */}
-      <div className="pt-1 mt-1 border-t border-slate-800/90 shrink-0 min-h-[26px] flex items-center">
+      {/* Pied de carte fixe : Citation historique */}
+      <div className="pt-1 mt-1 border-t border-slate-800/90 shrink-0 min-h-[24px] flex items-center">
         <p className={`italic font-serif text-amber-100/75 line-clamp-2 ${typo.quoteSize}`}>
           {card.quote
             ? `« ${card.quote} »`
-            : `« ${lang === 'fr' ? 'On ne négocie pas avec les lois de la physique.' : 'You cannot negotiate with the laws of physics.'} »`}
+            : `« ${
+                lang === 'fr'
+                  ? 'On ne négocie pas avec les lois de la physique.'
+                  : 'You cannot negotiate with the laws of physics.'
+              } »`}
         </p>
       </div>
     </div>

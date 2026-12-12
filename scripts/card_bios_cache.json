@@ -1,0 +1,1370 @@
+{
+  "curie-marie": {
+    "fr": "Pionnière de la radioactivité, Prix Nobel 1903 et 1911. Elle a découvert le radium en 1898 et a refusé de le breveter pour la science.",
+    "en": "Pioneer of radioactivity and dual Nobel laureate (1903, 1911). She isolated radium in 1898 and refused patents to keep science free."
+  },
+  "grothendieck-alexandre": {
+    "fr": "Géant de la géométrie algébrique (Médaille Fields 1966). Il fonde Survivre et Vivre en 1970 pour dénoncer le scientisme et l'effondrement.",
+    "en": "Giant of algebraic geometry (Fields Medal 1966). He founded Survivre et Vivre in 1970 to warn against blind scientism and ecocide."
+  },
+  "carnot-sadi": {
+    "fr": "Fondateur de la thermodynamique en 1824. Son étude de la puissance motrice du feu fixe la limite théorique absolue des machines thermiques.",
+    "en": "Founder of thermodynamics in 1824. His analysis of heat engines established the absolute limit of efficiency in energy conversion."
+  },
+  "lorius-claude": {
+    "fr": "Pionnier des carottages polaires en Antarctique. Il montre en 1987 le lien direct entre CO2 et températures sur les derniers 150 000 ans.",
+    "en": "Polar ice core pioneer. In 1987, his Antarctic ice data proved the historic link between atmospheric CO2 and Earth temperature."
+  },
+  "de-gennes-pg": {
+    "fr": "Prix Nobel de physique 1991 pour ses travaux sur la matière molle. Il théorise les transitions de phase et les seuils d'instabilité.",
+    "en": "Nobel laureate in physics (1991) for work on soft matter. He modeled critical phase transitions and sudden system state changes."
+  },
+  "duminil-copin-hugo": {
+    "fr": "Médaille Fields 2022 en physique statistique. Ses travaux sur la percolation éclairent les transitions de phase de systèmes complexes.",
+    "en": "Fields Medalist 2022 in statistical physics. His percolation theory models critical phase transitions across complex physical networks."
+  },
+  "aspect-alain": {
+    "fr": "Prix Nobel de physique 2022. Ses expériences d'Orsay en 1982 sur l'intrication quantique prouvent la non-localité fondamentale de l'Univers.",
+    "en": "2022 Nobel laureate in physics. His landmark 1982 Orsay experiments on quantum entanglement proved the non-local nature of reality."
+  },
+  "lhuillier-anne": {
+    "fr": "Prix Nobel de physique 2023. Elle a mis au point en 1987 des impulsions laser attosecondes pour capturer le mouvement ultra-rapide des électrons.",
+    "en": "2023 Nobel laureate in physics. In 1987, she pioneered attosecond laser pulses to capture electron dynamics at quantum timescales."
+  },
+  "masson-delmotte-jouzel": {
+    "fr": "Co-auteurs et figures majeures du GIEC (Nobel 2007). Leurs travaux traduisent la paléoclimatologie en consensus d'action planétaire.",
+    "en": "Key IPCC climate scientists (Nobel 2007). Their ice core research bridged polar climate history with urgent global policy action."
+  },
+  "villani-cedric": {
+    "fr": "Médaille Fields 2010. Ses preuves de l'amortissement de Landau (2009) lient l'entropie cinétique à la stabilité irréversible des plasmas.",
+    "en": "Fields Medalist 2010. His proof of Landau damping (2009) linked kinetic entropy and mathematical chaos to physical plasma stability."
+  },
+  "duflo-esther": {
+    "fr": "Prix Nobel d'économie 2019. Elle a démocratisé les essais contrôlés pour mesurer l'impact de la pauvreté et de l'injustice climatique.",
+    "en": "Nobel laureate in economics (2019). She used randomized trials to quantify poverty relief and climate vulnerability burdens."
+  },
+  "dumont-rene": {
+    "fr": "Agronome engagé et 1er candidat écologiste à la présidence (1974). Il dénonça le gaspillage des ressources et l'érosion des sols.",
+    "en": "Agronomist and first green presidential candidate (1974). He early warned of critical global water scarcity and topsoil destruction."
+  },
+  "ranaora-pascal": {
+    "fr": "Physicien et poète de la physique Nashienne. Il conçoit une dynamique de jeu équilibrée entre sobriété systémique et dérision.",
+    "en": "Physicist and Nashian game creator. He crafted systemic play balancing game theory, absolute physical limits, and ironic humor."
+  },
+  "nash-ideal-21": {
+    "fr": "Prix Nobel 1994. Sa théorie des monnaies idéales cherche à ancrer la valeur monétaire sur une constante d'entropie incorruptible.",
+    "en": "Nobel laureate 1994. His Ideal Money concept uses mathematical stability to align economic game incentives with long-term reality."
+  },
+  "moloch-trap-21": {
+    "fr": "Mécanisme → Bascule : La rivalité extrait les ressources jusqu'à l'effondrement → Des règles physiques partagées imposent la sobriété.",
+    "en": "Mechanism → Shift: Rivalry drives unchecked resource extraction → Immutable physical boundaries enforce cooperative restraint."
+  },
+  "crisis-climate": {
+    "fr": "Mécanisme → Bascule : Le surcroît d'énergie piégé désstabilise le climat global. La physique impose la sobriété pour rééquilibrer le bilan.",
+    "en": "Mechanism → Shift : Excess trapped energy destabilizes the global climate. Physics demands sobriety and rapid decarbonization to rebalance Earth's system."
+  },
+  "crisis-entropy": {
+    "fr": "Mécanisme → Bascule : La combustion accélérée du carbone fossile génère une entropie irréversible. Seule une sobriété matérielle peut freiner l'épuisement.",
+    "en": "Mechanism → Shift : Accelerated burning of stored carbon generates irreversible systemic entropy. Physical sobriety alone can halt resource depletion."
+  },
+  "crisis-fog": {
+    "fr": "Mécanisme → Bascule : La fabrique du doute paralyse l'action climatique. La culture scientifique et la sobriété numérique restaurent le signal face au bruit.",
+    "en": "Mechanism → Shift : Manufactured doubt paralyzes ecological action. Scientific literacy and digital sobriety restore the signal over algorithmic noise."
+  },
+  "awakening-sobriety": {
+    "fr": "Problème → Résolution : L'incompréhension des limites biophysiques bloque la transition. L'éducation aux ordres de grandeur oriente enfin l'action collective.",
+    "en": "Problem → Resolution : Ignorance of biophysical limits halts transition. Understanding orders of magnitude directs collective action toward effective limits."
+  },
+  "reg-001": {
+    "fr": "Chimiste suédois (1859-1927), Prix Nobel 1903. Il établit en 1896 la première relation quantitative entre CO₂ et réchauffement planétaire.",
+    "en": "Swedish chemist (1859–1927) and Nobel laureate. In 1896, he calculated the first quantitative relationship between atmospheric CO₂ and climate."
+  },
+  "reg-002": {
+    "fr": "Physicien irlandais (1820-1893). En 1859, il mesure la capacité d'absorption des infrarouges par le CO₂ et la vapeur d'eau atmosphériques.",
+    "en": "Irish physicist (1820–1893). In 1859, he experimentally proved how trace atmospheric gases like CO₂ and water vapor trap infrared heat."
+  },
+  "reg-003": {
+    "fr": "Géochimiste américain (1928-2005). Il débute en 1958 les mesures à Mauna Loa, révélant la hausse continue du CO₂ anthropique moderne.",
+    "en": "American geochemist (1928–2005). Starting in 1958 at Mauna Loa, his precise measurements provided definitive proof of rising global CO₂."
+  },
+  "reg-004": {
+    "fr": "Météorologue japonais (1931-2021), Prix Nobel 2021. En 1967, il pionnière le premier modèle numérique couplant atmosphère et climat global.",
+    "en": "Japanese meteorologist (1931–2021), Nobel laureate. In 1967, he developed the first 3D climate model linking CO₂ concentration to warming."
+  },
+  "reg-005": {
+    "fr": "Physicien allemand né en 1931, Prix Nobel 2021. En 1979, il crée la méthode d'attribution identifiant l'impact humain dans le climat.",
+    "en": "German physicist born 1931, Nobel laureate. In 1979, he developed statistical methods to isolate human fingerprints from natural weather."
+  },
+  "reg-006": {
+    "fr": "Astrophysicien américain né en 1941, directeur du GISS. Son témoignage au Congrès en 1988 alerte le monde sur l'urgence du réchauffement.",
+    "en": "American climate scientist born 1941. In 1988, his historic US Congress testimony raised global public awareness on anthropogenic warming."
+  },
+  "reg-007": {
+    "fr": "Climatologue américain né en 1965. Il co-publie en 1998 la courbe en « crosse de hockey », révélant la rupture thermique inédite du XXe siècle.",
+    "en": "American paleoclimatologist born 1965. In 1998, he co-authored the 'Hockey Stick' curve, demonstrating unprecedented modern warming."
+  },
+  "reg-008": {
+    "fr": "Atmosphéricienne canadienne née en 1972. Co-autrice des rapports US (2018), elle comble le fossé entre science du climat et valeurs morales.",
+    "en": "Canadian atmospheric scientist born 1972. Lead author of US Climate Assessments, she bridges atmospheric physics with civic engagement."
+  },
+  "reg-009": {
+    "fr": "Problème → Résolution : La dépendance aux fossiles centralisés détruit l'atmosphère. Le solaire décentralisé offre une énergie propre à haut rendement direct.",
+    "en": "Problem → Resolution : Reliance on centralized fossil fuels degrades ecosystems. Decentralized solar direct photon capture delivers clean energy everywhere."
+  },
+  "reg-010": {
+    "fr": "Problème → Résolution : La trajectoire thermique incontrôlée menace la biosphère. L'accord fixe un plafond contraignant à +1,5 °C pour préserver le Système Terre.",
+    "en": "Problem → Resolution : Unchecked temperature trajectories threaten the biosphere. The agreement binds nations to a 1.5 °C cap to safeguard Earth systems."
+  },
+  "des-011": {
+    "fr": "Mécanisme → Bascule : La combustion intensive de charbon libère massivement du CO₂. La sobriété énergétique et la fermeture des usines stoppent l'injection.",
+    "en": "Mechanism → Shift : Massive coal combustion injects carbon into the atmosphere. Energy sobriety and rapid plant shutdowns eliminate the emission lock-in."
+  },
+  "des-012": {
+    "fr": "Mécanisme → Bascule : L'extraction intensive détruit la forêt boréale ; imposer la sobriété énergétique stoppe ce ravage à haute entropie.",
+    "en": "Mechanism → Shift: Tar sand mining destroys boreal sinks; enforcing energy sobriety halts high-entropy refining and preserves carbon stocks."
+  },
+  "des-013": {
+    "fr": "Mécanisme → Bascule : La désinformation industrielle a bloqué la régulation ; l'intégrité scientifique et la sobriété neutralisent le lobbying.",
+    "en": "Mechanism → Shift: Corporate lobbying delayed climate regulation; rigorous physical science and mandatory sobriety undo systemic denialism."
+  },
+  "des-014": {
+    "fr": "Mécanisme → Bascule : Les aides publiques pérennisent les fossiles ; réorienter les flux vers l'efficacité et les renouvelables casse le verrou.",
+    "en": "Mechanism → Shift: Public subsidies maintain fossil profitability; redirecting capital to sobriety and renewables breaks systemic inertia."
+  },
+  "des-015": {
+    "fr": "Mécanisme → Bascule : La fonte polaire réduit l'albédo et amplifie la chaleur ; stabiliser l'énergie globale interrompt la boucle d'emballement.",
+    "en": "Mechanism → Shift: Melting sea ice lowers albedo, amplifying warming; rapid thermal stabilization breaks this runaway thermodynamic loop."
+  },
+  "des-016": {
+    "fr": "Mécanisme → Bascule : Les fuites de CH4 provoquent un choc thermique bref ; le colmatage strict et la sortie des fossiles annulent cet effet.",
+    "en": "Mechanism → Shift: Methane leaks drive acute short-term warming; strict infrastructure monitoring and fossil phaseout curb peak forcing."
+  },
+  "des-017": {
+    "fr": "Mécanisme → Bascule : Le technosolutionnisme justifie la dérive fossile ; la baisse mesurable des émissions évite le piège thermodynamique.",
+    "en": "Mechanism → Shift: Theoretical offsets justify ongoing emissions; absolute reduction governed by physical limits prevents carbon overshoot."
+  },
+  "des-018": {
+    "fr": "Mécanisme → Bascule : Une minorité émet massivement au détriment du climat ; le plafonnement strict du carbone stoppe l'injustice physique.",
+    "en": "Mechanism → Shift: Luxury aviation concentrates extreme per-capita emissions; strict carbon caps eliminate hyper-polluting transport."
+  },
+  "des-019": {
+    "fr": "Mécanisme → Bascule : L'apport d'eau douce paralyse la circulation atlantique ; stopper le réchauffement préserve les courants régulateurs.",
+    "en": "Mechanism → Shift: Freshwater melt threatens Atlantic circulation; rapid emission cuts stabilize ocean density and prevent climate collapse."
+  },
+  "des-020": {
+    "fr": "Mécanisme → Bascule : L'humidité et la chaleur franchissent le seuil vital ; restaurer le bilan radiatif préserve la viabilité humaine.",
+    "en": "Mechanism → Shift: Extreme heat index exceeds physiological limits; restoring Earth's energy balance prevents deadly wet-bulb spikes."
+  },
+  "reg-021": {
+    "fr": "Biologiste américain, Edward O. Wilson conceptualise la biogéographie insulaire dès 1967 et lance l'ambitieux projet Half-Earth pour préserver le vivant.",
+    "en": "American biologist Edward O. Wilson advanced island biogeography in 1967 and launched the Half-Earth project to protect global biodiversity."
+  },
+  "reg-022": {
+    "fr": "Biologiste kényane, Wangari Maathai fonde le Mouvement de la Ceinture Verte en 1977 et obtient le prix Nobel de la paix en 2004 pour son action.",
+    "en": "Kenyan biologist Wangari Maathai founded the Green Belt Movement in 1977 and was awarded the Nobel Peace Prize in 2004 for ecological restoration."
+  },
+  "reg-023": {
+    "fr": "Écologue américain, Thomas Lovejoy initie en 1979 la grande étude sur la fragmentation amazonienne et popularise la notion de diversité biologique.",
+    "en": "American ecologist Thomas Lovejoy launched the Amazon forest fragmentation study in 1979 and popularized the term biological diversity."
+  },
+  "reg-024": {
+    "fr": "Écologue américaine, Gretchen Daily formalise en 1997 l'évaluation du capital naturel et de l'intégration économique des services écosystémiques.",
+    "en": "American ecologist Gretchen Daily formalized natural capital assessment in 1997, integrating ecosystem service values into economic policy."
+  },
+  "reg-025": {
+    "fr": "Écologue argentine, Sandra Díaz a coprésidé le rapport IPBES de 2019 et révélé le rôle clé de la diversité fonctionnelle des plantes du globe.",
+    "en": "Argentine ecologist Sandra Díaz co-chaired the landmark 2019 IPBES assessment, demonstrating the vital role of plant functional diversity."
+  },
+  "reg-026": {
+    "fr": "Biologiste des populations, Paul Ehrlich démontre dès 1981 avec Coevolution que la perte de populations locales précède l'extinction des espèces.",
+    "en": "Population biologist Paul Ehrlich showed in 1981 how local population extinctions drive the collapse of global biodiversity and ecosystems."
+  },
+  "reg-027": {
+    "fr": "Primatologue britannique, elle découvre dès 1960 à Gombe l'utilisation d'outils chez les chimpanzés, redéfinissant la frontière homme-animal.",
+    "en": "British primatologist who discovered chimpanzee tool-making at Gombe in 1960, fundamentally redefining the human-animal boundary."
+  },
+  "reg-028": {
+    "fr": "Fragmentation des habitats → Trame verte et bleue : interconnecter les réserves rétablit les flux génétiques et la résilience du vivant.",
+    "en": "Habitat fragmentation → Ecological networks: reconnecting isolated reserves restores vital gene flow and systemic biospheric resilience."
+  },
+  "reg-029": {
+    "fr": "Érosion génétique agricole → Svalbard (2008) : cryoconserver plus d'un million d'échantillons sécurise la biodiversité des cultures humaines.",
+    "en": "Agricultural genetic erosion → Svalbard Vault (2008): cryopreserving over one million seed samples secures the future of global food supplies."
+  },
+  "reg-030": {
+    "fr": "Effondrement de la biodiversité → Accord Kunming-Montréal (2022) : sanctuariser 30 % des terres et mer préserve les cycles fondamentaux du vivant.",
+    "en": "Biodiversity collapse → Kunming-Montreal Accord (2022): protecting 30% of land and oceans legally preserves vital biospheric lifelines."
+  },
+  "des-031": {
+    "fr": "Neurotoxiques en agriculture → Bascule : l'interdiction stricte des néonicotinoïdes et le biocontrôle préservent les pollinisateurs clés.",
+    "en": "Agricultural neurotoxins → Tipping point: strict bans on neonicotinoids combined with biocontrol protect essential insect pollinators."
+  },
+  "des-032": {
+    "fr": "Braconnage et zoonoses → Bascule : la traçabilité ADN et le renforcement des sanctions démantèlent les réseaux et protègent la santé publique.",
+    "en": "Poaching and zoonoses → Tipping point: DNA tracing and strict legal sanctions dismantle criminal networks, preventing pandemic risks."
+  },
+  "des-033": {
+    "fr": "Eaux de ballast contaminées → Bascule : la filtration obligatoire et le traitement UV des navires bloquent les invasions biologiques maritimes.",
+    "en": "Contaminated ballast water → Tipping point: mandatory filtration and UV treatment aboard ships halt biological invasions across oceans."
+  },
+  "des-034": {
+    "fr": "Monocultures inflammables → Bascule : la sylviculture mélangée et la régénération naturelle remplacent les déserts verts vulnérables au feu.",
+    "en": "Flammable monocultures → Tipping point: mixed forestry and continuous cover regeneration replace fire-prone green deserts with true biomes."
+  },
+  "des-035": {
+    "fr": "Cascades trophiques destructrices → Bascule : réintroduire les grands carnivores régule les herbivores et stabilise les écosystèmes.",
+    "en": "Destructive trophic cascades → Tipping point: reintroducing apex carnivores controls herbivore density and stabilizes complete ecosystems."
+  },
+  "des-036": {
+    "fr": "Pollution lumineuse nocturne → Bascule : l'extinction ciblée et le déploiement de trames noires restaurent les rythmes du vivant.",
+    "en": "Permanent light pollution → Tipping point: targeted night-time shutoffs and dark corridors restore natural circadian biodiversity cycles."
+  },
+  "des-037": {
+    "fr": "Gratuité des dégradations → Bascule : intégrant le capital naturel et les coûts écologiques dans les prix stoppe la destruction aveugle.",
+    "en": "Unpriced environmental damage → Tipping point: accounting for natural capital and ecological costs internalizes destructive impacts."
+  },
+  "des-038": {
+    "fr": "Défaunation par surchasse → Bascule : des quotas stricts et des réserves communautaires protègent les animaux clés du fonctionnement forestier.",
+    "en": "Defaunation via overhunting → Tipping point: strict quota enforcement and community reserves safeguard vital ecosystem engineers."
+  },
+  "des-039": {
+    "fr": "Érosion massive de la vie → Bascule : la sobriété globale, la fin du changement d'usage des sols et la restauration stoppent la crise.",
+    "en": "Massive life erosion → Tipping point: systemic demand reduction, halting land-use change, and massive restoration halt mass extinction."
+  },
+  "des-040": {
+    "fr": "Effondrement des insectes → Bascule : bannir les pesticides toxiques et restaurer la flore sauvage sécurisent la pollinisation mondiale.",
+    "en": "Insect population collapse → Tipping point: banning toxic pesticides and restoring wild floral habitats secure global crop pollination."
+  },
+  "reg-041": {
+    "fr": "Chimistes allemands, ils synthétisent l'ammoniac dès 1909 (procédé Haber-Bosch), révolutionnant les engrais mais perturbant le cycle de l'azote.",
+    "en": "German chemists who synthesized ammonia in 1909 (Haber-Bosch process), transforming global agriculture while disrupting Earth's nitrogen cycle."
+  },
+  "reg-042": {
+    "fr": "Biogéochimiste britannique, il coordonne en 2011 l'Évaluation européenne de l'azote, modélisant pour la première fois les impacts globaux du cycle de N.",
+    "en": "British biogeochemist who led the 2011 European Nitrogen Assessment, modeling the cascading ecological and climatic impacts of reactive nitrogen."
+  },
+  "reg-043": {
+    "fr": "Écologue canadienne, elle quantifie dès 2001 le bilan mondial du phosphore et alerte sur l'accumulation du P dans les sols et le risque d'eutrophisation.",
+    "en": "Canadian ecologist who quantified the global phosphorus budget in 2001, warning against soil P accumulation and severe freshwater eutrophication."
+  },
+  "reg-044": {
+    "fr": "Biogéochimiste américain, il théorise en 2003 la « cascade de l'azote », démontrant la sérialité des pollutions générées par un seul atome de N réactif.",
+    "en": "American biogeochemist who conceptualized the \"nitrogen cascade\" in 2003, demonstrating how a single reactive N atom sequentially pollutes Earth."
+  },
+  "reg-045": {
+    "fr": "Chercheur néerlandais, il calcule en 2015 les charges critiques mondiales d'azote et de phosphore pour respecter les limites planétaires des sols.",
+    "en": "Dutch scientist who quantified global critical nitrogen and phosphorus loads in 2015 to align fertilizer use with safe planetary soil boundaries."
+  },
+  "reg-046": {
+    "fr": "Limnologue suisse, il publie en 1968 le modèle mathématique prouvant le rôle clé du phosphore dans l'eutrophisation, fondant la gestion des lacs.",
+    "en": "Swiss limnologist who published the 1968 model proving phosphorus as the limiting factor in lake eutrophication, transforming water management."
+  },
+  "reg-047": {
+    "fr": "Problème → Dépendance aux engrais de synthèse : la symbiose Rhizobium-légumineuses fixe le N2 atmosphérique et restaure la fertilité sans énergie fossile.",
+    "en": "Problem → Synthetic fertilizer dependency: Rhizobium-legume symbiosis fixes atmospheric N2, restoring soil fertility without fossil energy inputs."
+  },
+  "reg-048": {
+    "fr": "Problème → Fuite linéaire du phosphore : la précipitation de struvite (MgNH4PO4) extrait le P des eaux usées pour créer un engrais recyclé efficient.",
+    "en": "Problem → Linear phosphorus leakage: struvite precipitation (MgNH4PO4) extracts P from wastewater, creating a closed-loop renewable fertilizer."
+  },
+  "reg-049": {
+    "fr": "Problème → Ruissellement de nitrates vers les rivières : la dénitrification bactérienne en zone riparienne convertit NO3- en gaz N2 inerte.",
+    "en": "Problem → Nitrate runoff polluting river basins: bacterial denitrification in riparian buffer zones converts toxic NO3- into harmless N2 gas."
+  },
+  "reg-050": {
+    "fr": "Problème → Surfertilisation incontrôlée des bassins : le plafonnement réglementaire des apports d'azote réaligne l'épandage sur l'absorption végétale.",
+    "en": "Problem → Uncontrolled basin over-fertilization: regulatory caps on nitrogen application align fertilizer inputs with actual plant uptake capacity."
+  },
+  "des-051": {
+    "fr": "Mécanisme → Surcharge de N synthétique saturant les sols : la précision agronomique et les intrants biologiques stoppent le lessivage vers les nappes.",
+    "en": "Mechanism → Synthetic N surplus overwhelming soil capacity: precision agronomy and biological inputs halt nitrate leaching into groundwater."
+  },
+  "des-052": {
+    "fr": "Mécanisme → Accumulation de lisier hors-sol sature les sols : la réextensification et la polyculture-élevage reconnectent les cycles de nutriments.",
+    "en": "Mechanism → Concentrated slurry exceeding soil limits: re-extensifying livestock and integrated crop-livestock farming reconnect nutrient loops."
+  },
+  "des-053": {
+    "fr": "Mécanisme → Rejets de P détergent hypertrophiant les cours d'eau : l'interdiction des phosphates et l'épuration ciblée restaurent l'anoxie aquatique.",
+    "en": "Mechanism → Detergent P discharges triggering toxic blooms: banning phosphate builders and advanced treatment stop aquatic hypoxia and eutrophication."
+  },
+  "des-054": {
+    "fr": "Mécanisme → Épuisement de la roche phosphatée et piles de phosphogypse : la circularité des nutriments et le recyclage réduisent la pression minière.",
+    "en": "Mechanism → Depleting finite phosphate rock and accumulating phosphogypsum: nutrient circularity and recycling alleviate mining pressure."
+  },
+  "des-055": {
+    "fr": "Mécanisme → Excès de N littoral générant H2S létal : la réduction à la source des fuites agricoles supprime la prolifération des algues en baie.",
+    "en": "Mechanism → Coastal N excess triggering lethal H2S emissions: reducing upstream agricultural nitrogen run-off halts toxic algal blooms at the coast."
+  },
+  "des-056": {
+    "fr": "Mécanisme → Retombées de NOx de combustion acidifiant les sols : l'électrification des transports et la sobriété réduisent le N atmosphérique.",
+    "en": "Mechanism → Combustion NOx emissions acidifying ecosystems: transport electrification and mobility sobriety curtail atmospheric reactive nitrogen."
+  },
+  "des-057": {
+    "fr": "Mécanisme → Bascule : L'overdose d'engrais détruit la microbiologie des sols. L'agroécologie réactive les cycles biogéochimiques.",
+    "en": "Mechanism → Shift: Overusing synthetic fertilizers sterilizes soil ecosystems. Agroecology restores vital biogeochemical cycles."
+  },
+  "des-058": {
+    "fr": "Mécanisme → Bascule : Les rejets d'élevage côtiers provoquent l'eutrophisation. L'aquaculture intégrée boucle le cycle de la matière.",
+    "en": "Mechanism → Shift: Open-net farm wastes overload coastal waters with nutrients. Integrated multi-trophic aquaculture closes loops."
+  },
+  "des-059": {
+    "fr": "Mécanisme → Bascule : L'accumulation d'azote agricole asphyxie le golfe du Mexique. La sobriété en engrais réoxygène les océans.",
+    "en": "Mechanism → Shift: Agricultural nitrogen runoff creates massive marine hypoxia. Fertilizer sobriety restores oceanic oxygen levels."
+  },
+  "des-060": {
+    "fr": "Mécanisme → Bascule : La dépendance au phosphate minier menace les récoltes. Le bouclage des cycles organiques sécurise l'alimentation.",
+    "en": "Mechanism → Shift: Reliance on finite mined phosphate threatens global agriculture. Recycling organic waste closes the P cycle."
+  },
+  "reg-061": {
+    "fr": "En 1957, ces océanographes calculent le facteur de Revelle, prouvant le stockage limité du CO₂ par l'océan et alertant sur le climat.",
+    "en": "In 1957, these oceanographers defined the Revelle factor, demonstrating limited ocean CO₂ absorption and early climate warming."
+  },
+  "reg-062": {
+    "fr": "Pionnière des profondeurs marines dès 1970, elle fonde Mission Blue en 2009 pour bâtir des aires de protection intégrale (Hope Spots).",
+    "en": "A deep-sea oceanographer since 1970, she launched Mission Blue in 2009 to establish global marine sanctuaries known as Hope Spots."
+  },
+  "reg-063": {
+    "fr": "Dès 2004, cette biogéochimiste démontre l'impact critique du pH océanique sur la dissolution du calcaire chez les pteropodes marins.",
+    "en": "In 2004, this biogeochemist proved how falling oceanic pH actively dissolves aragonite shells of key marine zooplankton species."
+  },
+  "reg-064": {
+    "fr": "Cet océanographe allemand conçoit en 2005 les mésocosmes KOSMOS pour simuler in situ l'impact de l'acidification sur le plancton.",
+    "en": "In 2005, this German oceanographer created KOSMOS mesocosms to study ocean acidification impacts on plankton in real conditions."
+  },
+  "reg-065": {
+    "fr": "Ce chimiste de Scripps établit dès 1990 les matériaux de référence mondiaux pour mesurer précisément l'acidification océanique.",
+    "en": "In 1990, this Scripps chemist established global reference materials to accurately measure ocean chemistry and acidification."
+  },
+  "reg-066": {
+    "fr": "En 1999, ce biologiste australien révèle les seuils critiques de température et d'acidité provoquant le blanchiment des coraux.",
+    "en": "In 1999, this Australian biologist identified the critical thermal and acidity thresholds triggering mass coral reef bleaching."
+  },
+  "reg-067": {
+    "fr": "Problème → Résolution : L'érosion côtière détruit les puits de carbone. Planter des herbiers piège le CO₂ et tamponne l'acidité.",
+    "en": "Problem → Resolution: Coastal decay weakens blue carbon sinks. Restoring seagrass beds traps carbon and buffers ocean acidity."
+  },
+  "reg-068": {
+    "fr": "Problème → Résolution : La surpêche effondre la biomasse océanique. Les sanctuaires sans prélèvement régénèrent la biodiversité.",
+    "en": "Problem → Resolution: Overfishing collapses marine biomass. Strict no-take zones provide safe refuges to rebuild biodiversity."
+  },
+  "reg-069": {
+    "fr": "Problème → Résolution : La houle et le réchauffement érodent le littoral. Restaurer les mangroves crée des boucliers biologiques.",
+    "en": "Problem → Resolution: Storm surges threaten eroded coasts. Preserving mangroves and giant kelp builds living biological shields."
+  },
+  "reg-070": {
+    "fr": "Problème → Résolution : Le vide juridique détruit les eaux internationales. Le traité BBNJ de 2023 sanctuarise la haute mer.",
+    "en": "Problem → Resolution: Unregulated international waters face ecological collapse. The 2023 BBNJ Treaty protects the high seas."
+  },
+  "des-071": {
+    "fr": "Mécanisme → Bascule : L'excès d'émissions de CO₂ forme de l'acide carbonique. La sobriété carbone préserve la chimie de l'océan.",
+    "en": "Mechanism → Shift: Massive human CO₂ absorption forms excess carbonic acid. Rapid decarbonization stabilizes oceanic chemistry."
+  },
+  "des-072": {
+    "fr": "Mécanisme → Bascule : Raser les fonds détruit le benthos et relâche du CO₂ ; la création de zones marines hautement protégées stoppe le désastre.",
+    "en": "Mechanism → Shift: Scouring the seabed releases buried carbon and destroys benthos; fully protected marine areas halt this benthic collapse."
+  },
+  "des-073": {
+    "fr": "Mécanisme → Bascule : Extraire sous haute pression menace les abysses d'infarctus pétrolier ; la sobriété énergétique évite l'escalade offshore.",
+    "en": "Mechanism → Shift: Deepwater extraction creates catastrophic oil spill risks; energy sobriety prevents dangerous ultra-deep offshore reliance."
+  },
+  "des-074": {
+    "fr": "Mécanisme → Bascule : Décaper les plaines abyssales anéantit des biocénoses séculaires ; l'économie circulaire des métaux rend ce pillage inutile.",
+    "en": "Mechanism → Shift: Stripping abyssal plains destroys unique slow-growing ecosystems; circular metal recycling renders deep-sea mining obsolete."
+  },
+  "des-075": {
+    "fr": "Mécanisme → Bascule : L'acidification dissout l'aragonite des coraux ; stopper les émissions de CO₂ maintient le pH nécessaire à la calcification.",
+    "en": "Mechanism → Shift: Ocean acidification dissolves coral aragonite skeletons; halting carbon emissions sustains the pH needed for calcification."
+  },
+  "des-076": {
+    "fr": "Mécanisme → Bascule : Brûler des résidus soufrés empoisonne l'air et le climat ; la relocalisation et la voile réduisent le fret maritime global.",
+    "en": "Mechanism → Shift: Burning toxic bunker fuel emits sulfur and carbon; local production and wind-assisted propulsion slash global shipping reliance."
+  },
+  "des-077": {
+    "fr": "Mécanisme → Bascule : Croire l'océan diluant et inépuisable masque sa saturation ; la physique des limites marines impose une sobriété stricte.",
+    "en": "Mechanism → Shift: Treating oceans as infinite sinks hides chemical saturation; accepting thermodynamic limits demands strict waste elimination."
+  },
+  "des-078": {
+    "fr": "Mécanisme → Bascule : Bétonner les côtiers détruit les nurseries et le tampon de crue ; la restauration des zones humides rétablit ces fonctions.",
+    "en": "Mechanism → Shift: Concreting coastlines destroys fish nurseries and storm buffers; restoring coastal wetlands recovers vital natural defenses."
+  },
+  "des-079": {
+    "fr": "Mécanisme → Bascule : La chaleur marine expulse les symbiodiniacées, tuant les récifs ; stabiliser le climat protège la biodiversité marine.",
+    "en": "Mechanism → Shift: Marine heatwaves expel symbiotic algae, triggering reef collapse; climate stabilization restores critical thermal margins."
+  },
+  "des-080": {
+    "fr": "Mécanisme → Bascule : La baisse des ions carbonate affaiblit le plancton ; la décarbonation préserve la pompe à carbone biologique des océans.",
+    "en": "Mechanism → Shift: Falling carbonate saturation weakens calcifying plankton; rapid decarbonization safeguards the biological carbon pump."
+  },
+  "reg-081": {
+    "fr": "Climatologue brésilien né en 1951, Carlos Nobre a modélisé en 1991 et 2018 le risque de basculement de l'Amazonie déboisée vers un état de savane.",
+    "en": "Brazilian climatologist born in 1951, Carlos Nobre modeled in 1991 and 2018 how Amazon deforestation risks triggering a irreversible savanna shift."
+  },
+  "reg-082": {
+    "fr": "Scientifique américain né en 1952, Foley a quantifié en 2005 l'empreinte de l'agriculture mondiale pour promouvoir la redynamisation des terres.",
+    "en": "American scientist born in 1952, Foley mapped global agricultural footprints in 2005 to pioneer sustainable land-use and food system solutions."
+  },
+  "reg-083": {
+    "fr": "Géographe américaine née en 1961, DeFries a développé dès 2000 l'usage des satellites pour mesurer les changements mondiaux d'occupation des sols.",
+    "en": "American geographer born in 1961, DeFries pioneered satellite monitoring of land cover change in 2000 to balance human needs and ecosystems."
+  },
+  "reg-084": {
+    "fr": "Géographe belge né en 1945, Lambin a formalisé en 2001 la théorie des transitions forestières et l'impact de la mondialisation sur les sols.",
+    "en": "Belgian geographer born in 1945, Lambin formalized forest transition theory in 2001, revealing global trade drivers of land use changes."
+  },
+  "reg-085": {
+    "fr": "Chercheur canado-indien né en 1954, Ramankutty a établi en 2008 la première cartographie mondiale haute résolution des terres cultivées et pâtures.",
+    "en": "Canadian-Indian researcher born in 1954, Ramankutty mapped global croplands and pastures in 2008 to balance food yield and habitat conservation."
+  },
+  "reg-086": {
+    "fr": "Agronome américano-indien né en 1944, Prix Mondial de l'Alimentation 2020, il a quantifié le rôle du stockage du carbone organique dans les sols.",
+    "en": "Indian-American soil scientist born in 1944, 2020 World Food Prize winner, he proved soil organic carbon restoration can mitigate climate change."
+  },
+  "reg-087": {
+    "fr": "Problème → Résolution : L'érosion et l'appauvrissement des sols s'annulent par l'étagement des cultures, maximisant la lumière et le carbone.",
+    "en": "Problem → Resolution: Soil erosion and degradation are solved by multi-tiered crops, optimizing light absorption and carbon storage."
+  },
+  "reg-088": {
+    "fr": "Problème → Résolution : La dégradation des forêts primaires cède face au droit coutumier autochtone, stabilisant la biomasse et la biodiversité.",
+    "en": "Problem → Resolution: Degradation of primary forests ends through customary indigenous tenure, sustaining biomass and deep biodiversity."
+  },
+  "reg-089": {
+    "fr": "Problème → Résolution : La fuite massive de CO2 liée au drainage est stoppée en réhumidifiant les tourbes, verrouillant le carbone millénaire.",
+    "en": "Problem → Resolution: Massive CO2 leaks from drained peatlands stop by rewetting soils, locking away millennia of accumulated carbon reserves."
+  },
+  "reg-090": {
+    "fr": "Problème → Résolution : L'empreinte écologique des importations est brisée par la traçabilité légale, protégeant la canopée tropicale.",
+    "en": "Problem → Resolution: The ecological footprint of agricultural imports is severed by supply chain traceability, shielding tropical canopies."
+  },
+  "des-091": {
+    "fr": "Mécanisme → Bascule : Le défrichement par le feu détruit la canopée ; la préservation des forêts exige un régime à sobriété carnée.",
+    "en": "Mechanism → Shift: Slash-and-burn clearing destroys the canopy; forest survival requires shifting diets toward plant-based sobriety."
+  },
+  "des-092": {
+    "fr": "Mécanisme → Bascule : Le drainage pour l'huile de palme embrase la tourbe ; la réhumidification et l'arrêt des monocultures stoppe le feu.",
+    "en": "Mechanism → Shift: Peat drainage for palm monocultures triggers subterranean fires; rewetting and crop sobriety halt catastrophic losses."
+  },
+  "des-093": {
+    "fr": "Mécanisme → Bascule : Le bétonnage scelle la biosphère ; la sobriété foncière et la réhabilitation des sols restaurent le cycle de l'eau.",
+    "en": "Mechanism → Shift: Urban paving permanently seals fertile soils; strict land-use sobriety restores hydrological cycles and living biomass."
+  },
+  "des-094": {
+    "fr": "Mécanisme → Bascule : Le surpâturage draine le sol et provoque l'érosion ; la mise en repos pastorale et les prairies denses fixent la terre.",
+    "en": "Mechanism → Shift: Overgrazing exposes topsoil to severe wind erosion; rotational grazing and ecological sobriety stabilize the drylands."
+  },
+  "des-095": {
+    "fr": "Mécanisme → Bascule : L'abattage des arbres rompt l'évapotranspiration ; la protection stricte du couvert forestier maintient les pluies.",
+    "en": "Mechanism → Shift: Canopy loss halts evapotranspiration, drying continental rain; strict forest conservation safeguards moisture transport."
+  },
+  "des-096": {
+    "fr": "Mécanisme → Bascule : Les routes clandestines morcellent la forêt ; le contrôle satellite et la gouvernance communautaire bloquent le pillage.",
+    "en": "Mechanism → Shift: Logging roads fragment primary forest ecosystems; satellite tracking and community governance halt illegal extraction."
+  },
+  "des-097": {
+    "fr": "Mécanisme → Bascule : L'illusion de frontières infinies détruit la terre ; intégrer les limites physiques impose une sobriété spatiale.",
+    "en": "Mechanism → Shift: The myth of infinite expansion ignores ecological boundaries; recognizing spatial limits forces land-use sobriety."
+  },
+  "des-098": {
+    "fr": "Mécanisme → Bascule : Le labour profond détruit le réseau mycorhizien ; le semis direct et le couvert permanent stoppent le ruissellement.",
+    "en": "Mechanism → Shift: Deep tillage destroys mycorrhizal networks and topsoil; no-till farming with cover crops prevents catastrophic erosion."
+  },
+  "des-099": {
+    "fr": "Mécanisme → Bascule : La déforestation franchit le point de rupture ; stopper les coupes et restaurer la canopée préserve le climat mondial.",
+    "en": "Mechanism → Shift: Deforestation triggers an irreversible savanna tipping point; halting tree clearance shields global climate stability."
+  },
+  "des-100": {
+    "fr": "Mécanisme → Bascule : La surchauffe et la sécheresse embrasent la biomasse ; la gestion préventive du feu et la sobriété carbonique freinent l'embrasement.",
+    "en": "Mechanism → Shift: Extreme drought ignites global biomass; active fire stewardship and carbon sobriety prevent runaway forest combustions."
+  },
+  "reg-101": {
+    "fr": "Malin Falkenmark (1925-2023) formalise en 1989 l'indicateur de stress hydrique et distingue l'eau bleue des rivières de l'eau verte des sols.",
+    "en": "Malin Falkenmark (1925–2023) defined the water stress index in 1989, pioneering the distinction between blue river water and green soil water."
+  },
+  "reg-102": {
+    "fr": "Hydrologue américain né en 1957, il formalise le concept de \"Peak Water\" et intègre la sécurité hydrique au cœur de la géopolitique mondiale.",
+    "en": "American hydrologist born in 1957, he formalized the concept of Peak Water and integrated global water security into geopolitical stability."
+  },
+  "reg-103": {
+    "fr": "Politologue de l'eau née en 1954, elle fonde le Global Water Policy Project et théorise le maintien d'un débit écologique vital pour les fleuves.",
+    "en": "Water policy expert born in 1954, she founded the Global Water Policy Project and pioneered environmental flow requirements for river ecosystems."
+  },
+  "reg-104": {
+    "fr": "Hydrologue japonais né en 1966, il modélise le cycle mondial de l'eau et quantifie les flux d'eau virtuelle échangés à l'échelle planétaire.",
+    "en": "Japanese hydrologist born in 1966, he modeled global hydrologic cycles and pioneered the quantification of international virtual water flows."
+  },
+  "reg-105": {
+    "fr": "Chercheur néerlandais (1962-2019), il crée en 2002 la métrique de l'empreinte eau, révélant la consommation cachée du commerce mondial.",
+    "en": "Dutch scientist (1962-2019) who created the Water Footprint concept in 2002, revealing the hidden freshwater consumption of global commerce."
+  },
+  "reg-106": {
+    "fr": "Chercheuse née en 1973, elle coauteure l'étude de 2022 intégrant l'eau verte (humidité des sols) dans la métrique des limites planétaires.",
+    "en": "Researcher born in 1973, she led the 2022 study integrating green water (soil moisture) into the framework of planetary boundaries."
+  },
+  "reg-107": {
+    "fr": "Problème → Résolution : Le gaspillage de 70 % des prélèvements d'eau agricole est stoppé grâce au micro-goutte-à-goutte ciblant directement les racines.",
+    "en": "Problem → Resolution: Wastage of 70% of agricultural water withdrawals is eliminated by targeted micro-drip delivery directly to plant roots."
+  },
+  "reg-108": {
+    "fr": "Problème → Résolution : L'imperméabilisation assèche les sols → Les noues et puits d'infiltration captent les crues pour réapprovisionner les nappes.",
+    "en": "Problem → Resolution: Soil sealing drives flash runoff → Infiltration swales and recharge wells capture rainwater to replenish deep aquifers."
+  },
+  "reg-109": {
+    "fr": "Problème → Résolution : La fragmentation fluviale détruit la biodiversité aquatique → Araser les barrages restaure le transit de sédiments et de poissons.",
+    "en": "Problem → Resolution: River fragmentation degrades aquatic life → Removing obsolete dams restores sediment transport and migratory fish corridors."
+  },
+  "reg-110": {
+    "fr": "Problème → Résolution : La rivalité pour l'eau transfrontalière génère des conflits → Des traités équitables instaurent une cogestion hydrique durable.",
+    "en": "Problem → Resolution: Upstream-downstream water conflicts threaten peace → International basin treaties establish equitable shared governance."
+  },
+  "des-111": {
+    "fr": "Mécanisme → Bascule : L'extraction de nappes millénaires non renouvelables provoque l'affaissement du sol → Bascule vers une sobriété hydrique stricte.",
+    "en": "Mechanism → Tipping Point: Mining non-renewable ancient groundwater causes severe subsidence → Shift to strict water limits before aquifer collapse."
+  },
+  "des-112": {
+    "fr": "Mécanisme → Bascule : L'irrigation intensive de cultures gourmandes en zone aride épuise l'eau localement → Bascule vers des agrosystèmes adaptés au désert.",
+    "en": "Mechanism → Tipping Point: Irrigating thirsty export crops in arid regions drains local basins → Shift to climate-adapted regional agroecology."
+  },
+  "des-113": {
+    "fr": "Mécanisme → Bascule : Des tuyaux dégradés perdent jusqu'à 40 % de l'eau potable traitée → Bascule vers une modernisation et détection acoustique des fuites.",
+    "en": "Mechanism → Tipping Point: Aging infrastructure wastes 40% of treated drinking water → Shift to active acoustic leak detection and grid repair."
+  },
+  "des-114": {
+    "fr": "Mécanisme → Bascule : L'évaporation de millions de litres d'eau purifiée refroidit les serveurs → Bascule vers un refroidissement par liquide en circuit fermé.",
+    "en": "Mechanism → Tipping Point: Evaporating millions of liters of potable water for servers → Shift to closed-loop liquid cooling and efficient hardware."
+  },
+  "des-115": {
+    "fr": "Mécanisme → Bascule : Le détournement massif de fleuves détruit un écosystème marin fermé → Bascule vers la restauration des débits et l'arrêt du coton extensif.",
+    "en": "Mechanism → Tipping Point: Mass river diversion desiccates an entire inland sea → Shift to environmental flow restoration and ending thirsty monocultures."
+  },
+  "des-116": {
+    "fr": "Mécanisme → Bascule : L'accaparement privé des nappes et la pollution plastique marchantisent l'eau → Bascule vers la régie publique et l'eau du robinet.",
+    "en": "Mechanism → Tipping Point: Privatizing aquifers and plastic bottling commodifies a vital right → Shift to public tap water and zero-single-use policy."
+  },
+  "des-117": {
+    "fr": "Mécanisme → Bascule : Croire au dessalement massif rejette saumures toxiques et énergie fossile. La sobriété hydrique protège les cours d'eau.",
+    "en": "Mechanism → Shift: Relying on desalination generates toxic brine and high energy use. Water conservation and efficiency protect ecosystems."
+  },
+  "des-118": {
+    "fr": "Mécanisme → Bascule : La pyrite exposée acidifie durablement les rivières en métaux lourds. La circularité minérale stoppe l'extraction minière.",
+    "en": "Mechanism → Shift: Exposed pyrite acidifies rivers with heavy metals for centuries. Circular economy and mineral sobriety stop run-away mining."
+  },
+  "des-119": {
+    "fr": "Mécanisme → Bascule : La surconsommation épuise les réserves métropolitaines. Le rationnement strict et la recharge des nappes évitent le choc.",
+    "en": "Mechanism → Shift: Overconsumption depletes urban reservoirs to critical zero. Strict rationing and aquifer recharge prevent systemic collapse."
+  },
+  "des-120": {
+    "fr": "Mécanisme → Bascule : L'assèchement de l'eau verte effondre sols et récoltes. La restauration végétale et l'agroécologie freinent la crise.",
+    "en": "Mechanism → Shift: Green water loss collapses soils and crops. Soil restoration and agroecology restore moisture cycles to counter droughts."
+  },
+  "reg-121": {
+    "fr": "Ce chimiste néerlandais montre en 1970 la destruction de l'ozone par les NOx et popularise en 2000 l'Anthropocène. Prix Nobel de chimie 1995.",
+    "en": "Dutch chemist who demonstrated ozone destruction by NOx in 1970 and popularized the term Anthropocene in 2000. Won the Nobel Prize in 1995."
+  },
+  "reg-122": {
+    "fr": "Ce chimiste mexicain co-découvre en 1974 le rôle destructeur des CFC sur la couche d'ozone. Ses travaux lui valent le prix Nobel de chimie en 1995.",
+    "en": "Mexican chemist who co-discovered in 1974 how CFCs deplete stratospheric ozone. His research earned him the Nobel Prize in Chemistry in 1995."
+  },
+  "reg-123": {
+    "fr": "En 1974, ce chimiste américain démontre la photodissociation des CFC dans la stratosphère et alerte le public. Prix Nobel de chimie en 1995.",
+    "en": "In 1974, this American chemist showed how CFCs break down in the stratosphere, warning of ozone loss. Co-awarded the 1995 Nobel Prize."
+  },
+  "reg-124": {
+    "fr": "Ce géophysicien britannique découvre en 1985 le trou dans la couche d'ozone au-dessus de l'Antarctique grâce à ses mesures menées depuis 1957.",
+    "en": "British geophysicist who discovered the Antarctic ozone hole in 1985 using long-term Dobson spectrophotometer data collected since 1957."
+  },
+  "reg-125": {
+    "fr": "En 1986, cette chimiste américaine identifie les réactions hétérogènes sur nuages polaires causant le trou d'ozone. Médaille nationale des sciences.",
+    "en": "In 1986, this American chemist proved that heterogeneous reactions on polar stratospheric clouds destroy ozone, confirming CFC impact."
+  },
+  "reg-126": {
+    "fr": "Physicien britannique ayant conçu en 1924 le spectrophotomètre pour mesurer l'ozone stratosphérique. Son nom définit l'unité de mesure d'ozone.",
+    "en": "British physicist who invented the spectrophotometer in 1924 to measure atmospheric ozone. His legacy lives on in the Dobson ozone unit."
+  },
+  "reg-127": {
+    "fr": "Problème → Résolution : La réfrigération aux CFC/HFC détruit l'ozone et réchauffe. Les hydrocarbures naturels éliminent les gaz halogénés.",
+    "en": "Problem → Resolution: CFC and HFC refrigerants deplete ozone and warm climate. Natural hydrocarbons provide clean, zero-halogen cooling."
+  },
+  "reg-128": {
+    "fr": "Problème → Résolution : L'absence de suivi mondial masque les failles des traités. L'imagerie orbitale surveille en continu la couche d'ozone.",
+    "en": "Problem → Resolution: Global blind spots hinder environmental treaty enforcement. Satellite sensors provide real-time ozone monitoring."
+  },
+  "reg-129": {
+    "fr": "Problème → Résolution : Les UV-B excessifs inhibent la photosynthèse marine. La régénération de l'ozone protège les bases de la chaîne alimentaire.",
+    "en": "Problem → Resolution: Excess UV-B rays damage marine photosynthesis. Stratospheric ozone recovery shields primary producers across oceans."
+  },
+  "reg-130": {
+    "fr": "Problème → Résolution : Les HFC remplacent les CFC mais ont un PRG massif. L'accord de 2016 planifie leur retrait et évite 0,5 °C de chauffe.",
+    "en": "Problem → Resolution: HFCs saved ozone but created extreme global warming. The 2016 amendment phases them out, avoiding up to 0.5 °C warming."
+  },
+  "des-131": {
+    "fr": "Mécanisme → Bascule : Les gaz stables au sol libèrent du chlore dans la stratosphère. Le bannissement de ces produits sauve la couche d'ozone.",
+    "en": "Mechanism → Shift: Chemically stable CFCs release reactive chlorine in the stratosphere. Global bans replace them with benign chemistry."
+  },
+  "des-132": {
+    "fr": "Mécanisme → Les halons libèrent du brome catalytique détruisant l'ozone. Bascule : Remplacer par des fluides neutres et l'extinction eau/CO2.",
+    "en": "Mechanism → Bromine from halons destroys stratospheric ozone. Shift: Switch to inert gases, water mist, and non-depleting agents."
+  },
+  "des-133": {
+    "fr": "Mécanisme → La stérilisation au bromure s'évapore et dilacère la couche d'ozone. Bascule : Agroécologie, solarisation et biocontrôle des sols.",
+    "en": "Mechanism → Soil fumigation releases bromine gas that attacks ozone. Shift: Adopt solarization, bio-fumigation, and agroecological methods."
+  },
+  "des-134": {
+    "fr": "Mécanisme → La fraude aux CFC-11 relance le chlore stratosphérique. Bascule : Surveillance atmosphérique globale et sanctions industrielles.",
+    "en": "Mechanism → Illegal CFC-11 emissions stall ozone layer recovery. Shift: Atmospheric satellite tracking and strict compliance enforcement."
+  },
+  "des-135": {
+    "fr": "Mécanisme → L'injection de NOx en stratosphère dégrade l'ozone. Bascule : Rester en troposphère basse et réduire les vols à haute vitesse.",
+    "en": "Mechanism → Direct NOx injection at high altitude erodes ozone. Shift: Cap cruise altitudes, ban commercial supersonic stratospheric flight."
+  },
+  "des-136": {
+    "fr": "Mécanisme → Les HFC fuient des climatiseurs avec un PRG énorme. Bascule : Passer aux réfrigérants naturels et à la conception bioclimatique.",
+    "en": "Mechanism → Leaking HFCs act as super greenhouse gases. Shift: Transition to natural refrigerants, passive cooling, and airtight systems."
+  },
+  "des-137": {
+    "fr": "Mécanisme → Des attaques médiatiques retardent la régulation des CFC. Bascule : Protéger la science par les traités et l'expertise neutre.",
+    "en": "Mechanism → Disinformation delays policy action on chemical pollutants. Shift: Independent peer-review integrity and mandatory public data."
+  },
+  "des-138": {
+    "fr": "Mécanisme → Le chlore des propergols solides déchire la stratosphère. Bascule : Carburants cryogéniques verts et limitation des tirs spatiaux.",
+    "en": "Mechanism → Solid propellant chlorine leaves catalytic ozone scars. Shift: Switch to green cryogenic fuels and limit launching frequency."
+  },
+  "des-139": {
+    "fr": "Mécanisme → L'accumulation de chlore détruit le bouclier UV polaire. Bascule : Éradication totale des SAO selon le protocole de Montréal.",
+    "en": "Mechanism → Chlorine buildup destroys the polar UV shield. Shift: Enforce global phaseout of ODS under the binding Montreal Protocol."
+  },
+  "des-140": {
+    "fr": "Mécanisme → Le froid polaire et le chlore déploient une catalyse destructrice. Bascule : Atténuer le changement climatique et bannir les CFC.",
+    "en": "Mechanism → Extreme polar cold activates chlorine destruction loops. Shift: Cool troposphere emissions control and eliminate halogen precursors."
+  },
+  "reg-141": {
+    "fr": "En 1975, ce physicien indien démontre que les CFC sont de puissants gaz à effet de serre. Ses travaux sur le carbone noir éclairent le Climat.",
+    "en": "In 1975, this Indian physicist discovered that CFCs are potent greenhouse gases. His research revealed the warming role of black carbon aerosols."
+  },
+  "reg-142": {
+    "fr": "En 1977, ce physicien austro-américain formule l'effet Twomey : la pollution enrichit les nuages en gouttelettes et augmente leur albédo protecteur.",
+    "en": "In 1977, this atmospheric physicist formulated the Twomey effect, proving how aerosol pollution increases cloud reflectivity and cools climate."
+  },
+  "reg-143": {
+    "fr": "Biogéochimiste allemand, il révèle en 1990 le rôle clé du diméthylsulfure algal et des émissions amazoniennes dans la formation des nuages naturels.",
+    "en": "German biogeochemist who in 1990 demonstrated how oceanic dimethylsulfide and Amazonian organic vapors form natural clouds and regulate climate."
+  },
+  "reg-144": {
+    "fr": "Épidémiologiste de Harvard, il publie en 1993 la célèbre étude des Six Villes, établissant le lien direct entre particules PM2.5 et mortalité.",
+    "en": "Harvard epidemiologist who led the seminal 1993 Six Cities Study, proving the direct link between fine particulate air pollution (PM2.5) and mortality."
+  },
+  "reg-145": {
+    "fr": "Pionnière grecque de la chimie atmosphérique, elle intègre dès 2000 la modélisation des aérosols organiques secondaires dans le bilan climatique mondial.",
+    "en": "Greek atmospheric chemist who pioneered 3D global modeling in 2000 to quantify how secondary organic aerosols affect air quality and global climate."
+  },
+  "reg-146": {
+    "fr": "Climatologue américain, il démontre dès 2012 l'intérêt d'allier baisse du méthane et des suies pour freiner le réchauffement et sauver des vies.",
+    "en": "US climate scientist who showed in 2012 that cutting short-lived climate pollutants simultaneously slows global warming and saves millions of lives."
+  },
+  "reg-147": {
+    "fr": "Problème → Résolution : Le moteur thermique asphyxie les villes ; le rail et l'électrique éliminent les émissions directes de particules.",
+    "en": "Problem → Resolution: Internal combustion suffocates cities; rail and electric transport eliminate direct particulate emissions."
+  },
+  "reg-148": {
+    "fr": "Problème → Résolution : La cuisson au bois tue par inhalation ; les foyers solaires et électriques assainissent l'air intérieur des foyers.",
+    "en": "Problem → Resolution: Wood-fired cooking causes lethal indoor pollution; solar and electric stoves deliver clean air to households."
+  },
+  "reg-149": {
+    "fr": "Problème → Résolution : Les fumées industrielles saturent l'air ; la désulfuration et les filtres piègent SO2 et particules à la source.",
+    "en": "Problem → Resolution: Industrial plumes pollute the air; flue-gas desulfurization and filters capture SO2 and soot at the source."
+  },
+  "reg-150": {
+    "fr": "Problème → Résolution : Les pluies acides ravagent les forêts ; le traité de 1979 impose la réduction transfrontalière des polluants.",
+    "en": "Problem → Resolution: Acid rain destroys forests; the 1979 treaty mandates international reductions in transboundary air pollutants."
+  },
+  "des-151": {
+    "fr": "Mécanisme → Bascule : La combustion de charbon pur émet du SO2 toxique ; la transition vers les renouvelables stoppe l'empoussièrement.",
+    "en": "Mechanism → Shift: Unfiltered coal emits toxic SO2 aerosols; transitioning to renewables stops atmospheric sulfur contamination."
+  },
+  "des-152": {
+    "fr": "Mécanisme → Bascule : Le diesel sans filtre injecte des suies PM2.5 ; la mobilité douce et le filtrage systématique annulent ce poison.",
+    "en": "Mechanism → Shift: Unfiltered diesel releases carcinogenic PM2.5; clean urban transit and soot filters prevent mass air toxicity."
+  },
+  "des-153": {
+    "fr": "Mécanisme → Bascule : Le brûlis agricole détruit la matière organique ; le compostage et le semis direct préservent les sols et l'air.",
+    "en": "Mechanism → Shift: Agricultural burning turns biomass into smog; biochar, composting, and no-till farming protect soil and air."
+  },
+  "des-154": {
+    "fr": "Mécanisme → Bascule : L'industrie lourde recouvre l'air de poussières ; la sobriété matérielle et la filtration fermée sauvent les cieux.",
+    "en": "Mechanism → Shift: Heavy industry expels mineral dust and metals; material efficiency and strict filtration purify the atmosphere."
+  },
+  "des-155": {
+    "fr": "Mécanisme → Bascule : Le carbone suie déposé accélère la fonte des glaciers ; éradiquer ces aérosols préserve les réserves d'eau douce.",
+    "en": "Mechanism → Shift: Black carbon deposits accelerate glacier melt; eliminating soot emissions preserves vital Himalayan water reserves."
+  },
+  "des-156": {
+    "fr": "Mécanisme → Bascule : La combustion de fioul et bois humide asphyxie l'hiver ; l'isolation et les pompes à chaleur assainissent l'air.",
+    "en": "Mechanism → Shift: Burning fuel oil and wet wood causes winter smog; home insulation and heat pumps clear residential air pollution."
+  },
+  "des-157": {
+    "fr": "Mécanisme → Bascule : Injecter du soufre masque le réchauffement sans traiter la cause ; seule la décarbonation réelle évite le pire.",
+    "en": "Mechanism → Shift: Stratospheric sulfur masks warming while ignoring root causes; true decarbonization avoids geoengineering chaos."
+  },
+  "des-158": {
+    "fr": "Mécanisme → Bascule : Les traînées d'aviation accentuent le forçage radiatif ; la réduction du trafic aérien restaure le bilan thermique.",
+    "en": "Mechanism → Shift: Aviation contrails increase high-altitude radiational forcing; reducing flights balances planetary energy budget."
+  },
+  "des-159": {
+    "fr": "Mécanisme → Bascule : Le nuage brun d'aérosols affaiblit la mousson ; dépolluer l'air rétablit les cycles pluviométriques vitaux.",
+    "en": "Mechanism → Shift: Atmospheric aerosol clouds disrupt monsoon rains; controlling pollution restores vital agricultural rain cycles."
+  },
+  "des-160": {
+    "fr": "Mécanisme → Bascule : L'inversion thermique et le smog paralysent les métropoles ; la sortie des fossiles préserve la santé publique.",
+    "en": "Mechanism → Shift: Thermal inversions trap toxic urban smog; phasing out fossil fuels prevents catastrophic respiratory paralysis."
+  },
+  "reg-161": {
+    "fr": "Biologiste américaine (1907-1964), elle alerte en 1962 dans « Silent Spring » sur les ravages des pesticides et de la bioaccumulation.",
+    "en": "American biologist (1907-1964) whose 1962 book \"Silent Spring\" exposed pesticide toxicity and catalyzed the modern eco-movement."
+  },
+  "reg-162": {
+    "fr": "En 1953, il calcule l'âge exact de la Terre (4,55 milliards d'années) et combat dès 1965 le plomb tétraéthyle toxique dans l'essence.",
+    "en": "In 1953, he calculated Earth's exact age (4.55 billion years) and fought tetraethyl lead in gasoline from 1965, saving public health."
+  },
+  "reg-163": {
+    "fr": "En 1991, cette zoologiste identifie les perturbateurs endocriniens et co-édite 'Our Stolen Future' en 1996, offrant une alerte clé.",
+    "en": "In 1991, this zoologist identified endocrine disruptors and co-authored 'Our Stolen Future' in 1996, founding a critical field of science."
+  },
+  "reg-164": {
+    "fr": "En 2004, ce biologiste britannique démontre l'accumulation de particules synthétiques microscopiques et forge le terme microplastique.",
+    "en": "In 2004, this British marine biologist coined the term microplastics and demonstrated their massive widespread presence in ocean waters."
+  },
+  "reg-165": {
+    "fr": "En 2022, elle quantifie le dépassement officiel de la 5e limite planétaire (entités nouvelles) due à l'invasion chimique synthétique.",
+    "en": "In 2022, she led the study proving humanity exceeded the 5th planetary boundary regarding novel entities and synthetic chemical pollution."
+  },
+  "reg-166": {
+    "fr": "En 1998, ce chimiste américain codifie les 12 principes de la chimie verte, révolutionnant la conception de molécules sans toxicité.",
+    "en": "In 1998, this American chemist co-founded the 12 principles of green chemistry, transforming industrial synthesis toward zero toxicity."
+  },
+  "reg-167": {
+    "fr": "Problème → Résolution : L'opacité industrielle masquait les poisons. REACH impose 'pas de données, pas de marché' aux industriels.",
+    "en": "Problem → Resolution: Industrial opacity hid hazardous toxins. REACH enforces 'no data, no market' rules on chemical producers worldwide."
+  },
+  "reg-168": {
+    "fr": "Problème → Résolution : Les métaux et hydrocarbures stérilisent les sols. Champignons et plantes absorbent et métabolisent la pollution.",
+    "en": "Problem → Resolution: Hydrocarbons and metals sterilize soils. Fungi and plants bio-accumulate and degrade toxic chemical pollutants."
+  },
+  "reg-169": {
+    "fr": "Problème → Résolution : L'inondation de plastiques à usage unique sature la biosphère. La consigne et le réemploi ferment la boucle.",
+    "en": "Problem → Resolution: Floods of single-use plastics choke ecosystems. Standardized deposit-return systems close material loops cleanly."
+  },
+  "reg-170": {
+    "fr": "Problème → Résolution : Les polluants bioaccumulables empoisonnent les vivants. Le traité mondial dote l'humanité d'un outil d'interdiction.",
+    "en": "Problem → Resolution: Bioaccumulative pollutants poison entire food webs. Global treaty banned the most hazardous persistent chemicals."
+  },
+  "des-171": {
+    "fr": "Mécanisme → Bascule : Écouler la surcapacité pétrolière via le jetable. La sobriété matérielle et l'interdiction brisent ce verrou.",
+    "en": "Mechanism → Shift: Dumping oil overcapacity into single-use items. Strict material bans and circular design break this economic trap."
+  },
+  "des-172": {
+    "fr": "Mécanisme → Bascule : Les courants concentrent les plastiques en soupes toxiques. Stopper les flux à terre préserve le réseau trophique.",
+    "en": "Mechanism → Shift: Oceanic currents concentrate plastic into toxic soups. Halting upstream plastic waste protects marine food webs."
+  },
+  "des-173": {
+    "fr": "Mécanisme → Bascule : Les lessives de polyester libèrent des microfibres. Les fibres naturelles et filtres bloquent la fuite océanique.",
+    "en": "Mechanism → Shift: Polyester washing releases microfibers globally. Natural textiles and mandatory micro-filters stop oceanic leakage."
+  },
+  "des-174": {
+    "fr": "Mécanisme → Bascule : L'exportation toxique empoisonne les pays vulnérables. La réparabilité et le recyclage local ferment les fuites.",
+    "en": "Mechanism → Shift: Toxic e-waste export damages vulnerable nations. Right-to-repair laws and local recycling halt toxic dispersion."
+  },
+  "des-175": {
+    "fr": "Mécanisme → Bascule : La toxine se concentre à chaque maillon trophique. L'élimination des molécules persistantes protège le vivant.",
+    "en": "Mechanism → Shift: Toxins multiply at each trophic tier. Banning persistent bioaccumulative molecules safeguards top predators."
+  },
+  "des-176": {
+    "fr": "Mécanisme → Bascule : Les additifs migrent dans la nourriture. La substitution par des matériaux inertes élimine le risque endocrinien.",
+    "en": "Mechanism → Shift: Additives leach directly into food. Substitution with bio-inert materials eliminates endocrine health risks."
+  },
+  "des-177": {
+    "fr": "Mécanisme → Bascule : Remplacer le BPA par le BPS contourne les interdictions sans réduire la toxicité. Seule la chimie verte élimine ce risque.",
+    "en": "Mechanism → Shift: Replacing BPA with BPS bypasses bans without reducing toxicity. Only green chemistry and elimination neutralize the risk."
+  },
+  "des-178": {
+    "fr": "Mécanisme → Bascule : L'usure routière diffuse du 6PPD-quinone mortel pour la faune aquatique. La mobilité douce et le ferroviaire tarissent la source.",
+    "en": "Mechanism → Shift: Tire friction spreads toxic 6PPD-quinone into aquatic ecosystems. Reducing car use and expanding rail stop the chemical drift."
+  },
+  "des-179": {
+    "fr": "Mécanisme → Bascule : La persistance extrême des PFAS contamine la pluie globale. Interdire ces molécules et filtrer l'eau brisent cette fatalité.",
+    "en": "Mechanism → Shift: Extreme persistence of PFAS pollutes global rainfall. Banning non-essential uses and closed-loop filtration break the spiral."
+  },
+  "des-180": {
+    "fr": "Mécanisme → Bascule : Les cocktails chimiques altèrent les systèmes hormonaux du vivant. Le principe de précaution stoppe le déclin reproductif.",
+    "en": "Mechanism → Shift: Chemical cocktails alter hormonal systems across ecosystems. Precautionary bans on active families protect biological renewal."
+  },
+  "reg-181": {
+    "fr": "Physicien français, il modélise la propagation du rayonnement en 1824 et établit le concept d'effet de serre régulant la température terrestre.",
+    "en": "French physicist who modeled heat propagation in 1824, establishing the concept of atmospheric greenhouse effect on Earth's thermal balance."
+  },
+  "reg-182": {
+    "fr": "Chimiste belgo-russe, Prix Nobel 1977 pour sa théorie des structures dissipatives, montrant comment le vivant s'auto-organise hors équilibre.",
+    "en": "Belgian-Russian chemist awarded the 1977 Nobel Prize for dissipative structures, explaining self-organization in non-equilibrium thermodynamics."
+  },
+  "reg-183": {
+    "fr": "Économiste roumain, il publie en 1971 l'ouvrage fondateur reliant l'économie à la loi de l'entropie et posant les bases de la décroissance.",
+    "en": "Romanian economist who published his landmark work in 1971, linking economic process to entropy law and pioneering ecological bioeconomics."
+  },
+  "reg-184": {
+    "fr": "Économiste américain, il formalise dès 1977 le modèle de l'économie stationnaire, inscrivant l'activité matérielle dans les limites écologiques.",
+    "en": "American economist who formalized steady-state economics in 1977, defining the economy as a finite subsystem of the physical biosphere."
+  },
+  "reg-185": {
+    "fr": "Politologue américaine, Prix Nobel 2009, elle démontre en 1990 l'efficacité de la gestion collective locale pour préserver les biens communs.",
+    "en": "American political scientist awarded the 2009 Nobel Prize; in 1990 she proved communities successfully manage shared commons without state or market."
+  },
+  "reg-186": {
+    "fr": "Chercheur canadien d'origine tchèque, il quantifie depuis les années 1990 la dépendance matérielle et énergétique des civilisations modernes.",
+    "en": "Czech-Canadian researcher who since the 1990s quantifies the massive energy and material foundations of modern industrial civilization."
+  },
+  "reg-187": {
+    "fr": "Écologue américain, il crée dans les années 1980 le concept d'EROI (taux de retour énergétique) pour évaluer la viabilité des flux d'énergie.",
+    "en": "American ecologist who formulated the Energy Return on Investment (EROI) metric in 1984 to measure the net energy yield of society."
+  },
+  "reg-188": {
+    "fr": "Mathématicien américain, Prix Nobel 1994, il formalise en 1950 l'équilibre de Nash, clé pour comprendre les dilemmes de la coopération climatique.",
+    "en": "American mathematician awarded the 1994 Nobel Prize; his 1950 game theory equilibrium sheds light on global climate cooperation challenges."
+  },
+  "reg-189": {
+    "fr": "Chimiste et chercheur du Système Terre, il co-publie en 2009 le cadre des limites planétaires et alerte en 2018 sur la trajectoire Terre étuvée.",
+    "en": "Earth System scientist who co-authored the Planetary Boundaries framework in 2009 and warned in 2018 against the Hothouse Earth trajectory."
+  },
+  "reg-190": {
+    "fr": "Problème → Résolution : Traiter les symptômes bloque la transition. Agir sur la gouvernance et le paradigme réorganise tout le système.",
+    "en": "Problem → Resolution: Treating surface symptoms fails. Changing systemic goals and underlying paradigms transforms the entire structure."
+  },
+  "des-191": {
+    "fr": "Mécanisme → Bascule : Poser le capital naturel comme substituable aveugle l'économie. La physique impose la priorité absolue du vivant.",
+    "en": "Mechanism → Shift: Treating natural capital as replaceable ignores ecological limits. Physics forces recognition of irreplaceable biomes."
+  },
+  "des-192": {
+    "fr": "Mécanisme → Bascule : L’efficacité accroît la consommation globale. La sobriété structurelle seule permet d'endiguer cette dérive physique.",
+    "en": "Mechanism → Shift: Efficiency gains boost total consumption. Structural sufficiency alone caps physical resource use to prevent runaway overshoot."
+  },
+  "des-193": {
+    "fr": "Mécanisme → Bascule : L’illusion du virtuel masque de lourds réseaux matériels. Relier la donnée à sa limite physique impose un toit énergétique.",
+    "en": "Mechanism → Shift: Virtual illusion hides heavy physical networks. Grounding digital data in physical reality requires strict energy caps."
+  },
+  "des-194": {
+    "fr": "Mécanisme → Bascule : Décoter le futur dévalue la survie de demain. Réintégrer le temps long bio-physique annule ce biais de rentabilité.",
+    "en": "Mechanism → Shift: Discounting the future devalues tomorrow's survival. Integrating biophysical long time undoes financial myopia."
+  },
+  "des-195": {
+    "fr": "Mécanisme → Bascule : L'intérêt individuel épuise les biens communs. Une gouvernance sobre et partagée réintroduit des limites physiques.",
+    "en": "Mechanism → Shift: Individual greed depletes shared commons. Shared, sober governance re-establishes physical boundaries to avoid ruin."
+  },
+  "des-196": {
+    "fr": "Mécanisme → Bascule : L’assemblage collé accélère les flux entropiques. L'éco-conception démontable réduit le gaspillage de matière.",
+    "en": "Mechanism → Shift: Glued designs accelerate entropic waste. Modular eco-design slows material throughput and enables circular repair."
+  },
+  "des-197": {
+    "fr": "Mécanisme → Bascule : Surmédiatiser le doute paralyse l'action collective. Diffuser le consensus scientifique strict brise ce biais pervers.",
+    "en": "Mechanism → Shift: Over-amplifying doubt paralyses collective action. Promoting peer-reviewed scientific consensus breaks this systemic bias."
+  },
+  "des-198": {
+    "fr": "Mécanisme → Bascule : L'armement détourne énergie et ressources. Réorienter les flux budgétaires et physiques sécurise la transition.",
+    "en": "Mechanism → Shift: Military spending wastes critical energy and materials. Redirecting physical flows builds true climate resilience."
+  },
+  "des-199": {
+    "fr": "Mécanisme → Bascule : Les boucles de rétroaction entraînent le climat. Une réduction drastique des émissions évite l'emballement thermique.",
+    "en": "Mechanism → Shift: Climate feedback loops trigger irreversible warming. Rapid emission cuts prevent runaway global planetary tipping."
+  },
+  "des-200": {
+    "fr": "Mécanisme → Bascule : L'ignorance des faits physiques bloque la transition. L'alphabétisation aux sciences réancre la politique dans le réel.",
+    "en": "Mechanism → Shift: Denying physical facts blocks vital action. Scientific literacy re-anchors political decisions in Earth's reality."
+  },
+  "clim-reg-jancovici": {
+    "fr": "Ingénieur français né en 1962, inventeur du Bilan Carbone (2000) et fondateur du Shift Project (2010), liant le PIB aux flux physiques.",
+    "en": "French engineer born in 1962, creator of Carbon Balance (2000) and founder of Shift Project (2010), linking GDP to physical energy."
+  },
+  "bios-reg-zaka": {
+    "fr": "Agroclimatologue né en 1989, primé en 2022 pour son alerte sur le décalage entre le réchauffement rapide et l'adaptation des cultures.",
+    "en": "Agroclimatologist born in 1989, awarded in 2022 for alerting on the widening gap between rapid warming and agricultural adaptation."
+  },
+  "ener-des-ai-surge": {
+    "fr": "Mécanisme → Bascule : La demande de l'IA relance les énergies fossiles. La sobriété algorithmique rationne l'usage de la puissance brute.",
+    "en": "Mechanism → Shift: AI electricity surge revives fossil fuels. Algorithmic sufficiency caps computing power within planetary limits."
+  },
+  "bios-des-bare-soil": {
+    "fr": "Mécanisme → Bascule : Les sols nus sans couvert végétal surchauffent. L'agroécologie réintroduit la biomasse et préserve la réserve d'eau.",
+    "en": "Mechanism → Shift: Bare soils overheat and lose water storage. Agroecology covers cropland with biomass to preserve vital soil life."
+  },
+  "phys-reg-01": {
+    "fr": "Physicien allemand (1879-1955), auteur en 1905 de E=mc² et de la relativité générale (1915), réinventant notre vision de la matière.",
+    "en": "German physicist (1879-1955) who derived E=mc² in 1905 and general relativity in 1915, revolutionizing physics and energy paradigms."
+  },
+  "phys-reg-02": {
+    "fr": "Pionnier ukrainien (1863-1945), il formalise en 1926 la biogéochimie et théorise la Biosphère comme force géologique majeure du globe.",
+    "en": "Ukrainian scientist (1863-1945) who formalized biogeochemistry in 1926, establishing the Biosphere as a major planetary physical force."
+  },
+  "phys-reg-03": {
+    "fr": "Chimiste russe, il crée en 1869 le tableau périodique des éléments. Son classement ordonné révèle la finitude et la rareté des atomes terrestres.",
+    "en": "Russian chemist who created the periodic table in 1869, predicting undiscovered elements and demonstrating the finite nature of Earth's atoms."
+  },
+  "phys-reg-04": {
+    "fr": "Mathématicien américain, il fonde en 1948 la théorie de l'information. Il quantifie l'entropie d'un signal pour extraire le sens du bruit.",
+    "en": "American mathematician who founded information theory in 1948. He defined entropy to extract meaningful signals from surrounding noise."
+  },
+  "phys-reg-05": {
+    "fr": "Mathématicien d'exception, il analyse la dynamique complexe des fluides et la turbulence, essentielle à la modélisation du climat mondial.",
+    "en": "Exceptional mathematician, he analyzes fluid dynamics and turbulence, which are vital for modeling global oceanic and atmospheric systems."
+  },
+  "phys-reg-06": {
+    "fr": "Mathématicien russe, il révolutionne la géométrie en 1829 avec l'espace hyperbolique, montrant que les espaces physiques sont courbes et clos.",
+    "en": "Russian mathematician who revolutionized geometry in 1829 with hyperbolic space, showing that real physical spaces can be curved and finite."
+  },
+  "phys-reg-07": {
+    "fr": "Physicienne théoricienne, elle étudie l'holographie céleste pour percer la gravité quantique et éclairer l'organisation ultime de l'énergie.",
+    "en": "Theoretical physicist exploring celestial holography to decode quantum gravity, shedding light on the fundamental laws of energy and space."
+  },
+  "phys-reg-08": {
+    "fr": "Ingénieur soviétique, il lance en 1957 Spoutnik 1, le premier satellite artificiel, ouvrant l'ère de l'observation globale de l'atmosphère.",
+    "en": "Soviet engineer who launched Sputnik 1 in 1957, opening the space age and enabling global monitoring of Earth's fragile atmospheric shell."
+  },
+  "phys-reg-09": {
+    "fr": "Physicien et philosophe, il analyse l'irréversibilité du temps thermodynamique : le carbone brûlé ne réintègre pas spontanément le sol.",
+    "en": "Physicist and philosopher who clarifies thermodynamic time's irreversibility: emitted carbon cannot spontaneously return to the ground."
+  },
+  "phys-reg-10": {
+    "fr": "Physicien britannique, il formule en 2019 l'équivalence masse-énergie-information, prouvant le coût physique réel de chaque donnée numérique.",
+    "en": "British physicist who proposed mass-energy-information equivalence in 2019, proving the tangible physical cost of storing digital data."
+  },
+  "phys-des-01": {
+    "fr": "Mécanisme : l'accumulation de débris orbitaux crée des cascades de collisions. → Bascule : nettoyer l'orbite protège l'imagerie climatique.",
+    "en": "Mechanism: orbital space debris triggers cascading collisions. → Shift: cleaning low orbit preserves essential Earth climate observation."
+  },
+  "phys-des-02": {
+    "fr": "Mécanisme : l'attention est détournée par du bruit algorithmique viral. → Bascule : la sobriété numérique restaure le signal scientifique.",
+    "en": "Mechanism: human attention is derailed by viral algorithmic noise. → Shift: digital sobriety restores verified scientific climate signals."
+  },
+  "phys-des-03": {
+    "fr": "Mécanisme : la micro-dispersion des métaux rares rend le recyclage impossible. → Bascule : l'éco-conception préserve la matière critique.",
+    "en": "Mechanism: micro-dispersion of rare elements prevents recycling. → Shift: eco-design and circularity preserve critical planetary matter."
+  },
+  "phys-des-04": {
+    "fr": "Mécanisme : l'illusion d'une énergie infinie nie les principes thermodynamiques. → Bascule : accepter les limites fonde l'efficience.",
+    "en": "Mechanism: the myth of infinite free energy denies thermodynamic laws. → Shift: accepting physical limits grounds true energy sobriety."
+  },
+  "phys-des-05": {
+    "fr": "Mécanisme : la dissuasion atomique menace la Terre d'un hiver irréversible. → Bascule : la désescalade préserve le système vivant global.",
+    "en": "Mechanism: atomic stockpiles risk triggering catastrophic nuclear winter. → Shift: disarmament secures global Earth system stability."
+  },
+  "phys-des-06": {
+    "fr": "Mécanisme : les prévisions linéaires masquent les ruptures systémiques. → Bascule : intégrer la non-linéarité anticipe le basculement.",
+    "en": "Mechanism: linear forecasting masks sudden systemic climate tipping points. → Shift: non-linear dynamics anticipate critical thresholds."
+  },
+  "phys-spl-01": {
+    "fr": "Problème : l'usage mortel de la physique menace la survie humaine. → Résolution : l'éthique scientifique unifiée désarme le péril atomique.",
+    "en": "Problem: misuse of physics threatens global human survival. → Resolution: unified scientific ethics disarm systemic existential risk."
+  },
+  "phys-spl-02": {
+    "fr": "Problème → Explosion de la demande énergétique des datacenters. Résolution : l'optimisation du code et la compression réduisent l'entropie des données.",
+    "en": "Problem → Datacenter energy demand explosion. Resolution: code optimization and compression drastically reduce data entropy and cooling loads."
+  },
+  "phys-spl-03": {
+    "fr": "Mécanisme → L'injection de suies stratosphériques bloque le rayonnement solaire. Bascule : la sobriété et le désarmement préviennent le gel mondial.",
+    "en": "Mechanism → Stratospheric soot injection blocks solar radiation. Shift: global sobriety and disarmament prevent catastrophic planetary freezing."
+  },
+  "phys-spl-04": {
+    "fr": "Mécanisme → Saturation du canal de Shannon par du faux à coût nul. Bascule : l'analyse critique et des institutions solides protègent le vrai.",
+    "en": "Mechanism → Shannon channel saturation with zero-cost falsehoods. Shift: critical thinking and robust institutions safeguard scientific truth."
+  },
+  "econ-reg-01": {
+    "fr": "Économiste français né en 1989, il théorise la décroissance et prouve en 2019 l'absence de découplage absolu entre le PIB et l'impact écologique.",
+    "en": "French economist born in 1989, he theorized post-growth and proved in 2019 the lack of absolute decoupling between GDP and ecological footprint."
+  },
+  "econ-reg-02": {
+    "fr": "Penseur allemand (1818-1883), il formalise en 1867 la rupture du métabolisme social, démontrant comment l'industrie épuise la terre et le travail.",
+    "en": "German thinker (1818–1883), he conceptualized the metabolic rift in 1867, showing how capitalist industry depletes both the soil and human labor."
+  },
+  "econ-reg-03": {
+    "fr": "Anthropologue hongrois (1886-1964), il montre dans « La Grande Transformation » (1944) que marchandiser la nature et le travail détruit la société.",
+    "en": "Hungarian anthropologist (1886–1964), he showed in \"The Great Transformation\" (1944) that commodifying nature and labor destroys the social fabric."
+  },
+  "econ-reg-04": {
+    "fr": "Philosophe allemand (1903-1993), il fonde en 1979 l'éthique du futur avec « Le Principe Responsabilité », exigeant la préservation de la vie sur Terre.",
+    "en": "German philosopher (1903–1993), he founded future ethics in 1979 with \"The Imperative of Responsibility\", urging the preservation of life on Earth."
+  },
+  "econ-reg-05": {
+    "fr": "Penseur austro-américain (1926-2002), il dénonce en 1973 la contre-productivité industrielle et promeut des outils conviviaux autonomisants.",
+    "en": "Austrian thinker (1926–2002), he exposed industrial counterproductivity in 1973, advocating for convivial tools that empower human autonomy."
+  },
+  "econ-reg-06": {
+    "fr": "Philosophe franco-autrichien (1923-2007), il théorise l'écologie politique en 1975, prônant la réduction du temps de travail pour libérer le vivant.",
+    "en": "Austro-French philosopher (1923–2007), he pioneered political ecology in 1975, advocating reduced work hours to liberate humans and preserve nature."
+  },
+  "econ-reg-07": {
+    "fr": "Penseur américain (1817-1862), il expérimente la sobriété dans « Walden » (1854) et fonde les bases philosophiques de la simplicité volontaire.",
+    "en": "American thinker (1817–1862), he practiced intentional living in \"Walden\" (1854), building the philosophical foundations of voluntary simplicity."
+  },
+  "econ-reg-08": {
+    "fr": "Philosophe française (1909-1943), elle rédige en 1943 « L'Enracinement », démontrant que le soin du monde exige le refus du déracinement marchand.",
+    "en": "French philosopher (1909–1943), she wrote \"The Need for Roots\" in 1943, arguing that caring for Earth requires overcoming systemic alienation."
+  },
+  "econ-reg-09": {
+    "fr": "Économiste britannique (1883-1946), il prédit dès 1930 l'avènement d'une ère d'abondance où le temps libéré remplacera l'accumulation financière.",
+    "en": "British economist (1883–1946), he foresaw in 1930 a post-scarcity era where liberated leisure time would replace endless financial accumulation."
+  },
+  "econ-reg-10": {
+    "fr": "Économiste allemand (1911-1977), il publie « Small Is Beautiful » en 1973 pour exiger des technologies à échelle humaine respectant la biosphère.",
+    "en": "German economist (1911–1977), he published \"Small Is Beautiful\" in 1973, promoting human-scale technologies that respect Earth's living limits."
+  },
+  "econ-reg-11": {
+    "fr": "Problème → L'endettement écologique par surconsommation de ressources. Résolution : la Règle d'Or Verte subordonne les finances au budget carbone.",
+    "en": "Problem → Ecological overshooting driven by unconstrained finance. Resolution: Green Golden Rules bind monetary policies to physical carbon limits."
+  },
+  "econ-reg-12": {
+    "fr": "Problème → La cécité du PIB face à la destruction biophysique. Résolution : l'IBED réoriente les choix publics vers le bien-être humain et vital.",
+    "en": "Problem → GDP blindness to ecological destruction. Resolution: alternative indicators guide policy toward genuine human and planetary well-being."
+  },
+  "econ-reg-13": {
+    "fr": "Pionnier de l'agroécologie en France, Pierre Rabhi fonde en 2007 le mouvement Colibris, promouvant l'autonomie paysanne et une éthique de la sobriété.",
+    "en": "Pioneer of agroecology in France, Pierre Rabhi co-founded the Colibris movement in 2007, promoting peasant autonomy and an ethics of joyful sobriety."
+  },
+  "econ-reg-14": {
+    "fr": "Prix Nobel d'économie 2001, Joseph Stiglitz co-dirige en 2009 la Commission Fitoussi pour dépasser le PIB et intégrer la soutenabilité biophysique.",
+    "en": "2001 Nobel laureate Joseph Stiglitz co-led the 2009 Fitoussi Commission to go beyond GDP and incorporate biophysical sustainability into accounting."
+  },
+  "econ-reg-15": {
+    "fr": "Problème → Résolution : l'actif fossile verrouille le capital. Rallouer l'épargne vers le renouvelable assèche le carbone et finance le climat.",
+    "en": "Problem → Resolution: fossil assets lock up capital. Redirecting investments toward renewables starves carbon projects and funds transition."
+  },
+  "econ-reg-17": {
+    "fr": "Problème → Résolution : le calcul SHA-256 dissipe de la chaleur fatale. La recycler en serres et effacement réseau transforme le gâchis en symbiose.",
+    "en": "Problem → Resolution: SHA-256 calculation wastes thermal heat. Recycling it into greenhouses and grid balancing turns energy waste into symbiosis."
+  },
+  "econ-reg-16": {
+    "fr": "Problème → Résolution : la centralisation monopolise les réseaux. La propriété collective locale aligne production d'énergie et résilience commune.",
+    "en": "Problem → Resolution: centralized power monopolizes grids. Local collective ownership aligns energy production with community biophysical resilience."
+  },
+  "econ-spl-01": {
+    "fr": "Problème → Résolution : la productivité nourrit la surconsommation. Partager le temps de travail libère de l'énergie et réduit l'empreinte matérielle.",
+    "en": "Problem → Resolution: productivity gains fuel overconsumption. Sharing work hours frees human time and lowers systemic material throughput."
+  },
+  "econ-spl-02": {
+    "fr": "Problème → Résolution : le coût carbone lèse les plus pauvres. Redistribution universelle et tarification progressive concilient équité et sobriété.",
+    "en": "Problem → Resolution: carbon pricing unfairly burdens lower incomes. Dividend redistribution and progressive rates align justice with sobriety."
+  },
+  "econ-des-01": {
+    "fr": "Mécanisme → Bascule : isoler l'individu masque les dépendances écologiques. Reconnaître les communs réencastre la société dans la biosphère.",
+    "en": "Mechanism → Shift: isolating individuals obscures ecological dependence. Rebuilding common institutions re-embeds society into the biosphere."
+  },
+  "econ-des-02": {
+    "fr": "Mécanisme → Bascule : fixer un prix réduit le vivant à un actif. Intégrer la comptabilité biophysique impose des limites physiques irréductibles.",
+    "en": "Mechanism → Shift: pricing nature reduces ecosystems to assets. Enforcing biophysical accounting establishes absolute planetary boundaries."
+  },
+  "econ-des-03": {
+    "fr": "Mécanisme → Bascule : la marchandisation détruit les cycles régulateurs. Reconstituer des communs inaliénables préserve le système Terre.",
+    "en": "Mechanism → Shift: commodifying nature breaks regulatory cycles. Establishing non-negotiable commons protects Earth system stability."
+  },
+  "econ-des-04": {
+    "fr": "Mécanisme → Bascule : l'algorithme gâche du Térawatt-heure pour créer de la rareté. Passer au Proof-of-Stake efface la charge électrique inutile.",
+    "en": "Mechanism → Shift: algorithms waste Terawatt-hours for artificial scarcity. Migrating to Proof-of-Stake eliminates useless electrical load."
+  },
+  "econ-des-05": {
+    "fr": "Mécanisme → Bascule : la rentabilité trimestrielle externalise les dégâts climatiques. La gouvernance multi-parties prenantes protège le long terme.",
+    "en": "Mechanism → Shift: quarterly profits externalize ecological damage. Multi-stakeholder governance reorients capital toward planetary limits."
+  },
+  "econ-des-06": {
+    "fr": "Mécanisme → Bascule : nier la géologie promet une substitution magique. Soumettre la technologie aux bilans de masse et d'énergie brise l'illusion.",
+    "en": "Mechanism → Shift: denying geology relies on endless tech substitution. Subjecting technology to physical mass-energy balances breaks the illusion."
+  },
+  "econ-des-07": {
+    "fr": "Mécanisme → Bascule : considérer la Terre comme inerte accélère l'effondrement. L'écocentrisme réintègre l'humain dans les boucles de rétroaction.",
+    "en": "Mechanism → Shift: treating Earth as inert raw material speeds collapse. Ecocentrism restores humans into natural biophysical feedback loops."
+  },
+  "econ-des-08": {
+    "fr": "Mécanisme → Bascule : l'exigence d'intérêt composé surpasse la régénération. Décélérer la finance liquide permet de préserver le capital naturel.",
+    "en": "Mechanism → Shift: compound interest demands exceed ecological yields. Slowing down liquid finance permits preservation of natural capital."
+  },
+  "econ-des-09": {
+    "fr": "Mécanisme → Bascule : La quête de statut par l'accumulation détruit les ressources. La sobriété valorise l'être et préserve la biosphère.",
+    "en": "Mechanism → Shift: Status seeking through consumption depletes resources. Sobriety values being and preserves the biosphere."
+  },
+  "econ-des-10": {
+    "fr": "Mécanisme → Bascule : L'évasion fiscale prive la transition de capitaux cruciaux. Une justice fiscale mondiale finance la résilience physique.",
+    "en": "Mechanism → Shift: Tax evasion deprives transition of vital capital. Global fiscal justice funds physical ecological resilience."
+  },
+  "econ-des-11": {
+    "fr": "Mécanisme → Bascule : Imprimer de la monnaie n'augmente pas l'énergie disponible. Indexer la finance sur le bilan carbone rétablit le réel.",
+    "en": "Mechanism → Shift: Printing money cannot create physical energy. Indexing finance on carbon accounting restores ecological reality."
+  },
+  "econ-des-12": {
+    "fr": "Mécanisme → Bascule : Capturer l'attention accélère le gaspillage matériel. La sobriété numérique réoriente l'énergie vers l'utile.",
+    "en": "Mechanism → Shift: Capturing attention accelerates material waste. Digital sobriety redirects energy toward essential human needs."
+  },
+  "econ-des-13": {
+    "fr": "Mécanisme → Bascule : La pub génère une insatisfaction stimulant le jetable. Interdire l'incitation réhabilite l'usage durable.",
+    "en": "Mechanism → Shift: Ads trigger artificial desire for disposable goods. Ban incentives to restore long-lasting physical usefulness."
+  },
+  "econ-des-14": {
+    "fr": "Mécanisme → Bascule : Subventionner le carbone détruit la biosphère à coûts publics. Supprimer ces aides réoriente les flux vitaux.",
+    "en": "Mechanism → Shift: Fossil subsidies harm the biosphere with public funds. Ending them redirects money to ecological restoration."
+  },
+  "econ-des-15": {
+    "fr": "Mécanisme → Bascule : Des tribunaux privés bloquent les lois écologiques. Sortir des traités ISDS redonne la souveraineté au vivant.",
+    "en": "Mechanism → Shift: Private courts block climate protection laws. Dismantling ISDS restores sovereignty to democratic ecological choices."
+  },
+  "econ-des-16": {
+    "fr": "Mécanisme → Bascule : Exiger des profits à 90 jours ruine les cycles séculaires. Planifier à long terme réaligne l'économie sur la Terre.",
+    "en": "Mechanism → Shift: Chasing 90-day profits destroys long-term Earth cycles. Long-term planning aligns economy with planetary dynamics."
+  },
+  "econ-des-17": {
+    "fr": "Mécanisme → Bascule : Breveter les semences appauvrit l'agrobiodiversité. Préserver les communs semenciers garantit la sécurité alimentaire.",
+    "en": "Mechanism → Shift: Patenting seeds destroys agrobiodiversity. Protecting the seed commons safeguards long-term food security."
+  },
+  "econ-des-18": {
+    "fr": "Mécanisme → Bascule : Nier le découplage physique augmente l'extraction de métaux. La sobriété réelle diminue la pression sur les ressources.",
+    "en": "Mechanism → Shift: Hoping for absolute decoupling increases extraction. True sobriety directly reduces pressure on Earth limits."
+  },
+  "econ-des-spl-01": {
+    "fr": "Mécanisme → Bascule : L'absence de règles aggrave la défaillance climatique du marché. La régulation physique contraint les flux polluants.",
+    "en": "Mechanism → Shift: Deregulation worsens market failure on climate. Physical planetary boundaries must regulate all economic flows."
+  },
+  "econ-des-spl-02": {
+    "fr": "Mécanisme → Bascule : L'austérité sacrifie les investissements de la transition. Annuler la dette d'avenir libère l'action écologique.",
+    "en": "Mechanism → Shift: Austerity slashes essential ecological investments. Debt restructuring frees capital for climate resilience."
+  },
+  "trad-reg-01": {
+    "fr": "Pensant du VIe s. av. J.-C., Lao Tseu formalise le Wu Wei dans le Tao Te King, prônant le non-agissement pour respecter l'équilibre naturel.",
+    "en": "6th-century BCE philosopher Laozi introduced Wu Wei in the Tao Te Ching, advocating non-forcing harmony with nature's natural balance."
+  },
+  "trad-reg-02": {
+    "fr": "Problème → Résolution : La marchandisation du monde détruit la Terre. L'écologie intégrale relie justice sociale et sauvegarde du vivant.",
+    "en": "Problem → Resolution: Commodity mindset degrades Earth. Integral ecology links social justice with caring for our common home."
+  },
+  "trad-reg-03": {
+    "fr": "Problème → Résolution : L'hubris prédatrice rompt l'équilibre bioclimatique. L'éthique du Mizan et du Khalifa impose une gérance sobre.",
+    "en": "Problem → Resolution: Human greed disrupts cosmic balance. The principles of Mizan and Khalifa enforce responsible Earth stewardship."
+  },
+  "trad-reg-04": {
+    "fr": "Problème → Résolution : La chosification de la nature engendre sa destruction. L'ascèse cosmique réintègre l'humain comme gardien du vivant.",
+    "en": "Problem → Resolution: Objectifying nature drives its destruction. Cosmic asceticism reinstates humanity as a conscious guardian of life."
+  },
+  "trad-reg-05": {
+    "fr": "Problème → Résolution : L'agriculture intensive épuise les sols. La Shmita impose une jachère septennale sacrée restaurant les biomes.",
+    "en": "Problem → Resolution: Intensive farming depletes soils. The Shmita mandates a sacred septennial fallow period to restore ecosystems."
+  },
+  "trad-reg-06": {
+    "fr": "Problème → Résolution : L'illusion d'indépendance détruit le Web de la vie. La coproduction conditionnée fonde l'action régénératrice.",
+    "en": "Problem → Resolution: The illusion of separation destroys the Web of life. Interdependent co-arising grounds regenerative ecological action."
+  },
+  "trad-reg-07": {
+    "fr": "Problème → Résolution : La surexploitation rompt le cycle cosmique. Révérer la Terre comme une famille restreint le prélèvement aux besoins.",
+    "en": "Problem → Resolution: Overexploitation breaks cosmic cycles. Revering Earth as one family limits resource extraction to strict vital needs."
+  },
+  "trad-reg-08": {
+    "fr": "Problème → Résolution : L'individualisme isole les communautés de la terre. Le Fihavanana scelle la solidarité sacrée avec le vivant.",
+    "en": "Problem → Resolution: Individualism severs community ties with the land. Fihavanana establishes sacred solidarity with all living beings."
+  },
+  "trad-reg-09": {
+    "fr": "Problème → Résolution : L'extraction unilatérale détruit la Pachamama. L'Ayni rétablit un cycle de réciprocité stricte avec la Terre.",
+    "en": "Problem → Resolution: Extractivism depletes Mother Earth. Ayni restores a cycle of strict reciprocity and balance with the Pachamama."
+  },
+  "trad-reg-10": {
+    "fr": "Problème → Résolution : La dégradation des steppes dissipe la force vitale. Le respect de Tengri interdit la pollution des sources et sols.",
+    "en": "Problem → Resolution: Degrading the steppe dissipates vital force. Respecting Tengri forbids polluting natural sources and grazing lands."
+  },
+  "trad-reg-11": {
+    "fr": "Problème → Résolution : L'égocentrisme détruit le tissu social et écologique. L'Ubuntu intègre le bien-être humain au salut de la Terre.",
+    "en": "Problem → Resolution: Egocentrism destroys ecological and social bonds. Ubuntu ties human well-being directly to the preservation of Earth."
+  },
+  "trad-reg-12": {
+    "fr": "Problème → Résolution : Le court-termisme détruit l'avenir. Évaluer l'impact sur sept générations protège la viabilité de la biosphère.",
+    "en": "Problem → Resolution: Short-termism ruins the future. Assessing impacts seven generations ahead guarantees long-term biosphere stability."
+  },
+  "trad-reg-13": {
+    "fr": "Problème → Résolution : L'urbanisation détruit l'habitat forestier. La désignation des forêts sacrées préserve la biodiversité originelle.",
+    "en": "Problem → Resolution: Urban sprawl destroys forest habitats. Designating sacred shrine groves protects original primary biodiversity."
+  },
+  "trad-reg-14": {
+    "fr": "Problème → Résolution : Les mégafeux détruisent la biodiversité australienne. Le brûlage culturel millénaire régule le cycle du feu.",
+    "en": "Problem → Resolution: Megafires ruin ecosystems. Ancient cultural mosaic burning regulates fire cycles and sustains native biodiversity."
+  },
+  "trad-reg-15": {
+    "fr": "Problème → Résolution : La surpêche effondre les stocks marins. Le Rahui décrète des jachères temporaires permettant le réengendrement.",
+    "en": "Problem → Resolution: Overfishing collapses marine stocks. Rahui enforces temporary closures to restore marine life and ecological balance."
+  },
+  "trad-reg-16": {
+    "fr": "Problème → Résolution : Le matérialisme dévore les ressources. L'Aparigraha et l'Ahimsa limitent la consommation et épargnent le vivant.",
+    "en": "Problem → Resolution: Materialism consumes Earth's resources. Aparigraha and Ahimsa limit consumption, sparing all living organisms."
+  },
+  "trad-reg-17": {
+    "fr": "Problème → Résolution : La rivalité pour l'eau épuise les bassins. Le système Subak gère le partage équitable par une gouvernance sacrée.",
+    "en": "Problem → Resolution: Water conflicts deplete watersheds. Subak systems allocate water equitably through sacred communal governance."
+  },
+  "trad-reg-18": {
+    "fr": "Problème → Résolution : La dette accumulée force l'extractivisme. Le Jubilé annule les créances financière et écologique pour repartir.",
+    "en": "Problem → Resolution: Accumulated debt fuels extractivism. Ecological Jubilee cancels financial debts to reset Earth's carrying capacity."
+  },
+  "trad-spl-01": {
+    "fr": "Problème → Épuisement extractif des bassins versants. Résolution : attribuer la personnalité juridique aux fleuves protège la dynamique hydro-écologique.",
+    "en": "Problem → Watershed degradation by extraction. Resolution: granting legal personhood to rivers protects biological integrity and hydro-ecology."
+  },
+  "trad-spl-02": {
+    "fr": "Problème → Fragmentation des luttes écologiques. Résolution : unifier sciences de la Terre et éthique millénaire fonde un cadre universel de sobriété.",
+    "en": "Problem → Fragmentation of ecological efforts. Resolution: integrating Earth science with ancient ethics creates a universal framework for sobriety."
+  },
+  "trad-des-01": {
+    "fr": "Mécanisme → La marchandisation transforme la biosphère en stock inerte. Bascule : réinjecter du sacré et des limites biophysiques stoppe l'extraction.",
+    "en": "Mechanism → Commodification reduces biosphere to inert stock. Shift: re-enchantment and strict biophysical limits halt infinite resource depletion."
+  },
+  "trad-des-02": {
+    "fr": "Mécanisme → Spoliation des peuples gardiens de 80 % de la biodiversité. Bascule : la sécurité foncière autochtone sécurise les puits de carbone.",
+    "en": "Mechanism → Land theft displaces guardians of 80% of biodiversity. Shift: enforcing Indigenous land titles protects key planetary carbon sinks."
+  },
+  "trad-des-03": {
+    "fr": "Mécanisme → Normalisation cognitive du déclin écologique. Bascule : l'histoire environnementale recalibre les références pour guider la sobriété.",
+    "en": "Mechanism → Cognitive normalization of ecological decline. Shift: environmental history recalibrates baselines to guide planetary restoration."
+  },
+  "trad-des-04": {
+    "fr": "Mécanisme → Le cynisme paralyse l'action face à l'urgence. Bascule : la physique des seuils montre que chaque dixième de degré préservé compte.",
+    "en": "Mechanism → Cynicism paralyzes action against climate emergency. Shift: threshold physics proves every tenth of a degree avoided saves lives."
+  },
+  "trad-des-05": {
+    "fr": "Mécanisme → Destruction minière de relief sacrés pour le métal. Bascule : la circularité des matériaux stoppe la profanation des écosystèmes.",
+    "en": "Mechanism → Mining sacred lands destroys vital mountain ecosystems. Shift: strict material circularity halts destructive primary extraction."
+  },
+  "trad-des-06": {
+    "fr": "Mécanisme → L'extinction des langues efface des savoirs écologiques. Bascule : préserver la diversité linguistique sauve la mémoire du vivant.",
+    "en": "Mechanism → Language loss erases centuries of ecological wisdom. Shift: protecting linguistic diversity preserves vital botanical knowledge."
+  },
+  "trad-des-07": {
+    "fr": "Mécanisme → L'anthropocentrisme nie la valeur du non-humain. Bascule : l'écocentrisme réintègre l'humanité dans les boucles de rétroaction bio.",
+    "en": "Mechanism → Anthropocentrism denies intrinsic ecological value. Shift: ecocentrism restores humans within Earth's biophysical feedback loops."
+  },
+  "trad-des-08": {
+    "fr": "Mécanisme → L'individualisme détruit les solidarités face aux chocs. Bascule : réactiver l'entraide communautaire renforce la résilience locale.",
+    "en": "Mechanism → Atomized individualism breaks social climate resilience. Shift: reviving communal solidarity networks enhances systemic adaptation."
+  },
+  "trad-des-09": {
+    "fr": "Mécanisme → Brevetage industriel des savoirs botaniques ancestraux. Bascule : les communs de la connaissance protègent la souveraineté du vivant.",
+    "en": "Mechanism → Corporate patenting of traditional medicinal knowledge. Shift: knowledge commons protect botanical heritage and community sovereignty."
+  },
+  "trad-des-10": {
+    "fr": "Mécanisme → La technolâtrie ignore l'irréversibilité de l'entropie. Bascule : la sobriété systémique surpasse l'illusion des pures solutions techniques.",
+    "en": "Mechanism → Technolatry ignores irreversible thermodynamic limits. Shift: systemic sobriety replaces illusion of technological fixism."
+  },
+  "trad-des-11": {
+    "fr": "Mécanisme → Le tourisme de masse bétonne les sanctuaires naturels. Bascule : la préservation stricte et le low-tech restaurent les écosystèmes.",
+    "en": "Mechanism → Mass tourism destroys fragile sanctuary ecosystems. Shift: strict access limits and local low-tech models protect biodiversity."
+  },
+  "trad-des-12": {
+    "fr": "Mécanisme → L'obscurantisme dénie les lois physiques du système Terre. Bascule : l'alphabétisation scientifique fonde des décisions politiques vitales.",
+    "en": "Mechanism → Obscurantism denies Earth system physical laws. Shift: climate literacy empowers science-based, urgent political decisions."
+  },
+  "trad-des-13": {
+    "fr": "Mécanisme → Guerres d'accaparement des dernières réserves fossiles. Bascule : la sobriété énergétique supprime les tensions géopolitiques armées.",
+    "en": "Mechanism → Predatory resource wars over dwindling fossil reserves. Shift: energy sobriety eliminates geopolitical conflicts over extraction."
+  },
+  "trad-des-14": {
+    "fr": "Mécanisme → Bascule : L'intensification sans repos détruit le microbiote des sols. Reconstituer le limon exige agroécologie et jachères.",
+    "en": "Mechanism → Shift: Continuous cropping depletes organic matter and microbes. Restoring fallow and cover crops rebuilds soil life."
+  },
+  "trad-des-15": {
+    "fr": "Mécanisme → Bascule : Reporter l'effort carbone aggrave l'inertie du système Terre. La sobriété immédiate préserve le budget vital.",
+    "en": "Mechanism → Shift: Delaying climate action shifts severe disruption onto youth. Immediate degrowth preserves the remaining carbon budget."
+  },
+  "trad-des-16": {
+    "fr": "Mécanisme → Bascule : Le prix masque les flux réels de matière et d'énergie. Révéler l'empreinte biophysique brise l'illusion marchande.",
+    "en": "Mechanism → Shift: Price tags obscure true material and energy flows. Accounting for biophysical footprints dissolves market illusions."
+  },
+  "trad-des-17": {
+    "fr": "Mécanisme → Bascule : Jeter la nourriture gaspille l'eau et l'énergie intégrées. La sobriété et le respect du vivant ferment le cycle.",
+    "en": "Mechanism → Shift: Food waste squanders embedded land, water, and energy. Circular sobriety and respect close the nutrient cycle."
+  },
+  "trad-des-18": {
+    "fr": "Mécanisme → Bascule : La vitesse industrielle dépasse les rythmes de régénération. Ralentir réaligne les sociétés sur le temps long.",
+    "en": "Mechanism → Shift: Industrial speed outpaces biological renewal rates. Deceleration aligns human activity with deep Earth time."
+  },
+  "trad-des-spl-01": {
+    "fr": "Mécanisme → Bascule : L'immédiatisme sacrifie les conditions de vie futures. Réinstituer le droit des générations rétablit la justice.",
+    "en": "Mechanism → Shift: Short-term governance sacrifices future habitability. Enshrining intergenerational rights restores long-term equity."
+  },
+  "trad-des-spl-02": {
+    "fr": "Mécanisme → Bascule : L'extractivisme considère la biosphère comme un stock inépuisable. La réciprocité écologique stoppe l'effondrement.",
+    "en": "Mechanism → Shift: Extractivism treats the biosphere as an infinite resource. Eco-reciprocity and stewardship halt systemic collapse."
+  },
+  "reg-rockstrom": {
+    "fr": "Scientifique suédois né en 1965, il quantifie en 2009 le cadre des limites planétaires pour maintenir la stabilité de l'Holocène.",
+    "en": "Swedish Earth system scientist born in 1965 who defined the planetary boundaries framework in 2009 to maintain Holocene stability."
+  },
+  "reg-spell-montreal": {
+    "fr": "Problème → Résolution : Les CFC détruisaient l'ozone stratosphérique. Le traité de 1987 bannit ces gaz et restaure le bouclier UV vital.",
+    "en": "Problem → Resolution: CFCs depleted stratospheric ozone. The 1987 protocol banned them, successfully restoring the vital UV shield."
+  },
+  "reg-meadows": {
+    "fr": "Biologiste américaine (1941-2001), elle modélise au MIT en 1972 avec World3 les limites de la croissance face aux ressources finies.",
+    "en": "American biophysicist (1941-2001), she co-authored the 1972 MIT report Limits to Growth, modeling biophysical resource limits."
+  },
+  "des-spell-methane": {
+    "fr": "Mécanisme → Bascule : Le dégel arctique libère du CH4, emballant le climat. La baisse urgente du réchauffement bloque cette rétroaction.",
+    "en": "Mechanism → Shift: Thawing Arctic soil releases trapped methane, compounding warming. Rapid emission cuts halt this feedback loop."
+  },
+  "des-pfas-forever": {
+    "fr": "Mécanisme → Bascule : Les liaisons C-F indestructibles saturent le vivant. L'interdiction stricte et la chimie verte arrêtent le poison.",
+    "en": "Mechanism → Shift: Indestructible C-F bonds accumulate in the biosphere. Strict bans and green chemistry stop synthetic contamination."
+  },
+  "des-boss-01": {
+    "fr": "Mécanisme → Bascule : L'inertie du capital fixe fossile impose des émissions de long terme. La fermeture anticipée brise ce verrou.",
+    "en": "Mechanism → Shift: Capital sunk in fossil assets locks in long-term emissions. Early infrastructure retirement breaks the lock-in."
+  },
+  "des-boss-02": {
+    "fr": "Mécanisme → Bascule : L'océan stocke la chaleur et la réémet pendant des siècles. Réduire les gaz à effet de serre limite le décalage.",
+    "en": "Mechanism → Shift: Ocean thermal mass absorbs energy, delaying warming impacts. Immediate cooling action reduces committed heat release."
+  },
+  "des-boss-03": {
+    "fr": "Mécanisme → Bascule : Le système monétaire adossé au brut exige l'extraction. Découpler la finance du carbone libère les banques.",
+    "en": "Mechanism → Shift: Monetary system tied to crude oil forces extraction. Decoupling currency from fossil energy frees systemic capital."
+  },
+  "des-boss-04": {
+    "fr": "Mécanisme → La dette à taux d'intérêt impose une croissance matérielle infinie. Bascule → La sobriété monétaire et la décroissance physique brisent le piège.",
+    "en": "Mechanism → Interest-bearing debt demands infinite material growth. Shift → Biophysical degrowth and monetary sobriety break this systemic trap."
+  },
+  "des-boss-05": {
+    "fr": "Mécanisme → L'agriculture fossile détruit les sols via engrais et pesticides. Bascule → Agroécologie et bouclage des nutriments restaurent la biosphère.",
+    "en": "Mechanism → Fossil agriculture degrades soil via synthetic inputs. Shift → Agroecology and nutrient recycling restore biophysical balance."
+  },
+  "des-boss-06": {
+    "fr": "Mécanisme → La gestion passive réinvestit mécaniquement dans le carbone. Bascule → Désinvestissement ciblé et critères physiques d'allocation de capital.",
+    "en": "Mechanism → Passive index funds mechanically fuel fossil extraction. Shift → Targeted divestment and physical criteria redirect capital flows."
+  },
+  "des-boss-07": {
+    "fr": "Mécanisme → L'étalement urbain et le béton scellent les sols et la vie. Bascule → Sobriété foncière, réemploi et matériaux biosourcés libèrent le vivant.",
+    "en": "Mechanism → Urban sprawl and concrete seal soils and destroy habitats. Shift → Land sobriety, reuse, and bio-based construction restore ecosystems."
+  },
+  "des-boss-08": {
+    "fr": "Mécanisme → L'optimisation algorithmique sature l'attention collective. Bascule → Déconnexion, sobriété numérique et gouvernance démocratique de l'info.",
+    "en": "Mechanism → Algorithmic optimization hijacks collective attention. Shift → Digital sobriety, disconnection, and democratic information control."
+  },
+  "des-boss-09": {
+    "fr": "Mécanisme → Le secret commercial masque la toxicité et le péril climatique. Bascule → Transparence physique totale et responsabilité juridique absolue.",
+    "en": "Mechanism → Corporate secrecy hides toxic impacts and climate damage. Shift → Full physical transparency and strict legal accountability counter opacity."
+  },
+  "des-boss-10": {
+    "fr": "Mécanisme → L'État subventionne massivement la consommation d'énergie fossile. Bascule → Redirection des fonds publics vers l'efficacité et les renouvelables.",
+    "en": "Mechanism → State subsidies artificially lower fossil energy prices. Shift → Reallocating public funds into efficiency and renewable sovereignty."
+  },
+  "des-boss-11": {
+    "fr": "Mécanisme → La privatisation globale prive les populations de leurs terres. Bascule → Communs fonciers et souveraineté paysanne protègent la biosphère.",
+    "en": "Mechanism → Land grabbing privatizes ecosystems and displaces locals. Shift → Land commons and peasant sovereignty safeguard planetary balance."
+  },
+  "des-boss-12": {
+    "fr": "Mécanisme → Les filiales offshore annulent le coût juridique du saccage. Bascule → Devoir de vigilance extraterritorial et justice climatique globale.",
+    "en": "Mechanism → Offshore shelters isolate parent firms from ecological liability. Shift → Extraterritorial duty of care enforces corporate accountability."
+  },
+  "des-boss-13": {
+    "fr": "Mécanisme → L'économie liquide le capital naturel pour un profit éphémère. Bascule → Comptabilité biophysique et respect strict des limites planétaires.",
+    "en": "Mechanism → Economic overshoot liquidates natural capital for short gain. Shift → Biophysical accounting and strict adherence to planetary boundaries."
+  },
+  "des-boss-14": {
+    "fr": "Mécanisme → La fracturation prolonge l'addiction fossile et pollue l'eau. Bascule → Interdiction des gaz non conventionnels et sobriété énergétique.",
+    "en": "Mechanism → Fracking prolongs fossil dependence while contaminating water. Shift → Ban on unconventional gas and targeted energy demand reduction."
+  },
+  "des-boss-15": {
+    "fr": "Mécanisme → Des laboratoires d'idées fabriquent le doute et freinent les lois. Bascule → Régulation du lobbying et défense de la probité scientifique.",
+    "en": "Mechanism → Opaque think-tanks manufacture doubt to delay climate laws. Shift → Strict lobbying regulation and defense of scientific integrity."
+  }
+}

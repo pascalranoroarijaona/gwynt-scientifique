@@ -64,6 +64,7 @@ const EMPTY_FORGE_FORM = {
   mechanic: 'row_morale',
   abilityName: 'Réalité des Atomes & CNRS (1939)',
   abilityEffect: 'SYNERGIE : Octroie +2 de Force à tous les chercheurs alliés sur sa ligne.',
+  shortBio: 'Physicien français (Nobel 1926), il prouva expérimentalement l’existence des atomes par le mouvement brownien et fonda le CNRS en 1939.',
   planetaryWarning: 'Sans institutions publiques de recherche libre, une société navigue à l’aveugle.',
   quote: 'Expliquer le visible compliqué par de l’invisible simple.',
   holoStyle: 'gold-nobel',
@@ -247,7 +248,7 @@ export default function App() {
       if (q) {
         const loc = localizeCard(c, lang);
         const haystack = normalize(
-          `${c.id} ${c.name} ${loc.name} ${c.discipline} ${loc.discipline} ${c.abilityName} ${loc.abilityName} ${c.abilityEffect} ${loc.abilityEffect} ${c.planetaryWarning} ${loc.planetaryWarning} ${c.quote} ${loc.quote}`
+          `${c.id} ${c.name} ${loc.name} ${c.discipline} ${loc.discipline} ${c.shortBio} ${loc.shortBio} ${c.abilityName} ${loc.abilityName} ${c.abilityEffect} ${loc.abilityEffect} ${c.planetaryWarning} ${loc.planetaryWarning} ${c.quote} ${loc.quote}`
         );
         if (!haystack.includes(q)) return false;
       }
@@ -626,6 +627,16 @@ export default function App() {
                 <p className="text-slate-300">
                   <strong>{t.modalDiscipline}</strong> {locInspected.discipline} ({locInspected.years})
                 </p>
+                {locInspected.shortBio && (
+                  <p className="text-slate-200 bg-slate-950/80 border border-slate-700/70 p-3 rounded-xl text-xs leading-relaxed">
+                    <strong className="text-amber-300">
+                      {inspectedCard.cardType === 'scientist' && inspectedCard.faction !== 'destroyers'
+                        ? t.cardLabelBio
+                        : t.cardLabelProblem}
+                    </strong>{' '}
+                    {locInspected.shortBio}
+                  </p>
+                )}
                 <p className="text-emerald-300 bg-emerald-950/40 border border-emerald-700/40 p-3 rounded-xl text-xs leading-relaxed">
                   <strong>{t.modalTeaches}</strong> {locInspected.planetaryWarning}
                 </p>
@@ -1110,6 +1121,16 @@ export default function App() {
                   value={forgeForm.abilityEffect}
                   onChange={(e) => setForgeForm({ ...forgeForm, abilityEffect: e.target.value })}
                   className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-amber-300 mb-1">{t.forge.shortBioLabel}</label>
+                <textarea
+                  rows={2}
+                  value={forgeForm.shortBio || ''}
+                  onChange={(e) => setForgeForm({ ...forgeForm, shortBio: e.target.value })}
+                  className="w-full rounded-lg bg-slate-950 border border-amber-500/40 px-3 py-2 text-sm text-white"
                 />
               </div>
 

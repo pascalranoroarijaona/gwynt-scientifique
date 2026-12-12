@@ -3,6 +3,19 @@ import { Globe, Atom, Compass, Scale, AlertTriangle } from 'lucide-react';
 import { EXPANSION_CARDS } from './cards';
 import { DESTROYERS_15_BOSSES } from './destroyers_15_bosses';
 import { GENERATED_CARD_IMAGES } from './generatedCardImages';
+import { GENERATED_CARD_BIOS } from './generatedCardBios';
+
+function buildFallbackShortBioFr(c) {
+  if (c.shortBio) return c.shortBio;
+  if (GENERATED_CARD_BIOS[c.id]?.fr) return GENERATED_CARD_BIOS[c.id].fr;
+  const isSci = (c.cardType || (c.row === 'planetary_boundary' ? 'spell' : 'scientist')) === 'scientist' && c.faction !== 'destroyers';
+  if (isSci) {
+    return `${c.distinction ? c.distinction + ' • ' : ''}${c.discipline}. Travaux majeurs : ${c.abilityName}.`;
+  }
+  return c.faction === 'destroyers'
+    ? `Verrou systémique (${c.discipline}) : ${c.planetaryWarning}`
+    : `Problème → Résolution (${c.discipline}) : ${c.planetaryWarning}`;
+}
 
 export const INITIAL_CARDS = [
   {
@@ -633,6 +646,7 @@ export const ALL_BASE_CARDS = [
   ...DESTROYERS_15_BOSSES
 ].map((c) => ({
   ...c,
+  shortBio: buildFallbackShortBioFr(c),
   customImage: c.customImage || GENERATED_CARD_IMAGES[c.id] || ''
 }));
 

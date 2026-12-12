@@ -2,6 +2,7 @@
 import { GENERATED_TRANSLATIONS_EN } from './data/generatedTranslationsEn';
 import { EXPANSION_300_EN } from './data/expansion_300_en';
 import { DESTROYERS_15_BOSSES_EN } from './data/destroyers_15_bosses';
+import { GENERATED_CARD_BIOS } from './data/generatedCardBios';
 
 export const UI_TEXT = {
   fr: {
@@ -31,6 +32,8 @@ export const UI_TEXT = {
       allDistinctions: 'Toutes distinctions',
       searchPlaceholder: 'Chercher Curie, Ranaora, climat, entropie...'
     },
+    cardLabelBio: 'Vie & Découverte :',
+    cardLabelProblem: 'Enjeu & Résolution :',
     cardLabelLimit: 'Limite & Réel :',
     cardBackTopRight: 'TERRE FINIE',
     cardBackQuote: '« On ne négocie pas avec les lois de la physique. »',
@@ -65,6 +68,7 @@ export const UI_TEXT = {
       mechanicLabel: 'Mécanique active en Duel',
       abilityNameLabel: 'Nom de la Capacité',
       abilityEffectLabel: 'Description de l’effet en jeu',
+      shortBioLabel: 'Résumé Biographique & Accomplissement (ou Problème → Résolution)',
       warningLabel: 'Alerte Planétaire / Leçon scientifique pour l’école',
       quoteLabel: 'Citation authentique',
       artworkTitle: 'Gravure Scientifique ou Portrait Image',
@@ -151,6 +155,8 @@ export const UI_TEXT = {
       allDistinctions: 'All Distinctions',
       searchPlaceholder: 'Search Curie, Ranaora, climate, entropy...'
     },
+    cardLabelBio: 'Bio & Achievement:',
+    cardLabelProblem: 'Issue & Resolution:',
     cardLabelLimit: 'Boundary & Reality:',
     cardBackTopRight: 'FINITE EARTH',
     cardBackQuote: '“You cannot negotiate with the laws of physics.”',
@@ -185,6 +191,7 @@ export const UI_TEXT = {
       mechanicLabel: 'Active Duel Mechanic',
       abilityNameLabel: 'Ability Name',
       abilityEffectLabel: 'In-Game Effect Description',
+      shortBioLabel: 'Short Bio & Key Achievement (or Issue → Resolution)',
       warningLabel: 'Planetary Warning / Scientific Lesson',
       quoteLabel: 'Authentic Quote',
       artworkTitle: 'Scientific Engraving or Custom Portrait',
@@ -559,11 +566,33 @@ Object.assign(
 );
 
 export function localizeCard(card, lang = 'fr') {
-  if (!card || lang !== 'en') return card;
+  if (!card) return card;
+  const bioEntry = GENERATED_CARD_BIOS[card.id];
+  if (lang !== 'en') {
+    return {
+      ...card,
+      shortBio: card.shortBio || bioEntry?.fr || ''
+    };
+  }
   const tr = CARD_TRANSLATIONS_EN[card.id] || {};
+  const distEn = DISTINCTION_EN[card.distinction] || card.distinction;
+  const discEn = tr.discipline || card.discipline;
+  const abEn = tr.abilityName || card.abilityName;
+  const warnEn = tr.planetaryWarning || card.planetaryWarning;
+  const isSci =
+    (card.cardType || (card.row === 'planetary_boundary' ? 'spell' : 'scientist')) === 'scientist' &&
+    card.faction !== 'destroyers';
+
+  const fallbackEnBio = isSci
+    ? `${distEn ? distEn + ' • ' : ''}${discEn}. Key milestone: ${abEn}.`
+    : card.faction === 'destroyers'
+    ? `Systemic Lock-In (${discEn}): ${warnEn}`
+    : `Issue → Resolution (${discEn}): ${warnEn}`;
+
   return {
     ...card,
     ...tr,
-    distinction: DISTINCTION_EN[card.distinction] || card.distinction
+    distinction: distEn,
+    shortBio: tr.shortBio || bioEntry?.en || fallbackEnBio
   };
 }
