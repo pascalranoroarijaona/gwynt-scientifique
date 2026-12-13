@@ -283,7 +283,7 @@ export const CARD_TRANSLATIONS_EN = {
     years: 'Born 1987',
     discipline: 'Nashian Aquapoetry & Satoshi Thermodynamics',
     abilityName: 'Thermodynamic Cogeneration & Creator of the Game',
-    planetaryWarning: 'Coupling decentralized compute heat with living greenhouses turns wasted entropy into local abundance.',
+    planetaryWarning: 'Hero of the little Malagasy. Coupling decentralized compute heat with living greenhouses turns wasted entropy into local abundance.',
     quote: 'Explaining joyful coexistence over coconut water and 37°C sunbathing.'
   },
   'nash-ideal-21': {
