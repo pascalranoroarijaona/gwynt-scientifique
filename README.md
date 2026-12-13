@@ -54,7 +54,7 @@ npm run build
 
 ## 📁 Architecture Clé (`src/` & `scripts/`)
 
-```bash
+```narkdown
 * `src/data/everyday_commons_380.js` & `_en.js` — Les 380 nouvelles cartes (Quotidien 1–5M, Communs, Sorts).
 * `src/data/v2CardAdapter.js` — Pont unifié (732 cartes) préservant 100 % des portraits Base64 et biographies.
 * `src/data/balanceOverrides.js` — Configuration moteur J1/J2, plafonds d'auras, correctifs par carte & certificat 1M+ matchs.
