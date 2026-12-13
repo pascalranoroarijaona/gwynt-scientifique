@@ -1,14 +1,15 @@
-# 🌍 Noosphère Scientifique v2.0 — *L'Âge des Communs*
-
+# 🌍 Noosphère Scientifique — *L'Âge des Communs*
+![Noosphère Scientifique](NoosphereScientifique.jpeg)
 **Jeu de Cartes Stratégique à Construire (TCG Web React / Vite / Tailwind v4)** mêlant actions concrètes et ludiques du quotidien (1 à 5 Mana), infrastructures coopératives (**Ligne des Communs**), satire de l'absurdité consumériste et grandes figures scientifiques (Prix Nobel, Médailles Fields, Pionniers de l'écologie et des Limites Planétaires).
+
 
 ---
 
-## ✨ Nouveautés Majeures de la v2.0
+## ✨ Nouveautés Majeures de la v0.2
 
 * **730+ Cartes Bilingues (FR / EN) :**
   * **380 nouvelles cartes** du quotidien, des Communs et Sorts (`everyday_commons_380.js`) : *Planter un Pommier Franc, Aider sa Voisine (Vélo), Poulailler Partagé, Repair Café, AMAP, Open-Source Lab* face à *Livraison Drone pour un Stylo, Tondeuse Thermique Dimanche 7h, SUV sur Piste Cyclable, Obsolescence Programmée, Ferme à Clics*...
-  * **350 cartes historiques & systémiques** intégralement converties au format TCG v2.0 avec leurs illustrations Base64 et biographies (*Marie Curie, Sadi Carnot, Alexandre Grothendieck, Cédric Villani, Valérie Masson-Delmotte, Esther Duflo, John Nash 10/11 = 21, Piège de Moloch 11/10 = 21*).
+  * **350 cartes historiques & systémiques** intégralement converties au format TCG v0.2 avec leurs illustrations Base64 et biographies (*Marie Curie, Sadi Carnot, Alexandre Grothendieck, Cédric Villani, Valérie Masson-Delmotte, Esther Duflo, John Nash 10/11 = 21, Piège de Moloch 11/10 = 21*).
 * **Économie Énergétique Rapide (+2 Mana / tour & Pioche 2 / tour) :**
   * Progression `2 → 4 → 6 → 8 → 10 Mana` couplée à une pioche de **2 cartes par tour** dès le Tour 2 pour enchaîner combos citoyens et scientifiques sans temps mort.
   * **Compensation Asymétrique J1 / J2 calibrée pour +2 Mana/tour :** Le Joueur 1 (initiative) démarre à **4 cartes** sans piocher au Tour 1 ; le Joueur 2 démarre à **5 cartes**, pioche **1 carte dès son Tour 1** et reçoit **2 Jetons d'Équilibre** (*+1 Mana temporaire, max 1 utilisable par tour*) pour débloquer deux paliers impairs (`3M`, `5M`...).
@@ -58,10 +59,10 @@ npm run build
 * `src/data/v2CardAdapter.js` — Pont unifié (732 cartes) préservant 100 % des portraits Base64 et biographies.
 * `src/data/balanceOverrides.js` — Configuration moteur J1/J2, plafonds d'auras, correctifs par carte & certificat 1M+ matchs.
 * `src/data/starterDecks30.js` — 6 Decks officiels de 30 cartes + validateur & auto-builder sur courbe de Mana.
-* `src/engine/duelEngine.js` — Automate déterministe TCG v2.0 (30 PV, +2 Mana/tour, Pioche 2, 2 lignes, ciblage, IA pas-à-pas).
+* `src/engine/duelEngine.js` — Automate déterministe TCG v0.2 (30 PV, +2 Mana/tour, Pioche 2, 2 lignes, ciblage, IA pas-à-pas).
 * `src/components/DeckBuilder30.jsx` — Constructeur de Deck 30 cartes & histogramme de Mana.
 * `src/components/DuelArena.jsx` — Arène interactive à 2 lignes, ciblage direct et visionneuse Archives / Exil.
-* `src/components/BalanceDemoLab.jsx` — Replays tactiques v2.0, certificat 1M+ matchs & Banc Monte Carlo navigateur.
+* `src/components/BalanceDemoLab.jsx` — Replays tactiques v0.2, certificat 1M+ matchs & Banc Monte Carlo navigateur.
 * `src/components/OfficialRulebook.jsx` — Codex formel interactif et exhaustif des règles intégrales (FR / EN).
 * `scripts/rebalance_1m.mjs` — Simulateur & auto-équilibreur multi-cœurs Node.js (1 000 000+ de matchs, Empirical Bayes).
 * `scripts/monte_carlo_balance.py` — Banc d'équilibrage statistique autonome en Python.
