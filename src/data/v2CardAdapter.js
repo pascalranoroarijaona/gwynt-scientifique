@@ -4,6 +4,7 @@ import { GENERATED_CARD_IMAGES } from './generatedCardImages';
 import { GENERATED_CARD_BIOS } from './generatedCardBios';
 import { EVERYDAY_COMMONS_380 } from './everyday_commons_380';
 import { EVERYDAY_COMMONS_380_EN } from './everyday_commons_380_en';
+import { applyCardBalanceOverride } from './balanceOverrides';
 
 export const V2_KEYWORDS_META = {
   initiative: {
@@ -672,7 +673,7 @@ export function adaptCardToV2(raw) {
 const mergedCatalogMap = new Map();
 for (const c of [...ALL_BASE_CARDS, ...AI_OPPONENT_DECK, ...EVERYDAY_COMMONS_380]) {
   if (c && c.id && !mergedCatalogMap.has(c.id)) {
-    mergedCatalogMap.set(c.id, adaptCardToV2(c));
+    mergedCatalogMap.set(c.id, applyCardBalanceOverride(adaptCardToV2(c)));
   }
 }
 

@@ -3,7 +3,7 @@ import { ALL_V2_CARDS, V2_CARDS_BY_ID } from './v2CardAdapter';
 
 export const DECK_SIZE_V2 = 30;
 export const MAX_COPIES_STANDARD = 2;
-export const MAX_COPIES_LEGENDARY = 1; // S'applique aux cartes 'legendary' et 'mythic'
+export const MAX_COPIES_LEGENDARY = 1;
 
 export const TARGET_MANA_CURVE_30 = {
   1: 6,
@@ -149,14 +149,14 @@ const RAW_BLUEPRINTS = [
     nameEn: '🔭 Thermodynamics, Audit & Open Science',
     faction: 'regenerators',
     archetype: 'CONTROL',
-    descFr: 'Sobriété, Exil des monopoles, Recyclage au fer à souder, Marie Curie & Grothendieck.',
-    descEn: 'Sufficiency, Exiling monopolies, Soldering-iron Recycling, Marie Curie & Grothendieck.',
+    descFr: 'Gardiens low-tech, Exil des monopoles, Recyclage, Sadi Carnot, Marie Curie & Grothendieck.',
+    descEn: 'Low-tech Guardians, Exiling monopolies, Recycling, Sadi Carnot, Marie Curie & Grothendieck.',
     entries: [
-      ['v2-reg-sort-02', 2], ['v2-reg-sort-04', 2], ['v2-reg-com-01', 2],
-      ['v2-reg-quot-15', 2], ['v2-reg-sort-06', 2], ['v2-reg-sort-07', 2],
+      ['v2-reg-quot-03', 2], ['v2-reg-quot-07', 2], ['v2-reg-sort-02', 2],
+      ['v2-reg-quot-10', 2], ['v2-reg-quot-15', 2], ['v2-reg-com-03', 2],
       ['v2-reg-com-08', 2], ['v2-reg-quot-18', 2], ['reg-spell-montreal', 1], ['v2-reg-sort-10', 1],
-      ['v2-reg-sort-14', 2], ['v2-reg-sort-15', 2],
-      ['lorius-claude', 1], ['reg-meadows', 1], ['v2-reg-sort-17', 1],
+      ['ranaora-pascal', 1], ['v2-reg-sort-14', 2], ['v2-reg-sort-15', 1],
+      ['carnot-sadi', 1], ['lorius-claude', 1], ['clim-reg-jancovici', 1],
       ['villani-cedric', 1], ['aspect-alain', 1], ['lhuillier-anne', 1],
       ['curie-marie', 1], ['grothendieck-alexandre', 1]
     ]
@@ -173,7 +173,7 @@ const RAW_BLUEPRINTS = [
       ['v2-reg-quot-04', 2], ['v2-reg-quot-06', 2], ['v2-reg-quot-08', 2],
       ['v2-reg-quot-14', 2], ['v2-reg-sort-05', 2], ['v2-reg-com-04', 2],
       ['v2-reg-quot-20', 2], ['v2-reg-quot-21', 2], ['v2-reg-sort-11', 2],
-      ['bios-reg-zaka', 2], ['v2-reg-quot-23', 2], ['v2-reg-com-15', 1],
+      ['bios-reg-zaka', 1], ['v2-reg-quot-23', 2], ['v2-reg-com-15', 2],
       ['dumont-rene', 1], ['v2-reg-sort-18', 2],
       ['reg-rockstrom', 1], ['duminil-copin-hugo', 1], ['duflo-esther', 1], ['nash-ideal-21', 1]
     ]
@@ -188,7 +188,7 @@ const RAW_BLUEPRINTS = [
     descEn: 'Drone deliveries, 7AM gas mowers, bike-lane SUVs, Planned Obsolescence & Black Friday.',
     entries: [
       ['v2-dest-quot-01', 2], ['v2-dest-quot-02', 2], ['v2-dest-quot-03', 2], ['v2-dest-sort-01', 2],
-      ['v2-dest-quot-09', 2], ['v2-dest-quot-10', 2], ['v2-dest-com-03', 2], ['v2-dest-sort-05', 2],
+      ['v2-dest-quot-09', 2], ['v2-dest-quot-10', 2], ['v2-dest-com-03', 2], ['v2-dest-sort-07', 2],
       ['v2-dest-sort-09', 2], ['v2-dest-quot-17', 2], ['v2-dest-com-07', 2],
       ['v2-dest-quot-23', 2], ['v2-dest-sort-13', 2],
       ['des-spell-methane', 1], ['v2-dest-com-17', 1],
@@ -201,14 +201,14 @@ const RAW_BLUEPRINTS = [
     nameEn: '🤖 Algorithmic Monopoly & Tax Haven',
     faction: 'destroyers',
     archetype: 'CONTROL',
-    descFr: 'Scrolling à 3h du matin, Fermes à clics, Brevets prédateurs, Exil juridique & Moloch (21).',
-    descEn: '3AM doomscrolling, click farms, predatory patents, legal Exile & Trap of Moloch (21).',
+    descFr: 'Bots, Vigiles, Fermes à clics, Brevets prédateurs, Paradis Fiscal sécurisé & Moloch (21).',
+    descEn: 'Bots, Bouncers, Click farms, Predatory patents, Guarded Tax Havens & Trap of Moloch (21).',
     entries: [
-      ['v2-dest-sort-02', 2], ['v2-dest-quot-07', 2], ['v2-dest-com-01', 2],
-      ['v2-dest-sort-06', 2], ['v2-dest-com-05', 2], ['v2-dest-quot-14', 2],
-      ['v2-dest-com-08', 2], ['v2-dest-sort-10', 2], ['v2-dest-quot-19', 2],
-      ['v2-dest-com-12', 2], ['v2-dest-com-13', 2], ['v2-dest-sort-15', 1],
-      ['v2-dest-com-16', 1], ['v2-dest-com-18', 1], ['v2-dest-sort-18', 2],
+      ['v2-dest-quot-07', 2], ['v2-dest-quot-02', 2], ['v2-dest-sort-02', 2],
+      ['v2-dest-quot-10', 2], ['v2-dest-sort-06', 2], ['v2-dest-sort-07', 2], ['v2-dest-quot-14', 1],
+      ['v2-dest-com-07', 2], ['v2-dest-com-08', 2], ['v2-dest-quot-18', 2], ['v2-dest-quot-19', 2],
+      ['v2-dest-com-12', 2], ['v2-dest-quot-24', 2],
+      ['v2-dest-sort-18', 2],
       ['des-boss-08', 1], ['des-boss-06', 1], ['moloch-trap-21', 1]
     ]
   },
@@ -221,11 +221,11 @@ const RAW_BLUEPRINTS = [
     descFr: 'Lobbies, Péages privés (-1 Mana sur cartes 5+), Marée Noire et Boss Verrouillage Carbone.',
     descEn: 'Corridor lobbies, tollways (-1 cost on 5+ cards), oil spills & Carbon Lock-In Bosses.',
     entries: [
-      ['v2-dest-quot-04', 2], ['v2-dest-sort-04', 2],
-      ['v2-dest-com-04', 2], ['v2-dest-quot-10', 2], ['v2-dest-quot-11', 2],
-      ['v2-dest-com-11', 2], ['v2-dest-quot-18', 2], ['v2-dest-sort-11', 2],
+      ['v2-dest-quot-03', 2], ['v2-dest-sort-04', 2],
+      ['v2-dest-quot-10', 2], ['v2-dest-quot-11', 2], ['v2-dest-com-03', 2],
+      ['v2-dest-com-04', 2], ['v2-dest-com-11', 2], ['v2-dest-quot-18', 2], ['v2-dest-sort-11', 2],
       ['v2-dest-sort-14', 2], ['v2-dest-com-14', 2], ['v2-dest-quot-24', 2],
-      ['v2-dest-com-17', 2], ['des-boss-05', 1], ['des-boss-07', 1],
+      ['v2-dest-com-17', 1], ['des-boss-05', 1],
       ['des-boss-01', 1], ['des-boss-03', 1], ['v2-ocean-dest-13', 1], ['moloch-trap-21', 1]
     ]
   }

@@ -5,6 +5,7 @@ import { DEMO_ROUNDS, buildScenarioStateAtStep, runBalanceSimulation } from '../
 import { getEffectiveUnitAtk, MAX_HP_V2 } from '../engine/duelEngine';
 import { V2_CARDS_BY_ID } from '../data/v2CardAdapter';
 import HoloCard from './HoloCard';
+import { LAST_1M_REPORT } from '../data/balanceOverrides';
 
 export default function BalanceDemoLab({ cards, lang = 'fr', onInspectCard }) {
   const [selectedScenarioId, setSelectedScenarioId] = useState(DEMO_ROUNDS[0].id);
@@ -285,7 +286,27 @@ export default function BalanceDemoLab({ cards, lang = 'fr', onInspectCard }) {
             </button>
           </div>
         </div>
-
+        
+        {LAST_1M_REPORT && (
+          <div className="rounded-xl bg-gradient-to-r from-emerald-950/70 via-slate-950 to-cyan-950/70 border border-emerald-400/50 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div>
+              <span className="font-extrabold text-emerald-300 uppercase tracking-wider">
+                ✓ Certifié Hors-Ligne : {LAST_1M_REPORT.totalMatches?.toLocaleString('fr-FR')} Matchs Multi-Cœurs ({LAST_1M_REPORT.date})
+              </span>
+              <p className="text-slate-300 mt-0.5">
+                Parité Factions : <strong className="text-emerald-300">{LAST_1M_REPORT.regWinRate}% 🌱</strong> /{' '}
+                <strong className="text-rose-300">{LAST_1M_REPORT.desWinRate}% 🔥</strong> • Équité J1/J2 :{' '}
+                <strong className="text-sky-300">{LAST_1M_REPORT.p1WinRate}%</strong> /{' '}
+                <strong className="text-amber-300">{LAST_1M_REPORT.p2WinRate}%</strong> •{' '}
+                <strong className="text-purple-300">{LAST_1M_REPORT.patchedCardsCount}</strong> cartes ajustées.
+              </p>
+            </div>
+            <span className="px-2.5 py-1 rounded-lg bg-slate-900 border border-cyan-500/40 font-mono text-[11px] text-cyan-200">
+              {LAST_1M_REPORT.speedMatchesPerSec?.toLocaleString('fr-FR')} matchs/s
+            </span>
+          </div>
+        )}
+        
         {/* 4 KPIs globaux */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rounded-xl bg-slate-950 border border-emerald-500/30 p-4">

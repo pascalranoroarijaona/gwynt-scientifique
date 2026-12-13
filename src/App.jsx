@@ -42,6 +42,7 @@ import BoosterModal from './components/BoosterModal';
 import DuelArena from './components/DuelArena';
 import DeckBuilder30, { loadSavedCustomDecks, CUSTOM_DECKS_STORAGE_KEY } from './components/DeckBuilder30';
 import BalanceDemoLab from './components/BalanceDemoLab';
+import OfficialRulebook from './components/OfficialRulebook';
 import {
   isSoundEnabled,
   setSoundEnabled,
@@ -1382,81 +1383,13 @@ export default function App() {
         </main>
       )}
 
-      {/* ONGLET 7 : MANUEL OFFICIEL V2.0 */}
+      {/* ONGLET 7 : CODEX FORMEL DES RÈGLES INTÉGRALES V2.0 */}
       {activeTab === 'rules' && (
-        <main className="no-print max-w-5xl mx-auto px-4 py-8 space-y-6">
-          <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950/30 p-6 sm:p-8 shadow-2xl space-y-6">
-            <div className="border-b border-slate-800 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-widest text-amber-300">
-                  {lang === 'fr'
-                    ? `Règles Officielles v2.0 • ${cards.length} Cartes • Deck 30 • 30 PV • +2 Mana/Tour`
-                    : `Official Rulebook v2.0 • ${cards.length} Cards • 30-Card Deck • 30 HP • +2 Mana/Turn`}
-                </span>
-                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">
-                  {lang === 'fr'
-                    ? 'Noosphère Scientifique : L’Âge des Communs'
-                    : 'Scientific Noosphere: Age of the Commons'}
-                </h2>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('deckbuilder')}
-                  className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-400/50 text-emerald-200 font-bold text-xs uppercase cursor-pointer"
-                >
-                  {lang === 'fr' ? 'Bâtir un Deck 30' : 'Deck Builder 30'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('duel')}
-                  className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs uppercase cursor-pointer"
-                >
-                  {lang === 'fr' ? 'Lancer un Duel →' : 'Play Duel →'}
-                </button>
-              </div>
-            </div>
-
-            <section className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-              <div className="rounded-xl border border-sky-500/40 bg-sky-950/20 p-4 space-y-1.5">
-                <h3 className="font-bold text-sky-300 text-sm">💎 +2 Mana & Pioche 2 / Tour</h3>
-                <p className="text-slate-300 leading-relaxed">
-                  Chaque tour, votre réserve maximale gagne <strong>+2 Mana</strong> (<code>2 → 4 → 6 → 8 → 10</code>) et vous piochez <strong>2 cartes</strong> (1 carte au Tour 1). Le 2e joueur démarre avec 5 cartes + le <strong>Jeton d’Équilibre (+1 Mana)</strong>.
-                </p>
-              </div>
-              <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-4 space-y-1.5">
-                <h3 className="font-bold text-emerald-300 text-sm">🏛️ Front (6) + Ligne des Communs (3)</h3>
-                <p className="text-slate-300 leading-relaxed">
-                  Vos <strong>Unités</strong> combattent sur la Ligne de Front. Vos <strong>Communs</strong> (Repair Café, AMAP, Open-Source Lab) génèrent soins, pioche et réductions en 2e ligne : protégez-les derrière un <strong>Gardien</strong> !
-                </p>
-              </div>
-              <div className="rounded-xl border border-amber-500/40 bg-amber-950/20 p-4 space-y-1.5">
-                <h3 className="font-bold text-amber-300 text-sm">📚 Deck de 30 Cartes & 30 PV</h3>
-                <p className="text-slate-300 leading-relaxed">
-                  85 % d’un bon deck coûte entre <strong>1 et 5 Mana</strong> (gestes citoyens, entraide, satire du quotidien) pour activer l’<strong>Élan Quotidien</strong> et préparer vos Prix Nobel (6–10 Mana). Réduisez le Héros adverse de <strong>30 à 0 PV</strong> !
-                </p>
-              </div>
-            </section>
-
-            <section className="space-y-3">
-              <h3 className="font-serif text-xl font-bold text-amber-200">
-                {lang === 'fr' ? 'Les Mots-Clés Tactiques v2.0' : 'Tactical Keywords v2.0'}
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                {Object.entries(V2_KEYWORDS_META).map(([kw, meta]) => (
-                  <div key={kw} className="rounded-xl bg-slate-950/90 border border-slate-800 p-3 space-y-1">
-                    <p className="font-extrabold text-amber-300">
-                      {meta.icon} {lang === 'en' ? meta.en : meta.fr}
-                    </p>
-                    <p className="text-slate-300 leading-relaxed">
-                      {lang === 'en' ? meta.descEn : meta.descFr}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
-        </main>
+        <OfficialRulebook
+          cardsCount={cards.length}
+          lang={lang}
+          onNavigateTab={setActiveTab}
+        />
       )}
     </div>
   );

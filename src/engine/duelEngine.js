@@ -1,6 +1,7 @@
 // src/engine/duelEngine.js
 import { ALL_V2_CARDS, V2_CARDS_BY_ID, adaptCardToV2 } from '../data/v2CardAdapter';
 import { STARTER_DECKS_30, autoCompleteDeck30 } from '../data/starterDecks30';
+import { ENGINE_BALANCE_CONFIG } from '../data/balanceOverrides';
 
 export const MAX_HP_V2 = 30;
 export const MAX_MANA_V2 = 10;
@@ -61,7 +62,8 @@ function pushLog(state, msg) {
 // ============================================================================
 
 export function getSideAuraAtkBonus(side) {
-  return side.commonsRow.reduce((sum, c) => sum + (Number(c.card.v2Effect?.auraAllyAtk) || 0), 0);
+  const raw = side.commonsRow.reduce((sum, c) => sum + (Number(c.card.v2Effect?.auraAllyAtk) || 0), 0);
+  return Math.min(ENGINE_BALANCE_CONFIG.maxAuraAtkBonus ?? 2, raw);
 }
 
 export function getEffectiveUnitAtk(unit, side) {
@@ -71,9 +73,9 @@ export function getEffectiveUnitAtk(unit, side) {
 export function getEffectiveCardCost(side, card) {
   const base = Number(card.manaCost) || 1;
   if (base < 5) return base;
-  const discount = side.commonsRow.reduce(
-    (sum, c) => sum + (Number(c.card.v2Effect?.auraDiscount5Plus) || 0),
-    0
+  const discount = Math.min(
+    ENGINE_BALANCE_CONFIG.maxDiscount5Plus ?? 2,
+    side.commonsRow.reduce((sum, c) => sum + (Number(c.card.v2Effect?.auraDiscount5Plus) || 0), 0)
   );
   return Math.max(1, base - discount);
 }
@@ -159,14 +161,18 @@ export function createInitialMatchState(allCards = ALL_V2_CARDS, options = {}) {
 
   const firstActor = opts.firstActor || (rng() < 0.5 ? 'player' : 'ai');
 
+  const p2HpBonus = ENGINE_BALANCE_CONFIG.p2BonusHp || 0;
+  const p2Tokens = ENGINE_BALANCE_CONFIG.p2BalanceTokens ?? 2;
   const makeSide = (key, faction, deck, isSecond) => ({
     key,
     faction,
-    hp: MAX_HP_V2,
-    maxHp: MAX_HP_V2,
+    hp: MAX_HP_V2 + (isSecond ? p2HpBonus : 0),
+    maxHp: MAX_HP_V2 + (isSecond ? p2HpBonus : 0),
     mana: 0,
     maxMana: 0,
-    hasBalanceToken: isSecond,
+    balanceTokens: isSecond ? p2Tokens : 0,
+    usedTokenThisTurn: false,
+    hasBalanceToken: isSecond && p2Tokens > 0,
     canManualMulligan: key === 'player',
     fatigue: 0,
     deck,
@@ -270,19 +276,31 @@ function startActorTurnMut(state, actorKey) {
     c.justDeployed = false;
   });
 
-  const drawCount = state.round === 1 ? 1 : DRAW_PER_TURN_V2;
-  const label = actorKey === 'player' ? 'Vous' : 'L’Adversaire';
-  drawCardsMut(side, drawCount, label, state);
+  side.usedTokenThisTurn = false;
+  side.hasBalanceToken = (side.balanceTokens || 0) > 0;
+
+  const drawCount =
+    state.round === 1
+      ? actorKey === state.firstActor
+        ? (ENGINE_BALANCE_CONFIG.p1Round1Draw ?? 0)
+        : (ENGINE_BALANCE_CONFIG.p2Round1Draw ?? 1)
+      : DRAW_PER_TURN_V2;
+  if (drawCount > 0) {
+    const label = actorKey === 'player' ? 'Vous' : 'L’Adversaire';
+    drawCardsMut(side, drawCount, label, state);
+  }
   checkWinnerMut(state);
 }
 
 export function useBalanceToken(prevState, actorKey = 'player') {
   if (!prevState || prevState.turn !== actorKey || prevState.matchWinner) return prevState;
   const side = prevState[actorKey];
-  if (!side.hasBalanceToken) return prevState;
+  if (!side.hasBalanceToken || (side.balanceTokens || 0) <= 0 || side.usedTokenThisTurn) return prevState;
 
   const state = cloneGameState(prevState);
   const s = state[actorKey];
+  s.balanceTokens = Math.max(0, (s.balanceTokens || 1) - 1);
+  s.usedTokenThisTurn = true;
   s.hasBalanceToken = false;
   s.mana += 1;
   s.stats.totalManaAvailable += 1;
@@ -806,8 +824,20 @@ export function stepAiSingleAction(prevState, actorKey = 'ai') {
       if (eff.exileMode) {
         s += enemy.frontRow.length + enemy.commonsRow.length > 0 ? 4.5 : -10;
       }
-      if (actor.hp <= 13 && (eff.healHero || (c.keywords || []).includes('gardien'))) {
-        s += 5;
+      if (eff.singleTargetDmg) {
+        s += enemy.frontRow.length > 0 ? 3.5 : (eff.draw ? -4 : -14);
+      }
+      if ((c.v2Type || 'unit') === 'unit' && actor.frontRow.length === 0) {
+        s += 4.0;
+      }
+      if (eff.draw && actor.hand.length + eff.draw > MAX_HAND_SIZE_V2 + 1) {
+        s -= 5.0;
+      }
+      if (eff.selfDmg) {
+        s -= eff.selfDmg * (actor.hp <= 14 ? 3.0 : 0.9);
+      }
+      if (actor.hp <= 14 && (eff.healHero || (c.keywords || []).includes('gardien'))) {
+        s += 5.5;
       }
       return s;
     };
