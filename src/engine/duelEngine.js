@@ -1,555 +1,913 @@
 // src/engine/duelEngine.js
-import { AI_OPPONENT_DECK } from '../data/baseDeck';
+import { ALL_V2_CARDS, V2_CARDS_BY_ID, adaptCardToV2 } from '../data/v2CardAdapter';
+import { STARTER_DECKS_30, autoCompleteDeck30 } from '../data/starterDecks30';
 
+export const MAX_HP_V2 = 30;
+export const MAX_MANA_V2 = 10;
+export const MANA_PER_TURN_V2 = 2;
+export const DRAW_PER_TURN_V2 = 2;
+export const MAX_HAND_SIZE_V2 = 9;
+export const MAX_FRONT_UNITS_V2 = 6;
+export const MAX_COMMONS_V2 = 3;
+
+// Exports legacy conservés pour éviter toute rupture d'import transitoire
 export const COMBAT_ROWS = ['biosphere', 'matter_energy', 'pure_theory', 'economy_philosophy'];
-
-export function createEmptyRows() {
-  return {
-    biosphere: [],
-    matter_energy: [],
-    pure_theory: [],
-    economy_philosophy: []
-  };
+export function computeSideScores() {
+  return { rowTotals: {}, total: 0, unitEffectivePowers: {}, rowShielded: {} };
 }
 
-export function createEmptyAuras() {
-  return {
-    biosphereBonus: 0, // +2 accordé par un Sort de Purification
-    entropyScore: 0,   // Irréversibilité thermodynamique : +4 pts résiduels par Sort de Crise lancé
-    shields: {
-      biosphere: false,
-      matter_energy: false,
-      pure_theory: false,
-      economy_philosophy: false
-    }
-  };
+let uidSeq = 1;
+function nextUid(prefix = 'ent') {
+  uidSeq += 1;
+  return `${prefix}-${uidSeq}`;
 }
 
-export function shuffleArray(arr) {
+export function shuffleArray(arr, rng = Math.random) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
 }
 
-/**
- * Calcule les scores exacts d'un camp en tenant compte :
- * 1. Des Héros (immunisés à tout : Crises ET boosts passifs de ligne, fidèle au Noosphere Witcher 3)
- * 2. Des Boucliers de ligne (unités shield_row + sorts de bouclier + Donella Meadows reg-meadows)
- * 3. Des Crises Planétaires actives sur chaque ligne non-protégée
- * 4. De l'Intrication Quantique / Effet Rebond (+5 si >= 2 unités sur la ligne)
- * 5. De la Synergie de ligne (+2 par autre unité row_morale sur la ligne)
- * 6. Du Bonus Lucidité Biosphère (+2 aux unités non-Héros Biosphère si un allié purify_boost,
- *    Masson-Delmotte/GIEC ou un sort purify_boost est actif dans ce camp)
- */
-export function computeSideScores(sideRows, activeCrises, sideAuras = createEmptyAuras()) {
-  const rowTotals = {};
-  const rowShielded = {};
-  const unitEffectivePowers = {};
-
-  // Vérifie si une unité présente sur N'IMPORTE QUELLE ligne alliée possède purify_boost
-  // (ex: Rockström sur biosphere, Manabe/Grothendieck sur pure_theory, Laudato Si'/Fihavanana sur economy_philosophy)
-  const hasPurifyBoostUnit = COMBAT_ROWS.some((rk) =>
-    (sideRows[rk] || []).some((c) => c.mechanic === 'purify_boost')
-  );
-  const hasGiecConsensusOnBio = (sideRows.biosphere || []).some(
-    (c) => c.mechanic === 'clear_weather'
-  );
-  const biosphereLucidityBonus =
-    (hasPurifyBoostUnit ? 2 : 0) +
-    (hasGiecConsensusOnBio ? 2 : 0) +
-    (sideAuras?.biosphereBonus || 0);
-
-  COMBAT_ROWS.forEach((rk) => {
-    const cards = sideRows[rk] || [];
-    const hasUnitShield = cards.some(
-      (c) => c.mechanic === 'shield_row' || c.id === 'reg-meadows'
-    );
-    const hasAuraShield = Boolean(sideAuras?.shields?.[rk]);
-    const isShielded = hasUnitShield || hasAuraShield;
-    rowShielded[rk] = isShielded;
-
-    const moraleCount = cards.filter((c) => c.mechanic === 'row_morale').length;
-    const isCrisisOnRow = Boolean(activeCrises?.[rk]) && !isShielded;
-
-    let sum = 0;
-    cards.forEach((card, idx) => {
-      const isHero = card.mechanic === 'hero' || card.mechanic === 'purify_boost';
-      let p = Number(card.power) || 0;
-
-      if (!isHero) {
-        if (isCrisisOnRow) {
-          // Capitalisme du Désastre & Externalisation :
-          // Les pratiques Destructrices externalisent totalement la Crise qu'elles provoquent (+1 Spéculation de Crise),
-          // tandis que les unités Régénératrices non-protégées par un Bouclier tombent à 2 de Force !
-          if (card.faction === 'destroyers') {
-            p += 1;
-          } else {
-            p = Math.min(p, 2);
-          }
-        }
-        // Intrication Quantique / Effet Rebond (+5 si au moins un autre allié sur la ligne)
-        if (card.mechanic === 'quantum_bond' && cards.length >= 2) {
-          p += 5;
-        }
-        // Synergie de ligne (+2 par autre unité row_morale)
-        const otherMorale = card.mechanic === 'row_morale' ? moraleCount - 1 : moraleCount;
-        if (otherMorale > 0) {
-          p += otherMorale * 2;
-        }
-        // Bonus Lucidité sur la Biosphère
-        if (rk === 'biosphere' && biosphereLucidityBonus > 0) {
-          // Masson-Delmotte ne se booste pas elle-même via son propre clear_weather
-          const selfGiecOffset = card.mechanic === 'clear_weather' ? 2 : 0;
-          p += Math.max(0, biosphereLucidityBonus - selfGiecOffset);
-        }
-      }
-
-      const key = `${card.uid || card.id}-${idx}`;
-      unitEffectivePowers[key] = p;
-      sum += p;
-    });
-
-    rowTotals[rk] = sum;
-  });
-
-  const total =
-    COMBAT_ROWS.reduce((acc, rk) => acc + (rowTotals[rk] || 0), 0) +
-    (sideAuras?.entropyScore || 0);
-  return { rowTotals, total, unitEffectivePowers, rowShielded };
-}
-
-/**
- * Initialise un nouveau duel équilibré (10 cartes en main + réserve pour les cartes de pioche)
- */
-export function createInitialMatchState(allCards, playerFaction = 'regenerators') {
-  const playerPool = allCards.filter((c) => (c.faction || 'regenerators') === playerFaction);
-  const sourcePlayer = playerPool.length >= 12 ? playerPool : allCards;
-
-  const opponentFaction = playerFaction === 'regenerators' ? 'destroyers' : 'regenerators';
-  const aiPool = allCards.filter((c) => c.faction === opponentFaction);
-  const sourceAi = aiPool.length >= 12 ? aiPool : AI_OPPONENT_DECK;
-
-  // Tirage équilibré type Mulligan Noosphere : garantit au moins 8 unités (max 2 Sorts planetary_boundary) en main de départ
-  const drawBalancedTen = (pool, prefix) => {
-    const shuffled = shuffleArray(pool).map((c, idx) => ({
-      ...c,
-      power: Number(c.power) || 0,
-      uid: `${prefix}-${idx}-${c.id}`
-    }));
-    const hand = [];
-    const reserve = [];
-    let spellCount = 0;
-
-    shuffled.forEach((card) => {
-      const isSpell = card.row === 'planetary_boundary';
-      if (hand.length < 10 && (!isSpell || spellCount < 2)) {
-        hand.push(card);
-        if (isSpell) spellCount += 1;
-      } else {
-        reserve.push(card);
-      }
-    });
-    return { hand, reserve };
-  };
-
-  const pDraw = drawBalancedTen(sourcePlayer, 'p');
-  const aDraw = drawBalancedTen(sourceAi, 'ai');
-
+function cloneSide(side) {
   return {
-    round: 1,
-    playerLives: 2,
-    aiLives: 2,
-    playerPassed: false,
-    aiPassed: false,
-    turn: 'player',
-    matchWinner: null,
-    playerHand: pDraw.hand,
-    playerReserve: pDraw.reserve,
-    aiHand: aDraw.hand,
-    aiReserve: aDraw.reserve,
-    playerRows: createEmptyRows(),
-    aiRows: createEmptyRows(),
-    playerAuras: createEmptyAuras(),
-    aiAuras: createEmptyAuras(),
-    activeCrises: {
-      biosphere: false,
-      matter_energy: false,
-      pure_theory: false,
-      economy_philosophy: false
-    },
-    lastEvent: null, // Sert à déclencher les animations sur le plateau (deploy, scorch, crisis, purify)
-    logs: [
-      'Manche 1 engagée ! Gérez vos 10 cartes avec sobriété : aucune repioche automatique entre les manches.'
-    ]
+    ...side,
+    deck: [...side.deck],
+    hand: [...side.hand],
+    frontRow: side.frontRow.map((u) => ({ ...u, keywords: [...u.keywords] })),
+    commonsRow: side.commonsRow.map((c) => ({ ...c, keywords: [...c.keywords] })),
+    archives: [...side.archives],
+    exile: [...side.exile]
   };
 }
 
-/**
- * Applique une carte (Unité ou Sort) de façon pure et déterministe
- */
-export function applyCardEffect(state, actor, card) {
-  const next = {
+function cloneGameState(state) {
+  return {
     ...state,
-    playerRows: {
-      biosphere: [...state.playerRows.biosphere],
-      matter_energy: [...state.playerRows.matter_energy],
-      pure_theory: [...state.playerRows.pure_theory],
-      economy_philosophy: [...state.playerRows.economy_philosophy]
-    },
-    aiRows: {
-      biosphere: [...state.aiRows.biosphere],
-      matter_energy: [...state.aiRows.matter_energy],
-      pure_theory: [...state.aiRows.pure_theory],
-      economy_philosophy: [...state.aiRows.economy_philosophy]
-    },
-    playerAuras: {
-      biosphereBonus: state.playerAuras?.biosphereBonus || 0,
-      entropyScore: state.playerAuras?.entropyScore || 0,
-      shields: { ...(state.playerAuras?.shields || {}) }
-    },
-    aiAuras: {
-      biosphereBonus: state.aiAuras?.biosphereBonus || 0,
-      entropyScore: state.aiAuras?.entropyScore || 0,
-      shields: { ...(state.aiAuras?.shields || {}) }
-    },
-    activeCrises: { ...state.activeCrises },
-    playerHand: [...state.playerHand],
-    playerReserve: [...state.playerReserve],
-    aiHand: [...state.aiHand],
-    aiReserve: [...(state.aiReserve || [])],
+    player: cloneSide(state.player),
+    ai: cloneSide(state.ai),
     logs: [...state.logs]
   };
-
-  const isPlayer = actor === 'player';
-  const actorName = isPlayer ? 'Vous jouez' : 'La Coalition joue';
-  const ownAuras = isPlayer ? next.playerAuras : next.aiAuras;
-  const effectNotes = [];
-  let eventType = 'deploy';
-
-  // 1. Retirer la carte de la main
-  if (isPlayer) {
-    next.playerHand = next.playerHand.filter((c) => c.uid !== card.uid);
-  } else {
-    next.aiHand = next.aiHand.filter((c) => c.uid !== card.uid);
-  }
-
-  // 2. Déployer sur la ligne si c'est une unité
-  const isBoundarySpell = card.row === 'planetary_boundary';
-  if (!isBoundarySpell) {
-    const targetSide = isPlayer ? next.playerRows : next.aiRows;
-    const rowKey = COMBAT_ROWS.includes(card.row) ? card.row : 'biosphere';
-    targetSide[rowKey] = [...targetSide[rowKey], card];
-  }
-
-  // Helper de pioche symétrique (Joueur & IA)
-  const triggerDraw = () => {
-    if (isPlayer && next.playerReserve.length > 0) {
-      const drawn = next.playerReserve[0];
-      next.playerReserve = next.playerReserve.slice(1);
-      next.playerHand.push(drawn);
-      effectNotes.push(`Pioche « ${drawn.name} »`);
-    } else if (!isPlayer && next.aiReserve.length > 0) {
-      const drawn = next.aiReserve[0];
-      next.aiReserve = next.aiReserve.slice(1);
-      next.aiHand.push(drawn);
-      effectNotes.push('Pioche +1 carte de réserve');
-    }
-  };
-
-  // 3. Résolution exacte de la mécanique principale + effets secondaires de certains Sorts
-  switch (card.mechanic) {
-    case 'crisis_biosphere':
-      next.activeCrises.biosphere = true;
-      if (isBoundarySpell) ownAuras.entropyScore = (ownAuras.entropyScore || 0) + 4;
-      eventType = 'crisis';
-      effectNotes.push('Crise Biosphère active (+4 Choc Irréversible)');
-      break;
-    case 'crisis_matter':
-      next.activeCrises.matter_energy = true;
-      if (isBoundarySpell) ownAuras.entropyScore = (ownAuras.entropyScore || 0) + 4;
-      eventType = 'crisis';
-      effectNotes.push('Crise Matière & Énergie active (+4 Choc Irréversible)');
-      break;
-    case 'crisis_theory':
-      next.activeCrises.pure_theory = true;
-      if (isBoundarySpell) ownAuras.entropyScore = (ownAuras.entropyScore || 0) + 4;
-      eventType = 'crisis';
-      effectNotes.push('Brouillard Théorie Pure actif (+4 Choc Irréversible)');
-      break;
-    case 'crisis_economy':
-      next.activeCrises.economy_philosophy = true;
-      if (isBoundarySpell) ownAuras.entropyScore = (ownAuras.entropyScore || 0) + 4;
-      eventType = 'crisis';
-      effectNotes.push('Crise Éco & Philo active (+4 Choc Irréversible)');
-      break;
-    case 'clear_weather':
-      next.activeCrises = {
-        biosphere: false,
-        matter_energy: false,
-        pure_theory: false,
-        economy_philosophy: false
-      };
-      eventType = 'purify';
-      effectNotes.push('Crises Planétaires dissipées');
-      // Cas spécifique du Sort Protocole de Montréal : dissipe + pioche 1 carte
-      if (card.id === 'reg-spell-montreal') {
-        triggerDraw();
-      }
-      break;
-    case 'purify_boost':
-      next.activeCrises = {
-        biosphere: false,
-        matter_energy: false,
-        pure_theory: false,
-        economy_philosophy: false
-      };
-      if (isBoundarySpell) {
-        ownAuras.biosphereBonus += 2;
-      }
-      eventType = 'purify';
-      effectNotes.push('Crises dissipées et +2 Force sur Biosphère');
-      break;
-    case 'draw_one':
-      triggerDraw();
-      // Cas spécifique Sort Sobriété Numérique (phys-spl-02) ou Donella Meadows : protège aussi Théorie Pure
-      if (card.id === 'phys-spl-02' || card.id === 'reg-meadows') {
-        ownAuras.shields.pure_theory = true;
-        effectNotes.push('Bouclier actif sur Théorie Pure');
-      }
-      break;
-    case 'shield_row':
-      if (isBoundarySpell) {
-        ownAuras.shields.biosphere = true;
-      }
-      effectNotes.push(`Bouclier actif sur ${card.row}`);
-      break;
-    case 'scorch_max': {
-      // Calcul sur la FORCE EFFECTIVE actuelle du camp adverse !
-      const oppRows = isPlayer ? next.aiRows : next.playerRows;
-      const oppAuras = isPlayer ? next.aiAuras : next.playerAuras;
-      const oppScores = computeSideScores(oppRows, next.activeCrises, oppAuras);
-
-      let maxEffective = 8; // Seuil >= 9 requis
-      COMBAT_ROWS.forEach((rk) => {
-        (oppRows[rk] || []).forEach((u, idx) => {
-          const uHero = u.mechanic === 'hero' || u.mechanic === 'purify_boost';
-          const eff = oppScores.unitEffectivePowers[`${u.uid || u.id}-${idx}`] ?? Number(u.power);
-          if (!uHero && eff > maxEffective) {
-            maxEffective = eff;
-          }
-        });
-      });
-
-      if (maxEffective >= 9) {
-        let removedCard = null;
-        for (const rk of COMBAT_ROWS) {
-          const list = oppRows[rk] || [];
-          const targetIdx = list.findIndex((u, idx) => {
-            const uHero = u.mechanic === 'hero' || u.mechanic === 'purify_boost';
-            const eff = oppScores.unitEffectivePowers[`${u.uid || u.id}-${idx}`] ?? Number(u.power);
-            return !uHero && eff === maxEffective;
-          });
-          if (targetIdx !== -1) {
-            removedCard = list[targetIdx];
-            oppRows[rk].splice(targetIdx, 1);
-            break;
-          }
-        }
-        if (removedCard) {
-          eventType = 'scorch';
-          effectNotes.push(`Loi physique : « ${removedCard.name} » (${maxEffective}) éliminé !`);
-        }
-      }
-      break;
-    }
-    default:
-      break;
-  }
-
-  next.lastEvent = {
-    type: eventType,
-    actor,
-    cardId: card.id,
-    cardUid: card.uid,
-    cardName: card.name,
-    timestamp: Date.now()
-  };
-
-  const suffix = effectNotes.length > 0 ? ` → ${effectNotes.join(' • ')}` : '';
-  next.logs = [`${actorName} « ${card.name} »${suffix}`, ...next.logs].slice(0, 12);
-  return next;
 }
 
-/**
- * Clôture une manche, décrémente les gemmes et nettoie le plateau (et les auras de manche)
- */
-export function resolveRoundEnd(state) {
-  const pScore = computeSideScores(state.playerRows, state.activeCrises, state.playerAuras).total;
-  const aScore = computeSideScores(state.aiRows, state.activeCrises, state.aiAuras).total;
-
-  let pLives = state.playerLives;
-  let aLives = state.aiLives;
-  let roundMsg = '';
-
-  if (pScore > aScore) {
-    aLives -= 1;
-    roundMsg = `🏆 Manche ${state.round} remportée (${pScore} à ${aScore}) !`;
-  } else if (aScore > pScore) {
-    pLives -= 1;
-    roundMsg = `⚠️ Manche ${state.round} prise par la Coalition (${aScore} à ${pScore}).`;
-  } else {
-    pLives -= 1;
-    aLives -= 1;
-    roundMsg = `⚖️ Égalité parfaite (${pScore} - ${aScore}) : chaque camp perd 1 gemme.`;
-  }
-
-  let matchWinner = null;
-  if (pLives <= 0 && aLives <= 0) matchWinner = 'draw';
-  else if (aLives <= 0) matchWinner = 'player';
-  else if (pLives <= 0) matchWinner = 'ai';
-
-  const nextPlayerEmpty = !matchWinner && state.playerHand.length === 0;
-  const nextAiEmpty = !matchWinner && state.aiHand.length === 0;
-
-  const baseNextState = {
-    ...state,
-    round: matchWinner ? state.round : state.round + 1,
-    playerLives: Math.max(0, pLives),
-    aiLives: Math.max(0, aLives),
-    playerPassed: nextPlayerEmpty,
-    aiPassed: nextAiEmpty,
-    turn: nextPlayerEmpty && !nextAiEmpty ? 'ai' : 'player',
-    matchWinner,
-    playerRows: matchWinner ? state.playerRows : createEmptyRows(),
-    aiRows: matchWinner ? state.aiRows : createEmptyRows(),
-    playerAuras: matchWinner ? state.playerAuras : createEmptyAuras(),
-    aiAuras: matchWinner ? state.aiAuras : createEmptyAuras(),
-    activeCrises: matchWinner
-      ? state.activeCrises
-      : { biosphere: false, matter_energy: false, pure_theory: false, economy_philosophy: false },
-    logs: [roundMsg, ...state.logs].slice(0, 12)
-  };
-
-  // Edge case ultime : les deux mains sont vides à l'entame de la manche décisive -> résolution instantanée 0-0
-  if (!matchWinner && nextPlayerEmpty && nextAiEmpty) {
-    return resolveRoundEnd(baseNextState);
-  }
-  // Si seul le joueur est à 0 carte en début de nouvelle manche, l'IA joue immédiatement son tour pour finir
-  if (!matchWinner && nextPlayerEmpty && !nextAiEmpty) {
-    return stepAiTurn(baseNextState);
-  }
-  return baseNextState;
+function pushLog(state, msg) {
+  state.logs = [msg, ...state.logs].slice(0, 18);
 }
 
-/**
- * IA Tactique par Évaluation de Gain Marginal :
- * Simule l'effet réel de chaque carte (Sorts de Crise, Rupture Scorch, Intrication, Unités)
- */
-export function chooseBestAiCard(state) {
-  const baseP = computeSideScores(state.playerRows, state.activeCrises, state.playerAuras).total;
-  const baseA = computeSideScores(state.aiRows, state.activeCrises, state.aiAuras).total;
-  const currentDiff = baseA - baseP;
+// ============================================================================
+// 1. CALCUL DES AURAS & COÛTS EFFECTIFS
+// ============================================================================
 
-  const evaluated = state.aiHand.map((card) => {
-    const sim = applyCardEffect(state, 'ai', card);
-    const simP = computeSideScores(sim.playerRows, sim.activeCrises, sim.playerAuras).total;
-    const simA = computeSideScores(sim.aiRows, sim.activeCrises, sim.aiAuras).total;
-    const newDiff = simA - simP;
-    const swing = newDiff - currentDiff;
-    return { card, swing, simA, simP };
+export function getSideAuraAtkBonus(side) {
+  return side.commonsRow.reduce((sum, c) => sum + (Number(c.card.v2Effect?.auraAllyAtk) || 0), 0);
+}
+
+export function getEffectiveUnitAtk(unit, side) {
+  return Math.max(0, (Number(unit.atk) || 0) + getSideAuraAtkBonus(side));
+}
+
+export function getEffectiveCardCost(side, card) {
+  const base = Number(card.manaCost) || 1;
+  if (base < 5) return base;
+  const discount = side.commonsRow.reduce(
+    (sum, c) => sum + (Number(c.card.v2Effect?.auraDiscount5Plus) || 0),
+    0
+  );
+  return Math.max(1, base - discount);
+}
+
+export function canPlayCardNow(state, actorKey, card) {
+  const side = state[actorKey];
+  if (!side || state.turn !== actorKey || state.matchWinner) return false;
+  const cost = getEffectiveCardCost(side, card);
+  if (cost > side.mana) return false;
+  const tp = card.v2Type || 'unit';
+  if (tp === 'unit' && side.frontRow.length >= MAX_FRONT_UNITS_V2) return false;
+  if (tp === 'common' && side.commonsRow.length >= MAX_COMMONS_V2) return false;
+  return true;
+}
+
+// ============================================================================
+// 2. INITIALISATION D'UN DUEL 30 CARTES vs 30 CARTES
+// ============================================================================
+
+function resolveDeckCards(deckIds, fallbackFaction, catalogMap) {
+  let ids = Array.isArray(deckIds) && deckIds.length === 30 ? deckIds : null;
+  if (!ids) {
+    const starter = STARTER_DECKS_30.find((d) => d.faction === fallbackFaction);
+    ids = starter ? starter.cardIds : autoCompleteDeck30([], fallbackFaction, ALL_V2_CARDS);
+  }
+  return ids
+    .map((cid, idx) => {
+      const base = catalogMap[cid] || ALL_V2_CARDS[idx % ALL_V2_CARDS.length];
+      return {
+        ...base,
+        uid: nextUid(`card-${fallbackFaction.slice(0, 3)}`)
+      };
+    });
+}
+
+function drawCardsMut(side, count, actorLabel, state) {
+  for (let i = 0; i < count; i += 1) {
+    if (side.deck.length === 0) {
+      side.fatigue += 1;
+      side.hp -= side.fatigue;
+      pushLog(state, `⚠️ Fatigue thermodynamique ! ${actorLabel} subit -${side.fatigue} PV.`);
+      state.lastEvent = { type: 'fatigue', actor: side.key, amount: side.fatigue, timestamp: Date.now() };
+    } else {
+      const card = side.deck.pop();
+      if (side.hand.length < MAX_HAND_SIZE_V2) {
+        side.hand.push(card);
+      } else {
+        side.archives.push(card);
+        pushLog(state, `🔥 Main pleine (9) : « ${card.name} » part aux Archives.`);
+      }
+    }
+  }
+}
+
+function autoMulliganHeavyMut(side, rng = Math.random) {
+  const heavy = side.hand.filter((c) => (c.manaCost || 1) >= 6);
+  if (heavy.length === 0 || side.deck.length === 0) return;
+  side.hand = side.hand.filter((c) => (c.manaCost || 1) < 6);
+  side.deck.unshift(...heavy);
+  side.deck = shuffleArray(side.deck, rng);
+  for (let i = 0; i < heavy.length && side.deck.length > 0; i += 1) {
+    side.hand.push(side.deck.pop());
+  }
+}
+
+export function createInitialMatchState(allCards = ALL_V2_CARDS, options = {}) {
+  const opts = typeof options === 'string' ? { playerFaction: options } : options;
+  const playerFaction = opts.playerFaction === 'destroyers' ? 'destroyers' : 'regenerators';
+  const aiFaction = opts.aiFaction || (playerFaction === 'regenerators' ? 'destroyers' : 'regenerators');
+  const rng = opts.rng || Math.random;
+
+  const catalogMap = { ...V2_CARDS_BY_ID };
+  if (Array.isArray(allCards)) {
+    allCards.forEach((raw) => {
+      if (raw && raw.id && !catalogMap[raw.id]) {
+        catalogMap[raw.id] = adaptCardToV2(raw);
+      }
+    });
+  }
+
+  const pDeck = shuffleArray(resolveDeckCards(opts.playerDeckIds, playerFaction, catalogMap), rng);
+  const aDeck = shuffleArray(resolveDeckCards(opts.aiDeckIds, aiFaction, catalogMap), rng);
+
+  const firstActor = opts.firstActor || (rng() < 0.5 ? 'player' : 'ai');
+
+  const makeSide = (key, faction, deck, isSecond) => ({
+    key,
+    faction,
+    hp: MAX_HP_V2,
+    maxHp: MAX_HP_V2,
+    mana: 0,
+    maxMana: 0,
+    hasBalanceToken: isSecond,
+    canManualMulligan: key === 'player',
+    fatigue: 0,
+    deck,
+    hand: [],
+    frontRow: [],
+    commonsRow: [],
+    archives: [],
+    exile: [],
+    playedLowCostThisTurn: false,
+    unitDiedThisTurn: false,
+    stats: {
+      totalManaAvailable: 0,
+      totalManaSpent: 0,
+      lowCostPlayed: 0,
+      highCostPlayed: 0,
+      exilesCount: 0
+    }
   });
 
-  // Si le joueur a déjà passé, l'IA cherche la PLUS PETITE carte qui suffit à passer devant (sobriété IA)
-  if (state.playerPassed) {
-    const winningMoves = evaluated
-      .filter((m) => m.simA > m.simP)
-      .sort((a, b) => a.swing - b.swing);
-    if (winningMoves.length > 0) return winningMoves[0].card;
-  }
+  const state = {
+    version: '2.0',
+    round: 1,
+    turn: firstActor,
+    firstActor,
+    matchWinner: null,
+    player: makeSide('player', playerFaction, pDeck, firstActor !== 'player'),
+    ai: makeSide('ai', aiFaction, aDeck, firstActor !== 'ai'),
+    lastEvent: null,
+    logs: []
+  };
 
-  // Trie par impact net décroissant ; évite de gaspiller un Sort de Crise si son swing est <= 0
-  evaluated.sort((a, b) => b.swing - a.swing);
-  const viableMoves = evaluated.filter(
-    (m) => !(m.card.row === 'planetary_boundary' && m.swing <= 0)
+  // Mains initiales : 4 cartes pour le 1er joueur, 5 cartes + Jeton d'Équilibre pour le 2e
+  const pStartCount = firstActor === 'player' ? 4 : 5;
+  const aStartCount = firstActor === 'ai' ? 4 : 5;
+  for (let i = 0; i < pStartCount; i += 1) state.player.hand.push(state.player.deck.pop());
+  for (let i = 0; i < aStartCount; i += 1) state.ai.hand.push(state.ai.deck.pop());
+
+  autoMulliganHeavyMut(state.player, rng);
+  autoMulliganHeavyMut(state.ai, rng);
+
+  // Démarre immédiatement le Tour 1 du premier joueur (+2 Mana, 1 carte piochée au Tour 1)
+  startActorTurnMut(state, firstActor);
+  pushLog(
+    state,
+    firstActor === 'player'
+      ? '⚡ Duel engagé (30 PV, Deck 30) ! Vous avez l’initiative (2 Mana).'
+      : '⚡ Duel engagé ! L’adversaire commence ; vous recevez 5 cartes + le Jeton d’Équilibre (+1 Mana).'
   );
-  const pool = viableMoves.length > 0 ? viableMoves : evaluated;
 
-  if (pool.length >= 2 && pool[0].swing - pool[1].swing <= 2) {
-    return Math.random() < 0.65 ? pool[0].card : pool[1].card;
-  }
-  return pool[0]?.card || state.aiHand[0];
+  return state;
 }
 
-export function stepAiTurn(incomingState) {
-  if (incomingState.matchWinner) return incomingState;
+/** Permet au joueur de relancer sa main initiale une fois au Tour 1 avant de jouer */
+export function mulliganOpeningHand(prevState) {
+  if (!prevState || !prevState.player.canManualMulligan || prevState.matchWinner) return prevState;
+  const state = cloneGameState(prevState);
+  const p = state.player;
+  const count = p.hand.length;
+  p.deck.unshift(...p.hand);
+  p.hand = [];
+  p.deck = shuffleArray(p.deck);
+  for (let i = 0; i < count && p.deck.length > 0; i += 1) {
+    p.hand.push(p.deck.pop());
+  }
+  autoMulliganHeavyMut(p);
+  p.canManualMulligan = false;
+  pushLog(state, '🔄 Mulligan effectué : nouvelle main initiale piochée !');
+  return state;
+}
 
-  const pScore = computeSideScores(
-    incomingState.playerRows,
-    incomingState.activeCrises,
-    incomingState.playerAuras
-  ).total;
-  const aScore = computeSideScores(
-    incomingState.aiRows,
-    incomingState.activeCrises,
-    incomingState.aiAuras
-  ).total;
+// ============================================================================
+// 3. DÉBUT DE TOUR, JETON D'ÉQUILIBRE & VÉRIFICATION DE VICTOIRE
+// ============================================================================
 
-  const shouldPass =
-    incomingState.aiHand.length === 0 ||
-    (incomingState.playerPassed && aScore > pScore) ||
-    (incomingState.round === 1 && aScore - pScore >= 18 && incomingState.aiHand.length <= 6) ||
-    (incomingState.round === 1 && pScore - aScore >= 24 && incomingState.aiLives === 2);
+function checkWinnerMut(state) {
+  if (state.player.hp <= 0 && state.ai.hp <= 0) {
+    state.matchWinner = 'draw';
+  } else if (state.ai.hp <= 0) {
+    state.matchWinner = 'player';
+  } else if (state.player.hp <= 0) {
+    state.matchWinner = 'ai';
+  }
+}
 
-  if (shouldPass) {
-    const passedState = {
-      ...incomingState,
-      aiPassed: true,
-      logs: ['La Coalition passe son tour pour préserver ses réserves.', ...incomingState.logs].slice(0, 12)
+function startActorTurnMut(state, actorKey) {
+  const side = state[actorKey];
+  state.turn = actorKey;
+  side.maxMana = Math.min(MAX_MANA_V2, side.maxMana + MANA_PER_TURN_V2);
+  side.mana = side.maxMana;
+  side.stats.totalManaAvailable += side.mana;
+  side.playedLowCostThisTurn = false;
+  side.unitDiedThisTurn = false;
+
+  side.frontRow.forEach((u) => {
+    u.ready = true;
+    u.canAttackHero = true;
+    u.attacksLeft = 1;
+    u.justDeployed = false;
+  });
+  side.commonsRow.forEach((c) => {
+    c.justDeployed = false;
+  });
+
+  const drawCount = state.round === 1 ? 1 : DRAW_PER_TURN_V2;
+  const label = actorKey === 'player' ? 'Vous' : 'L’Adversaire';
+  drawCardsMut(side, drawCount, label, state);
+  checkWinnerMut(state);
+}
+
+export function useBalanceToken(prevState, actorKey = 'player') {
+  if (!prevState || prevState.turn !== actorKey || prevState.matchWinner) return prevState;
+  const side = prevState[actorKey];
+  if (!side.hasBalanceToken) return prevState;
+
+  const state = cloneGameState(prevState);
+  const s = state[actorKey];
+  s.hasBalanceToken = false;
+  s.mana += 1;
+  s.stats.totalManaAvailable += 1;
+  s.canManualMulligan = false;
+  state.lastEvent = { type: 'balance_token', actor: actorKey, timestamp: Date.now() };
+  pushLog(state, `${actorKey === 'player' ? '🪙 Vous activez' : '🪙 L’adversaire active'} le Jeton d’Équilibre (+1 Mana ce tour) !`);
+  return state;
+}
+
+// ============================================================================
+// 4. POSE DE CARTES (UNITÉS, COMMUNS, SORTS & 9 MOTS-CLÉS)
+// ============================================================================
+
+function damageBoardEntityMut(entity, dmg, ownerSide, otherSide) {
+  if (dmg <= 0) return false;
+  if (entity.shieldActive) {
+    entity.shieldActive = false;
+    return false;
+  }
+  entity.hp -= dmg;
+  if (entity.hp <= 0) {
+    const fIdx = ownerSide.frontRow.findIndex((u) => u.uid === entity.uid);
+    if (fIdx !== -1) {
+      ownerSide.frontRow.splice(fIdx, 1);
+      ownerSide.unitDiedThisTurn = true;
+      otherSide.unitDiedThisTurn = true;
+    } else {
+      const cIdx = ownerSide.commonsRow.findIndex((c) => c.uid === entity.uid);
+      if (cIdx !== -1) ownerSide.commonsRow.splice(cIdx, 1);
+    }
+    ownerSide.archives.push(entity.card);
+    return true;
+  }
+  return false;
+}
+
+function summonUnitMut(side, cardTemplate, isToken = false) {
+  if (side.frontRow.length >= MAX_FRONT_UNITS_V2) return null;
+  const kws = cardTemplate.keywords || [];
+  const hasUrgence = kws.includes('urgence');
+  const unit = {
+    uid: nextUid(isToken ? 'tok' : 'unit'),
+    card: cardTemplate,
+    atk: Number(cardTemplate.atk) || 0,
+    hp: Number(cardTemplate.hp) || 1,
+    maxHp: Number(cardTemplate.hp) || 1,
+    keywords: [...kws],
+    shieldActive: kws.includes('bouclier'),
+    ready: hasUrgence,
+    canAttackHero: false,
+    attacksLeft: 1,
+    justDeployed: true,
+    isToken
+  };
+  side.frontRow.push(unit);
+  return unit;
+}
+
+function resolveExileMut(actorSide, enemySide, mode, preferredTargetUid, notes, state) {
+  let target = null;
+  const allEnemy = [...enemySide.frontRow, ...enemySide.commonsRow];
+
+  if (preferredTargetUid) {
+    const candidate = allEnemy.find((e) => e.uid === preferredTargetUid);
+    if (candidate) {
+      if (mode === 'strongest') target = candidate;
+      else if (mode === 'gardien_or_common' && (candidate.keywords.includes('gardien') || enemySide.commonsRow.includes(candidate))) {
+        target = candidate;
+      } else if (mode === 'common_or_small' && (enemySide.commonsRow.includes(candidate) || getEffectiveUnitAtk(candidate, enemySide) <= 3)) {
+        target = candidate;
+      }
+    }
+  }
+
+  if (!target) {
+    if (mode === 'common_or_small') {
+      if (enemySide.commonsRow.length > 0) {
+        target = [...enemySide.commonsRow].sort((a, b) => (b.card.manaCost || 0) - (a.card.manaCost || 0))[0];
+      } else {
+        const smalls = enemySide.frontRow.filter((u) => getEffectiveUnitAtk(u, enemySide) <= 3);
+        if (smalls.length > 0) {
+          target = smalls.sort((a, b) => (b.card.manaCost || 0) - (a.card.manaCost || 0))[0];
+        }
+      }
+    } else if (mode === 'gardien_or_common') {
+      const gardiens = enemySide.frontRow.filter((u) => u.keywords.includes('gardien'));
+      if (gardiens.length > 0) {
+        target = gardiens.sort((a, b) => (b.hp + b.atk) - (a.hp + a.atk))[0];
+      } else if (enemySide.commonsRow.length > 0) {
+        target = [...enemySide.commonsRow].sort((a, b) => (b.card.manaCost || 0) - (a.card.manaCost || 0))[0];
+      }
+    } else if (mode === 'strongest' && allEnemy.length > 0) {
+      target = allEnemy.sort(
+        (a, b) => ((b.card.manaCost || 0) * 2 + b.atk + b.hp) - ((a.card.manaCost || 0) * 2 + a.atk + a.hp)
+      )[0];
+    }
+  }
+
+  if (target) {
+    enemySide.frontRow = enemySide.frontRow.filter((u) => u.uid !== target.uid);
+    enemySide.commonsRow = enemySide.commonsRow.filter((c) => c.uid !== target.uid);
+    enemySide.exile.push(target.card);
+    actorSide.stats.exilesCount += 1;
+    notes.push(`Exil de « ${target.card.name} »`);
+    state.lastEvent = { type: 'exile', actor: actorSide.key, cardId: target.card.id, timestamp: Date.now() };
+  }
+}
+
+export function playCardFromHand(prevState, actorKey, cardUid, optionalTargetUid = null) {
+  if (!prevState || prevState.turn !== actorKey || prevState.matchWinner) return prevState;
+  const side0 = prevState[actorKey];
+  const card = side0.hand.find((c) => c.uid === cardUid);
+  if (!card || !canPlayCardNow(prevState, actorKey, card)) return prevState;
+
+  const state = cloneGameState(prevState);
+  const actor = state[actorKey];
+  const enemyKey = actorKey === 'player' ? 'ai' : 'player';
+  const enemy = state[enemyKey];
+  const cost = getEffectiveCardCost(actor, card);
+  const wasElanReady = actor.playedLowCostThisTurn;
+
+  actor.canManualMulligan = false;
+  actor.hand = actor.hand.filter((c) => c.uid !== cardUid);
+  actor.mana -= cost;
+  actor.stats.totalManaSpent += cost;
+  if ((card.manaCost || 1) <= 2) actor.playedLowCostThisTurn = true;
+  if ((card.manaCost || 1) <= 5) actor.stats.lowCostPlayed += 1;
+  else actor.stats.highCostPlayed += 1;
+
+  const tp = card.v2Type || 'unit';
+  let deployedEntity = null;
+  let eventType = tp === 'common' ? 'deploy_common' : tp === 'spell' ? 'spell' : 'summon_unit';
+
+  if (tp === 'unit') {
+    deployedEntity = summonUnitMut(actor, card, false);
+  } else if (tp === 'common') {
+    deployedEntity = {
+      uid: nextUid('com'),
+      card,
+      atk: 0,
+      hp: Math.max(2, Number(card.hp) || 3),
+      maxHp: Math.max(2, Number(card.hp) || 3),
+      keywords: [...(card.keywords || [])],
+      shieldActive: false,
+      ready: false,
+      attacksLeft: 0,
+      justDeployed: true
     };
-    if (passedState.playerPassed) {
-      return resolveRoundEnd(passedState);
-    }
-    return { ...passedState, turn: 'player' };
+    actor.commonsRow.push(deployedEntity);
+  } else {
+    actor.archives.push(card);
   }
 
-  const chosen = chooseBestAiCard(incomingState);
-  // Si la seule carte restante est un Sort de Crise à impact nul ou négatif, l'IA passe au lieu de se saboter
-  if (chosen && chosen.row === 'planetary_boundary') {
-    const testSim = applyCardEffect(incomingState, 'ai', chosen);
-    const simP = computeSideScores(testSim.playerRows, testSim.activeCrises, testSim.playerAuras).total;
-    const simA = computeSideScores(testSim.aiRows, testSim.activeCrises, testSim.aiAuras).total;
-    if (simA - simP <= aScore - pScore) {
-      const passedState = {
-        ...incomingState,
-        aiPassed: true,
-        logs: ['La Coalition retient ses crises et passe la manche.', ...incomingState.logs].slice(0, 12)
-      };
-      return passedState.playerPassed ? resolveRoundEnd(passedState) : { ...passedState, turn: 'player' };
+  const eff = card.v2Effect || {};
+  const notes = [];
+
+  if (eff.selfDmg) {
+    actor.hp -= eff.selfDmg;
+    notes.push(`Externalité -${eff.selfDmg} PV`);
+    eventType = 'externality';
+  }
+  if (eff.healHero) {
+    actor.hp = Math.min(actor.maxHp, actor.hp + eff.healHero);
+    notes.push(`+${eff.healHero} PV`);
+  }
+  if (eff.dmgEnemyHero) {
+    enemy.hp -= eff.dmgEnemyHero;
+    notes.push(`-${eff.dmgEnemyHero} PV adverses`);
+  }
+  if (eff.draw) {
+    drawCardsMut(actor, eff.draw, actorKey === 'player' ? 'Vous' : 'L’Adversaire', state);
+    notes.push(`Pioche +${eff.draw}`);
+  }
+  if (eff.exileMode) {
+    resolveExileMut(actor, enemy, eff.exileMode, optionalTargetUid, notes, state);
+    eventType = 'exile';
+  }
+  if (eff.singleTargetDmg && enemy.frontRow.length > 0) {
+    let target = optionalTargetUid ? enemy.frontRow.find((u) => u.uid === optionalTargetUid) : null;
+    if (!target) {
+      const killable = enemy.frontRow.filter((u) => u.hp <= eff.singleTargetDmg && !u.shieldActive);
+      const pool = killable.length > 0 ? killable : enemy.frontRow;
+      target = [...pool].sort((a, b) => getEffectiveUnitAtk(b, enemy) - getEffectiveUnitAtk(a, enemy))[0];
+    }
+    if (target) {
+      damageBoardEntityMut(target, eff.singleTargetDmg, enemy, actor);
+      notes.push(`${eff.singleTargetDmg} dégâts sur « ${target.card.name} »`);
     }
   }
-  if (incomingState.playerPassed && incomingState.aiLives === 2 && pScore - aScore > 20) {
-    const passedState = {
-      ...incomingState,
-      aiPassed: true,
-      logs: ['La Coalition concède la manche pour garder ses cartes.', ...incomingState.logs].slice(0, 12)
+  if (eff.aoeEnemyUnits) {
+    [...enemy.frontRow].forEach((u) => damageBoardEntityMut(u, eff.aoeEnemyUnits, enemy, actor));
+    notes.push(`${eff.aoeEnemyUnits} dégâts à la ligne ennemie`);
+  }
+  if (eff.aoeAllUnits) {
+    [...enemy.frontRow].forEach((u) => damageBoardEntityMut(u, eff.aoeAllUnits, enemy, actor));
+    [...actor.frontRow].forEach((u) => damageBoardEntityMut(u, eff.aoeAllUnits, actor, enemy));
+    notes.push(`${eff.aoeAllUnits} dégâts à toutes les unités`);
+  }
+  if (eff.buffAlliesAtk || eff.buffAlliesHp) {
+    actor.frontRow.forEach((u) => {
+      u.atk += eff.buffAlliesAtk || 0;
+      u.hp += eff.buffAlliesHp || 0;
+      u.maxHp += eff.buffAlliesHp || 0;
+    });
+    notes.push(`Alliés +${eff.buffAlliesAtk || 0}/+${eff.buffAlliesHp || 0}`);
+  }
+  if (eff.recycleMaxCost) {
+    const candidates = actor.archives.filter((c) => (c.manaCost || 1) <= eff.recycleMaxCost && c.uid !== card.uid);
+    if (candidates.length > 0 && actor.hand.length < MAX_HAND_SIZE_V2) {
+      candidates.sort((a, b) => (b.manaCost || 0) - (a.manaCost || 0));
+      const picked = candidates[0];
+      const idx = actor.archives.indexOf(picked);
+      if (idx !== -1) actor.archives.splice(idx, 1);
+      actor.hand.push({ ...picked, uid: nextUid('rec') });
+      notes.push(`Recycle « ${picked.name} »`);
+      eventType = 'recycle';
+    }
+  }
+  if (Array.isArray(eff.summonToken) && actor.frontRow.length < MAX_FRONT_UNITS_V2) {
+    const [tName, tAtk, tHp, tKws] = eff.summonToken;
+    summonUnitMut(
+      actor,
+      {
+        id: `tok-${tName.toLowerCase().replace(/\s+/g, '-')}`,
+        name: tName,
+        faction: actor.faction,
+        v2Type: 'unit',
+        cardType: 'unit',
+        row: card.row || 'biosphere',
+        holoStyle: card.holoStyle || 'emerald-earth',
+        emblem: card.emblem || 'biosphere',
+        manaCost: 1,
+        atk: tAtk,
+        hp: tHp,
+        keywords: tKws || [],
+        abilityName: 'Unité Invoquée',
+        abilityEffect: (tKws || []).join(', ') || 'Soutien de terrain.'
+      },
+      true
+    );
+    notes.push(`Invoque ${tName} (${tAtk}/${tHp})`);
+  }
+
+  // Élan Quotidien
+  if (wasElanReady) {
+    if (eff.elanBuffAlly && actor.frontRow.length > 0) {
+      const others = actor.frontRow.filter((u) => !deployedEntity || u.uid !== deployedEntity.uid);
+      const ally = (others.length > 0 ? others : actor.frontRow).sort((a, b) => b.atk - a.atk)[0];
+      if (ally) {
+        ally.atk += eff.elanBuffAlly[0];
+        ally.hp += eff.elanBuffAlly[1];
+        ally.maxHp += eff.elanBuffAlly[1];
+        notes.push(`Élan : +${eff.elanBuffAlly[0]}/+${eff.elanBuffAlly[1]} sur « ${ally.card.name} »`);
+      }
+    }
+    if (eff.elanHealHero) {
+      actor.hp = Math.min(actor.maxHp, actor.hp + eff.elanHealHero);
+      notes.push(`Élan : +${eff.elanHealHero} PV`);
+    }
+    if (eff.elanDraw) {
+      drawCardsMut(actor, eff.elanDraw, actorKey === 'player' ? 'Vous' : 'L’Adversaire', state);
+      notes.push(`Élan : Pioche +${eff.elanDraw}`);
+    }
+    if (eff.elanDmgHero) {
+      enemy.hp -= eff.elanDmgHero;
+      notes.push(`Élan : -${eff.elanDmgHero} PV adverses`);
+    }
+  }
+
+  // Capacités Légendaires & Mythiques Signatures
+  if (eff.special === 'curie_double_4') {
+    [...enemy.frontRow]
+      .sort((a, b) => getEffectiveUnitAtk(b, enemy) - getEffectiveUnitAtk(a, enemy))
+      .slice(0, 2)
+      .forEach((t) => damageBoardEntityMut(t, 4, enemy, actor));
+    notes.push('Radium : 4 dégâts à 2 ennemis');
+  } else if (eff.special === 'lhuillier_double_3') {
+    [...enemy.frontRow]
+      .sort((a, b) => getEffectiveUnitAtk(b, enemy) - getEffectiveUnitAtk(a, enemy))
+      .slice(0, 2)
+      .forEach((t) => damageBoardEntityMut(t, 3, enemy, actor));
+    notes.push('Laser : 3 dégâts à 2 ennemis');
+  } else if (eff.special === 'nash_equilibrium') {
+    enemy.frontRow.forEach((u) => {
+      u.atk = Math.min(u.atk, 3);
+    });
+    notes.push('Équilibre de Nash : ATK ennemie plafonnée à 3');
+  }
+
+  if (!state.lastEvent || state.lastEvent.type !== 'exile') {
+    state.lastEvent = {
+      type: eventType,
+      actor: actorKey,
+      cardId: card.id,
+      cardUid: deployedEntity?.uid || card.uid,
+      cardName: card.name,
+      timestamp: Date.now()
     };
-    return resolveRoundEnd(passedState);
   }
 
-  const afterAi = applyCardEffect(incomingState, 'ai', chosen);
+  const actorVerb = actorKey === 'player' ? '🌱 Vous jouez' : '🔥 Adversaire joue';
+  pushLog(state, `${actorVerb} « ${card.name} » (${cost}M)${notes.length ? ' → ' + notes.join(' • ') : ''}`);
+  checkWinnerMut(state);
+  return state;
+}
 
-  if (afterAi.playerPassed) {
-    const newP = computeSideScores(afterAi.playerRows, afterAi.activeCrises, afterAi.playerAuras).total;
-    const newA = computeSideScores(afterAi.aiRows, afterAi.activeCrises, afterAi.aiAuras).total;
-    if (newA > newP || afterAi.aiHand.length === 0) {
-      afterAi.aiPassed = true;
-      return resolveRoundEnd(afterAi);
+// ============================================================================
+// 5. SYSTÈME DE COMBAT DIRECT (FRONT, COMMUNS, GARDIEN, INITIATIVE, BOUCLIER)
+// ============================================================================
+
+export function getValidAttackTargets(state, actorKey, attackerUid) {
+  const empty = { canAttack: false, mustHitGuardian: false, unitUids: [], commonUids: [], canHitHero: false };
+  if (!state || state.turn !== actorKey || state.matchWinner) return empty;
+  const actor = state[actorKey];
+  const enemy = state[actorKey === 'player' ? 'ai' : 'player'];
+  const att = actor.frontRow.find((u) => u.uid === attackerUid);
+  if (!att || !att.ready || att.attacksLeft <= 0 || getEffectiveUnitAtk(att, actor) <= 0) return empty;
+
+  const guardians = enemy.frontRow.filter((u) => u.keywords.includes('gardien'));
+  if (guardians.length > 0) {
+    return {
+      canAttack: true,
+      mustHitGuardian: true,
+      unitUids: guardians.map((g) => g.uid),
+      commonUids: [],
+      canHitHero: false
+    };
+  }
+
+  return {
+    canAttack: true,
+    mustHitGuardian: false,
+    unitUids: enemy.frontRow.map((u) => u.uid),
+    commonUids: enemy.commonsRow.map((c) => c.uid),
+    canHitHero: Boolean(att.canAttackHero)
+  };
+}
+
+export function executeUnitAttack(prevState, actorKey, attackerUid, targetType, targetUid = null) {
+  const valid = getValidAttackTargets(prevState, actorKey, attackerUid);
+  if (!valid.canAttack) return prevState;
+  if (targetType === 'hero' && !valid.canHitHero) return prevState;
+  if (targetType === 'unit' && !valid.unitUids.includes(targetUid)) return prevState;
+  if (targetType === 'common' && !valid.commonUids.includes(targetUid)) return prevState;
+
+  const state = cloneGameState(prevState);
+  const actor = state[actorKey];
+  const enemy = state[actorKey === 'player' ? 'ai' : 'player'];
+  const att = actor.frontRow.find((u) => u.uid === attackerUid);
+  if (!att) return prevState;
+
+  actor.canManualMulligan = false;
+  att.attacksLeft = 0;
+  att.ready = false;
+  const attDmg = getEffectiveUnitAtk(att, actor);
+
+  if (targetType === 'hero') {
+    enemy.hp -= attDmg;
+    state.lastEvent = { type: 'attack_hero', actor: actorKey, attackerUid, amount: attDmg, timestamp: Date.now() };
+    pushLog(state, `⚔️ « ${att.card.name} » frappe le Héros adverse pour ${attDmg} dégâts !`);
+  } else if (targetType === 'common') {
+    const com = enemy.commonsRow.find((c) => c.uid === targetUid);
+    if (com) {
+      const destroyed = damageBoardEntityMut(com, attDmg, enemy, actor);
+      state.lastEvent = { type: 'attack_unit', actor: actorKey, attackerUid, targetUid, timestamp: Date.now() };
+      pushLog(
+        state,
+        `🔨 « ${att.card.name} » sabote le Commun « ${com.card.name} » (-${attDmg})${destroyed ? ' → Démantelé !' : ''}`
+      );
     }
-    return stepAiTurn(afterAi);
+  } else if (targetType === 'unit') {
+    const dfd = enemy.frontRow.find((u) => u.uid === targetUid);
+    if (dfd) {
+      const dfdDmg = getEffectiveUnitAtk(dfd, enemy);
+      const hadShield = dfd.shieldActive || att.shieldActive;
+
+      if (att.keywords.includes('initiative')) {
+        const killed = damageBoardEntityMut(dfd, attDmg, enemy, actor);
+        if (!killed && dfdDmg > 0) {
+          damageBoardEntityMut(att, dfdDmg, actor, enemy);
+        }
+        state.lastEvent = { type: hadShield ? 'shield_break' : 'first_strike', actor: actorKey, attackerUid, targetUid, timestamp: Date.now() };
+        pushLog(
+          state,
+          `⚡ Initiative ! « ${att.card.name} » (${attDmg}) frappe « ${dfd.card.name} »${killed ? ' sans subir de riposte !' : '.'}`
+        );
+      } else {
+        damageBoardEntityMut(dfd, attDmg, enemy, actor);
+        if (dfdDmg > 0) {
+          damageBoardEntityMut(att, dfdDmg, actor, enemy);
+        }
+        state.lastEvent = { type: hadShield ? 'shield_break' : 'attack_unit', actor: actorKey, attackerUid, targetUid, timestamp: Date.now() };
+        pushLog(state, `⚔️ « ${att.card.name} » (${attDmg}) affronte « ${dfd.card.name} » (${dfdDmg}).`);
+      }
+    }
   }
 
-  return { ...afterAi, turn: 'player' };
+  checkWinnerMut(state);
+  return state;
+}
+
+// ============================================================================
+// 6. FIN DE TOUR (AURAS DES COMMUNS & PASSAGE DE MAIN)
+// ============================================================================
+
+export function endActorTurn(prevState, actorKey = prevState?.turn) {
+  if (!prevState || prevState.turn !== actorKey || prevState.matchWinner) return prevState;
+  const state = cloneGameState(prevState);
+  const actor = state[actorKey];
+  const enemyKey = actorKey === 'player' ? 'ai' : 'player';
+  const enemy = state[enemyKey];
+
+  actor.canManualMulligan = false;
+  const permanents = [...actor.frontRow, ...actor.commonsRow];
+
+  permanents.forEach((ent) => {
+    const eff = ent.card.v2Effect || {};
+    if (eff.eotHealHero) {
+      actor.hp = Math.min(actor.maxHp, actor.hp + eff.eotHealHero);
+    }
+    if (eff.eotHealUnits) {
+      actor.frontRow.forEach((u) => {
+        u.hp = Math.min(u.maxHp, u.hp + eff.eotHealUnits);
+      });
+    }
+    if (eff.eotDmgEnemyHero) {
+      enemy.hp -= eff.eotDmgEnemyHero;
+    }
+    if (eff.eotDmgBothHeroes) {
+      enemy.hp -= eff.eotDmgBothHeroes;
+      actor.hp -= eff.eotDmgBothHeroes;
+    }
+    if (eff.eotDmgSmallEnemies) {
+      [...enemy.frontRow].forEach((u) => {
+        if ((u.card.manaCost || 1) <= 2) {
+          damageBoardEntityMut(u, eff.eotDmgSmallEnemies, enemy, actor);
+        }
+      });
+    }
+    if (eff.eotSummonBot && actor.frontRow.length < MAX_FRONT_UNITS_V2) {
+      summonUnitMut(
+        actor,
+        {
+          id: 'tok-viral-bot',
+          name: 'Bot Viral',
+          faction: actor.faction,
+          v2Type: 'unit',
+          cardType: 'unit',
+          row: 'pure_theory',
+          holoStyle: 'crimson-crisis',
+          emblem: 'photons',
+          manaCost: 1,
+          atk: 2,
+          hp: 1,
+          keywords: []
+        },
+        true
+      );
+    }
+    if (eff.eotDrawIfDeath && actor.unitDiedThisTurn) {
+      drawCardsMut(actor, 1, actorKey === 'player' ? 'Vous' : 'L’Adversaire', state);
+    }
+
+    // Usure douce d'1 point de Durabilité par tour sur les Communs
+    if (actor.commonsRow.some((c) => c.uid === ent.uid)) {
+      ent.hp -= 1;
+      if (ent.hp <= 0) {
+        actor.commonsRow = actor.commonsRow.filter((c) => c.uid !== ent.uid);
+        actor.archives.push(ent.card);
+      }
+    }
+  });
+
+  checkWinnerMut(state);
+  if (state.matchWinner) return state;
+
+  // Si les deux joueurs ont joué ce round, on incrémente le numéro de round
+  if (actorKey !== state.firstActor) {
+    state.round += 1;
+  }
+
+  startActorTurnMut(state, enemyKey);
+  return state;
+}
+
+// ============================================================================
+// 7. IA TACTIQUE PAS-À-PAS (POUR ARÈNE ANIMÉE & MONTE CARLO NAVIGATEUR)
+// ============================================================================
+
+export function stepAiSingleAction(prevState, actorKey = 'ai') {
+  if (!prevState || prevState.matchWinner || prevState.turn !== actorKey) {
+    return { state: prevState, done: true };
+  }
+  const actor = prevState[actorKey];
+  const enemy = prevState[actorKey === 'player' ? 'ai' : 'player'];
+
+  // 1) Chercher une carte jouable en main (ou déblocable avec le Jeton d'Équilibre)
+  const availMana = actor.mana + (actor.hasBalanceToken ? 1 : 0);
+  const candidates = actor.hand.filter((c) => {
+    const cost = getEffectiveCardCost(actor, c);
+    if (cost > availMana) return false;
+    const tp = c.v2Type || 'unit';
+    if (tp === 'unit' && actor.frontRow.length >= MAX_FRONT_UNITS_V2) return false;
+    if (tp === 'common' && actor.commonsRow.length >= MAX_COMMONS_V2) return false;
+    if ((c.v2Effect?.selfDmg || 0) >= actor.hp) return false;
+    return true;
+  });
+
+  if (candidates.length > 0) {
+    const hasElanPayoff = actor.hand.some((c) => (c.keywords || []).includes('elan') && (c.manaCost || 1) >= 2);
+    const scoreCard = (c) => {
+      const eff = c.v2Effect || {};
+      let s = (c.manaCost || 1) * 2.1;
+      if (hasElanPayoff && !actor.playedLowCostThisTurn && (c.manaCost || 1) <= 2 && !(c.keywords || []).includes('elan')) {
+        s += 9;
+      }
+      if (eff.aoeEnemyUnits || eff.aoeAllUnits) {
+        s += enemy.frontRow.length * 3 - (eff.aoeAllUnits ? actor.frontRow.length * 2.2 : 0);
+        if (enemy.frontRow.length <= 1) s -= 9;
+      }
+      if (eff.exileMode) {
+        s += enemy.frontRow.length + enemy.commonsRow.length > 0 ? 4.5 : -10;
+      }
+      if (actor.hp <= 13 && (eff.healHero || (c.keywords || []).includes('gardien'))) {
+        s += 5;
+      }
+      return s;
+    };
+
+    candidates.sort((a, b) => scoreCard(b) - scoreCard(a));
+    const best = candidates[0];
+    if (scoreCard(best) > -3) {
+      let working = prevState;
+      if (getEffectiveCardCost(actor, best) > actor.mana && actor.hasBalanceToken) {
+        working = useBalanceToken(working, actorKey);
+      }
+      const afterPlay = playCardFromHand(working, actorKey, best.uid);
+      return { state: afterPlay, done: Boolean(afterPlay.matchWinner) };
+    }
+  }
+
+  // 2) Exécuter une attaque avec la meilleure unité prête (Initiative d'abord)
+  const readyUnits = actor.frontRow
+    .filter((u) => u.ready && u.attacksLeft > 0 && getEffectiveUnitAtk(u, actor) > 0)
+    .sort((a, b) => {
+      const aInit = a.keywords.includes('initiative') ? 1 : 0;
+      const bInit = b.keywords.includes('initiative') ? 1 : 0;
+      return bInit - aInit || getEffectiveUnitAtk(b, actor) - getEffectiveUnitAtk(a, actor);
+    });
+
+  for (const att of readyUnits) {
+    const valid = getValidAttackTargets(prevState, actorKey, att.uid);
+    if (!valid.canAttack) continue;
+    const attPower = getEffectiveUnitAtk(att, actor);
+
+    if (valid.mustHitGuardian) {
+      const guards = enemy.frontRow.filter((u) => valid.unitUids.includes(u.uid));
+      const killable = guards.filter((g) => g.hp <= attPower && !g.shieldActive);
+      const target = (killable.length ? killable : guards).sort((a, b) => a.hp - b.hp)[0];
+      if (target) {
+        const afterAtt = executeUnitAttack(prevState, actorKey, att.uid, 'unit', target.uid);
+        return { state: afterAtt, done: Boolean(afterAtt.matchWinner) };
+      }
+    }
+
+    // Létal disponible sur le Héros ennemi ?
+    const totalHeroBurst = readyUnits
+      .filter((u) => u.canAttackHero)
+      .reduce((sum, u) => sum + getEffectiveUnitAtk(u, actor), 0);
+    if (valid.canHitHero && totalHeroBurst >= enemy.hp) {
+      const afterHero = executeUnitAttack(prevState, actorKey, att.uid, 'hero');
+      return { state: afterHero, done: Boolean(afterHero.matchWinner) };
+    }
+
+    // Trade avantageux sur une unité ennemie ?
+    const enemyUnits = enemy.frontRow.filter((u) => valid.unitUids.includes(u.uid));
+    const goodTrades = enemyUnits.filter((df) => {
+      const dfAtk = getEffectiveUnitAtk(df, enemy);
+      const kills = df.hp <= attPower && !df.shieldActive;
+      const survives = (att.keywords.includes('initiative') && kills) || att.shieldActive || att.hp > dfAtk;
+      return (kills && survives) || (kills && dfAtk >= attPower + 1) || !valid.canHitHero;
+    });
+
+    if (goodTrades.length > 0) {
+      goodTrades.sort((a, b) => getEffectiveUnitAtk(b, enemy) - getEffectiveUnitAtk(a, enemy));
+      const afterTrade = executeUnitAttack(prevState, actorKey, att.uid, 'unit', goodTrades[0].uid);
+      return { state: afterTrade, done: Boolean(afterTrade.matchWinner) };
+    }
+
+    // Saboter un Commun adverse si l'unité a Urgence (ne peut pas viser le Héros) ou si le Commun est fragile
+    if (valid.commonUids.length > 0 && (!valid.canHitHero || enemy.commonsRow.some((c) => c.hp <= attPower))) {
+      const coms = enemy.commonsRow
+        .filter((c) => valid.commonUids.includes(c.uid))
+        .sort((a, b) => (b.card.manaCost || 0) - (a.card.manaCost || 0));
+      const afterCom = executeUnitAttack(prevState, actorKey, att.uid, 'common', coms[0].uid);
+      return { state: afterCom, done: Boolean(afterCom.matchWinner) };
+    }
+
+    if (valid.canHitHero) {
+      const afterFace = executeUnitAttack(prevState, actorKey, att.uid, 'hero');
+      return { state: afterFace, done: Boolean(afterFace.matchWinner) };
+    }
+  }
+
+  // 3) Plus aucune action : fin du tour IA
+  const ended = endActorTurn(prevState, actorKey);
+  return { state: ended, done: true };
+}
+
+export function stepAiTurn(prevState) {
+  let curr = prevState;
+  let guard = 0;
+  while (curr && !curr.matchWinner && curr.turn === 'ai' && guard < 24) {
+    const res = stepAiSingleAction(curr, 'ai');
+    curr = res.state;
+    guard += 1;
+    if (res.done) break;
+  }
+  return curr;
+}
+
+// Alias rétrocompatibles
+export function applyCardEffect(state, actor, card) {
+  return playCardFromHand(state, actor, card?.uid);
+}
+export function resolveRoundEnd(state) {
+  return endActorTurn(state, state?.turn || 'player');
 }

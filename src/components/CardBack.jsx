@@ -10,14 +10,16 @@ export default function CardBack({ lang = 'fr', forPrint = false, rarity = 'comm
     common: 'glow-common border-slate-500/80',
     rare: 'glow-rare border-sky-400/85',
     epic: 'glow-epic border-purple-400/85',
-    legendary: 'glow-legendary border-amber-400'
+    legendary: 'glow-legendary border-amber-400',
+    mythic: 'glow-legendary border-amber-300 ring-2 ring-amber-400/60'
   }[rarity] || 'glow-common border-amber-500/80';
 
   const rarityOrbClass = {
     common: 'border-slate-400/70 bg-slate-400/10 text-slate-200',
     rare: 'border-sky-400/80 bg-sky-400/15 text-sky-300',
     epic: 'border-purple-400/80 bg-purple-500/15 text-purple-300',
-    legendary: 'border-amber-300 bg-amber-400/20 text-amber-300 animate-pulse'
+    legendary: 'border-amber-300 bg-amber-400/20 text-amber-300 animate-pulse',
+    mythic: 'border-amber-200 bg-gradient-to-br from-amber-400/30 via-purple-500/25 to-emerald-400/30 text-amber-200 animate-pulse'
   }[rarity] || 'border-amber-400/70 bg-amber-500/10 text-amber-300';
 
   return (
@@ -28,12 +30,11 @@ export default function CardBack({ lang = 'fr', forPrint = false, rarity = 'comm
           : `w-[290px] h-[430px] p-5 transition-shadow duration-300 cursor-pointer ${rarityGlowClass}`
       } rounded-xl border-2 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col items-center justify-between text-center relative overflow-hidden select-none`}
     >
-      {/* Cercles géométriques de codex en arrière-plan */}
       <div className="pointer-events-none absolute inset-3 rounded-lg border border-amber-500/20" />
       <div className="pointer-events-none absolute w-56 h-56 rounded-full border border-dashed border-amber-400/15 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
 
-      <div className={`w-full flex justify-between ${forPrint ? 'text-[8px]' : 'text-[10px]'} text-amber-400/75 font-mono z-10`}>
-        <span>NOBEL • FIELDS</span>
+      <div className={`w-full flex justify-between ${forPrint ? 'text-[7.5px]' : 'text-[10px]'} text-amber-400/80 font-mono z-10`}>
+        <span>DECK 30 • +2 MANA</span>
         <span>{t.cardBackTopRight}</span>
       </div>
 
@@ -46,10 +47,10 @@ export default function CardBack({ lang = 'fr', forPrint = false, rarity = 'comm
           <Atom className={forPrint ? 'w-11 h-11' : 'w-14 h-14'} />
         </div>
         <h4 className={`font-serif font-bold ${forPrint ? 'text-sm' : 'text-lg'} tracking-widest text-amber-200 uppercase`}>
-          Noosphere Scientifique
+          Noosphère Scientifique
         </h4>
-        <p className={`${forPrint ? 'text-[9px]' : 'text-xs'} text-emerald-300 tracking-wider uppercase mt-1`}>
-          {t.subtitleTag}
+        <p className={`${forPrint ? 'text-[8.5px]' : 'text-xs'} text-emerald-300 tracking-wider uppercase mt-1`}>
+          {lang === 'en' ? 'Age of the Commons • TCG' : 'L’Âge des Communs • TCG'}
         </p>
 
         {hintFlip && !forPrint && (

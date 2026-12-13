@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Sparkles,
   BookOpen,
+  Layers,
   Hammer,
   Swords,
   Printer,
@@ -23,18 +24,23 @@ import {
   Volume2,
   VolumeX
 } from 'lucide-react';
-import { UI_TEXT, DISTINCTION_EN, localizeCard } from './i18n';
-import { INITIAL_CARDS, ALL_BASE_CARDS, AI_OPPONENT_DECK } from './data/baseDeck';
+import { UI_TEXT, localizeCard } from './i18n';
+import {
+  ALL_V2_CARDS,
+  V2_KEYWORDS_META,
+  adaptCardToV2,
+  getV2CatalogStats
+} from './data/v2CardAdapter';
+import { STARTER_DECKS_30 } from './data/starterDecks30';
 import {
   createInitialMatchState,
-  applyCardEffect,
-  resolveRoundEnd,
-  stepAiTurn
+  stepAiSingleAction
 } from './engine/duelEngine';
 import HoloCard from './components/HoloCard';
 import CardBack from './components/CardBack';
 import BoosterModal from './components/BoosterModal';
 import DuelArena from './components/DuelArena';
+import DeckBuilder30, { loadSavedCustomDecks, CUSTOM_DECKS_STORAGE_KEY } from './components/DeckBuilder30';
 import BalanceDemoLab from './components/BalanceDemoLab';
 import {
   isSoundEnabled,
@@ -45,27 +51,43 @@ import {
 } from './engine/soundEngine';
 
 const GITHUB_REPO_URL = 'https://github.com/pascalranoroarijaona/gwynt-scientifique';
-const STORAGE_KEY = 'gwynt_scientifique_cards_v2';
+const STORAGE_KEY = 'noosphere_scientifique_cards_v2_tcg';
 const LANG_STORAGE_KEY = 'gwynt_scientifique_lang';
 const CACHE_PREF_KEY = 'gwynt_scientifique_cache_enabled';
 const DEFAULT_CACHE_ENABLED = false;
 
+const FORGE_EFFECT_PRESETS = {
+  heal_2_draw_1: { label: '+2 PV & Pioche 1 carte', effect: { healHero: 2, draw: 1 } },
+  draw_2: { label: 'Pioche 2 cartes', effect: { draw: 2 } },
+  exile_small: { label: 'Exil (Commun ou unité ≤ 3 ATK)', effect: { exileMode: 'common_or_small' } },
+  exile_strong: { label: 'Exil (Plus forte menace adverse)', effect: { exileMode: 'strongest' } },
+  aoe_2: { label: '2 dégâts à toutes les unités ennemies', effect: { aoeEnemyUnits: 2 } },
+  buff_team: { label: '+1/+1 à toutes vos unités', effect: { buffAlliesAtk: 1, buffAlliesHp: 1 } },
+  recycle_3: { label: 'Recyclage (carte ≤ 3 Mana)', effect: { recycleMaxCost: 3 } },
+  eot_heal_2: { label: 'Fin de tour : +2 PV au Héros (Commun)', effect: { eotHealHero: 2, eotHealUnits: 1 } },
+  aura_atk_1: { label: 'Aura : +1 ATK aux alliés (Commun)', effect: { auraAllyAtk: 1 } },
+  none: { label: 'Aucun effet additionnel (Stats pures)', effect: {} }
+};
+
 const EMPTY_FORGE_FORM = {
   id: '',
   faction: 'regenerators',
-  cardType: 'scientist',
-  rarity: 'legendary',
-  name: 'Jean Perrin',
+  v2Type: 'unit',
+  rarity: 'rare',
+  manaCost: 3,
+  atk: 3,
+  hp: 4,
+  keywords: ['initiative'],
+  effectPreset: 'heal_2_draw_1',
+  name: 'Jean Perrin — Atelier Citoyen du CNRS',
   years: '1870 – 1942',
-  discipline: 'Physique Atomique & Création du CNRS',
+  discipline: 'Physique Atomique & Recherche Publique',
   distinction: 'Prix Nobel',
   row: 'matter_energy',
-  power: 10,
-  mechanic: 'row_morale',
-  abilityName: 'Réalité des Atomes & CNRS (1939)',
-  abilityEffect: 'SYNERGIE : Octroie +2 de Force à tous les chercheurs alliés sur sa ligne.',
-  shortBio: 'Physicien français (Nobel 1926), il prouva expérimentalement l’existence des atomes par le mouvement brownien et fonda le CNRS en 1939.',
-  planetaryWarning: 'Sans institutions publiques de recherche libre, une société navigue à l’aveugle.',
+  abilityName: 'Mouvement Brownien & Science Publique',
+  abilityEffect: 'Initiative. Déploiement : restaure +2 PV et piochez 1 carte.',
+  shortBio: 'Physicien français (Nobel 1926), il prouva expérimentalement la réalité des atomes et fonda le CNRS et le Palais de la Découverte.',
+  planetaryWarning: 'Sans recherche fondamentale ouverte et partagée avec les citoyens, une démocratie navigue à l’aveugle.',
   quote: 'Expliquer le visible compliqué par de l’invisible simple.',
   holoStyle: 'gold-nobel',
   emblem: 'radium',
@@ -85,8 +107,8 @@ export default function App() {
   useEffect(() => {
     try {
       localStorage.setItem(LANG_STORAGE_KEY, lang);
-    } catch (err) {
-      console.error('Erreur sauvegarde langue:', err);
+    } catch {
+      // ignore
     }
   }, [lang]);
 
@@ -100,38 +122,26 @@ export default function App() {
   });
 
   const [cards, setCards] = useState(() => {
-    const isCacheOn = (() => {
-      try {
-        const pref = localStorage.getItem(CACHE_PREF_KEY);
-        return pref !== null ? pref === 'true' : DEFAULT_CACHE_ENABLED;
-      } catch {
-        return DEFAULT_CACHE_ENABLED;
-      }
-    })();
-
-    if (!isCacheOn) return ALL_BASE_CARDS;
-
     try {
-      const saved =
-        localStorage.getItem(STORAGE_KEY) ||
-        localStorage.getItem('gwynt_scientifique_cards_v1');
+      const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const existingIds = new Set(parsed.map((c) => c.id));
-          const missingDefaults = ALL_BASE_CARDS.filter((c) => !existingIds.has(c.id));
-          return [...parsed, ...missingDefaults];
+          const adaptedCustom = parsed.filter((c) => c.isCustom).map((c) => adaptCardToV2(c));
+          const customIds = new Set(adaptedCustom.map((c) => c.id));
+          return [...adaptedCustom, ...ALL_V2_CARDS.filter((c) => !customIds.has(c.id))];
         }
       }
-    } catch (err) {
-      console.error('Erreur lecture localStorage:', err);
+    } catch {
+      // ignore
     }
-    return ALL_BASE_CARDS;
+    return ALL_V2_CARDS;
   });
 
-  const [factionFilter, setFactionFilter] = useState('all');
-  const [boosterPackCards, setBoosterPackCards] = useState(null);
+  const [customDecks, setCustomDecks] = useState(() => loadSavedCustomDecks());
   const [activeTab, setActiveTab] = useState('collection');
+  const [boosterPackCards, setBoosterPackCards] = useState(null);
+  const [inspectedCard, setInspectedCard] = useState(null);
   const [toast, setToast] = useState(null);
 
   const notify = (message, type = 'success') => {
@@ -139,6 +149,21 @@ export default function App() {
     setTimeout(() => setToast(null), 3500);
   };
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(CACHE_PREF_KEY, String(cacheEnabled));
+      const customOnly = cards.filter((c) => c.isCustom);
+      if (cacheEnabled || customOnly.length > 0) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customOnly));
+      }
+    } catch {
+      // ignore
+    }
+  }, [cards, cacheEnabled]);
+
+  const catalogStats = useMemo(() => getV2CatalogStats(cards), [cards]);
+
+  // --- OUVERTURE DE BOOSTER 5 CARTES (AVEC CHANCE MYTHIQUE 21) ---
   const openBoosterPack = () => {
     const pickRandom = (pool) => pool[Math.floor(Math.random() * pool.length)];
     const commons = cards.filter((c) => (c.rarity || 'common') === 'common');
@@ -147,12 +172,11 @@ export default function App() {
     const legendaries = cards.filter((c) => c.rarity === 'legendary');
     const mythics = cards.filter((c) => c.rarity === 'mythic');
 
-    // Dernier slot à suspense style Hearthstone : 3% Super-Rare Mythique (21) | 33% Légendaire | 64% Épique !
     const roll = Math.random();
     const highPool =
-      roll < 0.03 && mythics.length
+      roll < 0.04 && mythics.length
         ? mythics
-        : roll < 0.36 && legendaries.length
+        : roll < 0.38 && legendaries.length
         ? legendaries
         : epics.length
         ? epics
@@ -170,63 +194,34 @@ export default function App() {
     playBoosterOpenSound();
   };
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(CACHE_PREF_KEY, String(cacheEnabled));
-      if (cacheEnabled) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
-      } else {
-        localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem('gwynt_scientifique_cards_v1');
-      }
-    } catch (err) {
-      console.error('Erreur gestion cache:', err);
-    }
-  }, [cards, cacheEnabled]);
-
-  const toggleCacheMode = () => {
-    setCacheEnabled((prev) => {
-      const next = !prev;
-      if (!next) {
-        localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem('gwynt_scientifique_cards_v1');
-        setCards(ALL_BASE_CARDS);
-      }
-      notify(next ? 'Cache local activé.' : 'Mode Sans Cache activé : données fraîches chargées.');
-      return next;
-    });
-  };
-
   const clearAllSiteData = () => {
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('gwynt_scientifique_cards_v2');
       localStorage.removeItem('gwynt_scientifique_cards_v1');
-      localStorage.removeItem(LANG_STORAGE_KEY);
-      localStorage.removeItem(CACHE_PREF_KEY);
-      localStorage.removeItem('gwynt_scientifique_sound_enabled');
+      localStorage.removeItem(CUSTOM_DECKS_STORAGE_KEY);
       sessionStorage.clear();
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // ignore
     }
-    setCards(ALL_BASE_CARDS);
-    setCacheEnabled(DEFAULT_CACHE_ENABLED);
-    setSoundEnabled(true);
-    setSoundOn(true);
-    notify(lang === 'fr' ? 'Données du site supprimées !' : 'Site data cleared!');
+    setCards(ALL_V2_CARDS);
+    setCustomDecks([]);
+    notify(lang === 'fr' ? 'Catalogue (730+ cartes) et decks réinitialisés !' : 'Catalog (730+ cards) & decks reset!');
   };
 
-  // --- COLLECTION & FILTRES ---
-  const [rowFilter, setRowFilter] = useState('all');
-  const [cardTypeFilter, setCardTypeFilter] = useState('all');
-  const [distinctionFilter, setDistinctionFilter] = useState('all');
+  // --- FILTRES DU GRIMOIRE (730+ CARTES) ---
+  const [factionFilter, setFactionFilter] = useState('all');
+  const [manaBucketFilter, setManaBucketFilter] = useState('all');
+  const [v2TypeFilter, setV2TypeFilter] = useState('all');
+  const [keywordFilter, setKeywordFilter] = useState('all');
+  const [setFilter, setSetFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [inspectedCard, setInspectedCard] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const CARDS_PER_PAGE = 50;
+  const CARDS_PER_PAGE = 48;
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [factionFilter, cardTypeFilter, rowFilter, distinctionFilter, searchQuery, lang]);
+  }, [factionFilter, manaBucketFilter, v2TypeFilter, keywordFilter, setFilter, searchQuery, lang]);
 
   const filteredCards = useMemo(() => {
     const normalize = (str) =>
@@ -237,24 +232,28 @@ export default function App() {
     const q = normalize(searchQuery.trim());
 
     return cards.filter((c) => {
-      const cardFaction = c.faction || 'regenerators';
-      const resolvedType = c.cardType || (c.row === 'planetary_boundary' ? 'spell' : 'scientist');
+      if (factionFilter !== 'all' && c.faction !== factionFilter) return false;
+      if (v2TypeFilter !== 'all' && c.v2Type !== v2TypeFilter) return false;
+      if (keywordFilter !== 'all' && !(c.keywords || []).includes(keywordFilter)) return false;
+      if (setFilter === 'everyday' && c.expansion !== 'v2_everyday_commons_380') return false;
+      if (setFilter === 'legacy' && c.expansion === 'v2_everyday_commons_380') return false;
 
-      if (factionFilter !== 'all' && cardFaction !== factionFilter) return false;
-      if (cardTypeFilter !== 'all' && resolvedType !== cardTypeFilter) return false;
-      if (rowFilter !== 'all' && c.row !== rowFilter) return false;
-      if (distinctionFilter !== 'all' && c.distinction !== distinctionFilter) return false;
+      const m = c.manaCost || 1;
+      if (manaBucketFilter === '1-2' && m > 2) return false;
+      if (manaBucketFilter === '3-4' && (m < 3 || m > 4)) return false;
+      if (manaBucketFilter === '5-6' && (m < 5 || m > 6)) return false;
+      if (manaBucketFilter === '7+' && m < 7) return false;
 
       if (q) {
         const loc = localizeCard(c, lang);
-        const haystack = normalize(
-          `${c.id} ${c.name} ${loc.name} ${c.discipline} ${loc.discipline} ${c.shortBio} ${loc.shortBio} ${c.abilityName} ${loc.abilityName} ${c.abilityEffect} ${loc.abilityEffect} ${c.planetaryWarning} ${loc.planetaryWarning} ${c.quote} ${loc.quote}`
+        const hay = normalize(
+          `${c.id} ${c.name} ${loc.name} ${c.discipline} ${loc.discipline} ${c.shortBio} ${c.abilityName} ${c.abilityEffect} ${(c.keywords || []).join(' ')}`
         );
-        if (!haystack.includes(q)) return false;
+        if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [cards, factionFilter, cardTypeFilter, rowFilter, distinctionFilter, searchQuery, lang]);
+  }, [cards, factionFilter, manaBucketFilter, v2TypeFilter, keywordFilter, setFilter, searchQuery, lang]);
 
   const totalPages = Math.max(1, Math.ceil(filteredCards.length / CARDS_PER_PAGE));
   const paginatedCards = useMemo(() => {
@@ -262,9 +261,107 @@ export default function App() {
     return filteredCards.slice(start, start + CARDS_PER_PAGE);
   }, [filteredCards, currentPage]);
 
-  // --- FORGE ---
+  // --- AUDIO ---
+  const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
+  const toggleSound = () => {
+    setSoundOn((prev) => {
+      const next = !prev;
+      setSoundEnabled(next);
+      return next;
+    });
+  };
+
+  // --- DUEL TCG V2.0 (DECKS 30 CARTES, 30 PV, +2 MANA/TOUR & IA ANIMÉE) ---
+  const [duelDeckConfig, setDuelDeckConfig] = useState({
+    playerDeckId: STARTER_DECKS_30[0].id,
+    aiDeckId: STARTER_DECKS_30[3].id
+  });
+  const [gameState, setGameState] = useState(null);
+  const [aiThinking, setAiThinking] = useState(false);
+
+  const findDeckById = (id, list = [...customDecks, ...STARTER_DECKS_30]) =>
+    list.find((d) => d.id === id);
+
+  const startNewGame = (opts = {}) => {
+    const allDecks = [...customDecks, ...STARTER_DECKS_30];
+    const pId = opts.playerDeckId || duelDeckConfig.playerDeckId;
+    const aId = opts.aiDeckId || duelDeckConfig.aiDeckId;
+    const pDeck = opts.directPlayerDeck || findDeckById(pId, allDecks) || STARTER_DECKS_30[0];
+    const aDeck =
+      findDeckById(aId, allDecks) ||
+      STARTER_DECKS_30.find((d) => d.faction !== pDeck.faction) ||
+      STARTER_DECKS_30[3];
+
+    setDuelDeckConfig({ playerDeckId: pDeck.id, aiDeckId: aDeck.id });
+    setAiThinking(false);
+    setGameState(
+      createInitialMatchState(cards, {
+        playerFaction: pDeck.faction,
+        aiFaction: aDeck.faction,
+        playerDeckIds: pDeck.cardIds,
+        aiDeckIds: aDeck.cardIds
+      })
+    );
+  };
+
+  const handleLaunchDuelWithDeck = (builtDeck) => {
+    const oppStarter =
+      STARTER_DECKS_30.find((d) => d.faction !== builtDeck.faction) || STARTER_DECKS_30[3];
+    startNewGame({ directPlayerDeck: builtDeck, aiDeckId: oppStarter.id });
+    setActiveTab('duel');
+    notify(
+      lang === 'fr'
+        ? `Duel lancé avec « ${builtDeck.name} » (30 cartes) !`
+        : `Duel started with "${builtDeck.name}" (30 cards)!`
+    );
+  };
+
+  useEffect(() => {
+    if (activeTab === 'duel' && !gameState) {
+      startNewGame();
+    }
+  }, [activeTab]);
+
+  // Boucle d'animation coup par coup du tour IA (pose de cartes + attaques + fin de tour)
+  useEffect(() => {
+    if (activeTab !== 'duel' || !gameState || gameState.matchWinner || gameState.turn !== 'ai') {
+      setAiThinking(false);
+      return undefined;
+    }
+    setAiThinking(true);
+    const timer = setTimeout(() => {
+      setGameState((prev) => {
+        if (!prev || prev.matchWinner || prev.turn !== 'ai') return prev;
+        const { state: next } = stepAiSingleAction(prev, 'ai');
+        return next;
+      });
+    }, 520);
+    return () => clearTimeout(timer);
+  }, [activeTab, gameState]);
+
+  useEffect(() => {
+    if (!gameState?.lastEvent) return;
+    playDuelEventSound(gameState.lastEvent.type);
+  }, [gameState?.lastEvent?.timestamp]);
+
+  useEffect(() => {
+    if (!gameState?.matchWinner) return;
+    playRoundResultSound(gameState.matchWinner === 'player');
+  }, [gameState?.matchWinner]);
+
+  // --- FORGE V2.0 ---
   const [forgeForm, setForgeForm] = useState(EMPTY_FORGE_FORM);
   const [editingId, setEditingId] = useState(null);
+
+  const toggleForgeKeyword = (kw) => {
+    setForgeForm((prev) => {
+      const has = (prev.keywords || []).includes(kw);
+      const nextKws = has
+        ? prev.keywords.filter((k) => k !== kw)
+        : [...(prev.keywords || []), kw];
+      return { ...prev, keywords: nextKws };
+    });
+  };
 
   const handleImageUpload = (e) => {
     const file = e.target.files?.[0];
@@ -272,46 +369,64 @@ export default function App() {
     const reader = new FileReader();
     reader.onload = () => {
       setForgeForm((prev) => ({ ...prev, customImage: String(reader.result || '') }));
-      notify('Portrait chargé dans la carte !');
+      notify(lang === 'fr' ? 'Illustration chargée !' : 'Artwork uploaded!');
     };
     reader.readAsDataURL(file);
+  };
+
+  const buildForgedCardObject = (form, id) => {
+    const tp = form.v2Type || 'unit';
+    const cost = Math.max(1, Math.min(10, Number(form.manaCost) || 3));
+    const atk = tp === 'unit' ? Math.max(0, Math.min(15, Number(form.atk) || 2)) : 0;
+    const hp = tp === 'spell' ? 0 : Math.max(1, Math.min(15, Number(form.hp) || 3));
+    const v2Effect = FORGE_EFFECT_PRESETS[form.effectPreset]?.effect || form.v2Effect || {};
+    return {
+      ...form,
+      id,
+      v2Type: tp,
+      cardType: tp,
+      manaCost: cost,
+      atk,
+      hp,
+      power: tp === 'spell' ? 0 : atk + hp,
+      keywords: form.keywords || [],
+      v2Effect,
+      v2AbilityFr: form.abilityEffect,
+      v2AbilityEn: form.abilityEffect,
+      isCustom: true
+    };
   };
 
   const handleSaveCard = (e) => {
     e.preventDefault();
     if (!forgeForm.name.trim()) {
-      notify('Donne un nom au scientifique ou à la limite planétaire.', 'error');
+      notify('Donnez un nom à la carte.', 'error');
       return;
     }
-    const normalizedPower =
-      forgeForm.row === 'planetary_boundary'
-        ? 0
-        : Math.max(1, Math.min(15, Number(forgeForm.power) || 8));
-
     if (editingId) {
-      setCards((prev) =>
-        prev.map((c) =>
-          c.id === editingId
-            ? { ...forgeForm, id: editingId, power: normalizedPower, isCustom: true }
-            : c
-        )
-      );
+      const updated = buildForgedCardObject(forgeForm, editingId);
+      setCards((prev) => prev.map((c) => (c.id === editingId ? updated : c)));
       setEditingId(null);
       notify(`Carte « ${forgeForm.name} » mise à jour !`);
     } else {
-      const newCard = {
-        ...forgeForm,
-        id: `custom-${Date.now()}`,
-        power: normalizedPower,
-        isCustom: true
-      };
-      setCards((prev) => [newCard, ...prev]);
-      notify(`« ${newCard.name} » forgée et ajoutée à ton Deck !`);
+      const created = buildForgedCardObject(forgeForm, `custom-${Date.now()}`);
+      setCards((prev) => [created, ...prev]);
+      notify(`« ${forgeForm.name} » forgée et ajoutée au catalogue !`);
     }
   };
 
   const startEditCard = (card) => {
-    setForgeForm({ ...card, customImage: card.customImage || '' });
+    setForgeForm({
+      ...EMPTY_FORGE_FORM,
+      ...card,
+      v2Type: card.v2Type || 'unit',
+      manaCost: card.manaCost || 3,
+      atk: card.atk ?? 2,
+      hp: card.hp ?? 3,
+      keywords: card.keywords || [],
+      effectPreset: 'none',
+      customImage: card.customImage || ''
+    });
     setEditingId(card.id);
     setActiveTab('forge');
   };
@@ -322,21 +437,20 @@ export default function App() {
       setEditingId(null);
       setForgeForm(EMPTY_FORGE_FORM);
     }
-    notify('Carte retirée de la collection.');
+    notify('Carte personnalisée supprimée.');
   };
 
-  const exportDeckJson = () => {
+  const exportCatalogJson = () => {
     const blob = new Blob([JSON.stringify(cards, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'scientists-deck.json';
+    a.download = 'noosphere-730-cards-v2.json';
     a.click();
     URL.revokeObjectURL(url);
-    notify('Fichier scientists-deck.json exporté !');
   };
 
-  const importDeckJson = (e) => {
+  const importCatalogJson = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -344,104 +458,22 @@ export default function App() {
       try {
         const imported = JSON.parse(String(reader.result));
         if (Array.isArray(imported) && imported.length > 0) {
-          setCards(imported);
-          notify(`${imported.length} cartes importées avec succès !`);
+          setCards(imported.map((c) => adaptCardToV2(c)));
+          notify(`${imported.length} cartes chargées !`);
         }
       } catch {
-        notify('Impossible de lire ce fichier JSON.', 'error');
+        notify('Fichier JSON invalide.', 'error');
       }
     };
     reader.readAsText(file);
   };
 
-  // --- AUDIO WEBAUDIO ---
-  const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
-
-  const toggleSound = () => {
-    setSoundOn((prev) => {
-      const next = !prev;
-      setSoundEnabled(next);
-      return next;
-    });
-  };
-
-  // --- DUEL NOOSPHERE ANIMÉ ---
-  const [gameState, setGameState] = useState(null);
-  const [aiThinking, setAiThinking] = useState(false);
-
-  const startNewGame = () => {
-    setAiThinking(false);
-    setGameState(createInitialMatchState(cards, 'regenerators'));
-  };
-
-  useEffect(() => {
-    if (activeTab === 'duel' && !gameState) {
-      startNewGame();
-    }
-  }, [activeTab]);
-
-  useEffect(() => {
-    if (!gameState?.lastEvent) return;
-    const { type, cardId } = gameState.lastEvent;
-    const sourceCard =
-      cards.find((c) => c.id === cardId) ||
-      AI_OPPONENT_DECK.find((c) => c.id === cardId);
-    playDuelEventSound(type, sourceCard?.mechanic || 'none');
-  }, [gameState?.lastEvent?.timestamp]);
-
-  useEffect(() => {
-    if (!gameState?.matchWinner) return;
-    playRoundResultSound(gameState.matchWinner === 'player');
-  }, [gameState?.matchWinner]);
-
-  const handlePlayerPlayCard = (card) => {
-    if (!gameState || aiThinking || gameState.matchWinner || gameState.playerPassed || gameState.turn !== 'player') {
-      return;
-    }
-
-    const updated = applyCardEffect(gameState, 'player', card);
-    if (updated.playerHand.length === 0) {
-      updated.playerPassed = true;
-    }
-
-    if (updated.aiPassed) {
-      setGameState(updated.playerPassed ? resolveRoundEnd(updated) : { ...updated, turn: 'player' });
-      return;
-    }
-
-    // Affiche d'abord le coup du joueur, puis déclenche la riposte animée de l'IA après 520ms
-    setGameState({ ...updated, turn: 'ai' });
-    setAiThinking(true);
-    setTimeout(() => {
-      setGameState((prev) => (prev ? stepAiTurn(prev) : prev));
-      setAiThinking(false);
-    }, 520);
-  };
-
-  const handlePlayerPass = () => {
-    if (!gameState || aiThinking || gameState.matchWinner || gameState.playerPassed) return;
-    const passed = {
-      ...gameState,
-      playerPassed: true,
-      logs: ['Vous passez la manche (Sobriété stratégique).', ...gameState.logs].slice(0, 12)
-    };
-    if (passed.aiPassed) {
-      setGameState(resolveRoundEnd(passed));
-    } else {
-      setGameState({ ...passed, turn: 'ai' });
-      setAiThinking(true);
-      setTimeout(() => {
-        setGameState((prev) => (prev ? stepAiTurn(prev) : prev));
-        setAiThinking(false);
-      }, 520);
-    }
-  };
-
   // --- IMPRESSION A4 ---
   const [selectedPrintIds, setSelectedPrintIds] = useState(() =>
-    INITIAL_CARDS.slice(0, 9).map((c) => c.id)
+    STARTER_DECKS_30[0].cardIds.slice(0, 9)
   );
   const [printSide, setPrintSide] = useState('front');
+  const [printSearch, setPrintSearch] = useState('');
 
   const togglePrintCard = (id) => {
     setSelectedPrintIds((prev) => {
@@ -487,9 +519,9 @@ export default function App() {
         </div>
       )}
 
-      {/* HEADER */}
+      {/* HEADER PRINCIPAL */}
       <header className="no-print border-b border-amber-500/25 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 sticky top-0 z-30 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 via-amber-600 to-emerald-700 p-0.5 shadow-lg">
               <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
@@ -499,7 +531,7 @@ export default function App() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-serif text-lg sm:text-xl font-bold tracking-wide text-amber-100">
-                  NOOSPHERE SCIENTIFIQUE
+                  NOOSPHÈRE SCIENTIFIQUE
                 </h1>
                 <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
                   {t.subtitleTag}
@@ -512,8 +544,9 @@ export default function App() {
           <nav className="flex flex-wrap items-center gap-1.5">
             {[
               { id: 'collection', label: t.tabs.collection, icon: BookOpen, badge: cards.length },
+              { id: 'deckbuilder', label: t.tabs.deckbuilder, icon: Layers, badge: 30 },
               { id: 'duel', label: t.tabs.duel, icon: Swords },
-              { id: 'demo', label: t.tabs.demo || (lang === 'fr' ? 'Démo & Balance' : 'Demo & Balance'), icon: BarChart3 },
+              { id: 'demo', label: t.tabs.demo, icon: BarChart3 },
               { id: 'forge', label: t.tabs.forge, icon: Hammer },
               { id: 'print', label: t.tabs.print, icon: Printer },
               { id: 'rules', label: t.tabs.rules, icon: HelpCircle }
@@ -525,13 +558,13 @@ export default function App() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all border ${
+                  className={`px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all border cursor-pointer ${
                     active
                       ? 'bg-amber-500/20 text-amber-200 border-amber-400/70 shadow-md'
                       : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-3.5 h-3.5" />
                   <span>{tab.label}</span>
                   {tab.badge !== undefined && (
                     <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-950 text-amber-300 border border-amber-500/30">
@@ -545,20 +578,16 @@ export default function App() {
             <button
               type="button"
               onClick={() => setLang((prev) => (prev === 'fr' ? 'en' : 'fr'))}
-              className="ml-1 px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 border border-emerald-500/50 bg-emerald-950/60 text-emerald-200"
+              className="ml-0.5 px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 border border-emerald-500/50 bg-emerald-950/60 text-emerald-200 cursor-pointer"
             >
-              <Languages className="w-4 h-4 text-emerald-300" />
+              <Languages className="w-3.5 h-3.5 text-emerald-300" />
               <span>{lang === 'fr' ? 'FR → EN' : 'EN → FR'}</span>
             </button>
+
             <button
               type="button"
               onClick={toggleSound}
-              title={
-                soundOn
-                  ? lang === 'fr' ? 'Couper les effets sonores' : 'Mute sound effects'
-                  : lang === 'fr' ? 'Activer les effets sonores' : 'Enable sound effects'
-              }
-              className={`px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 border transition-all ${
+              className={`px-2.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                 soundOn
                   ? 'border-amber-400/60 bg-amber-950/50 text-amber-200'
                   : 'border-slate-700 bg-slate-900 text-slate-500'
@@ -566,22 +595,12 @@ export default function App() {
             >
               {soundOn ? <Volume2 className="w-4 h-4 text-amber-300" /> : <VolumeX className="w-4 h-4" />}
             </button>
-            <button
-              type="button"
-              onClick={toggleCacheMode}
-              className={`px-2.5 py-2 rounded-xl text-xs font-bold border ${
-                cacheEnabled
-                  ? 'border-amber-500/50 bg-amber-950/50 text-amber-200'
-                  : 'border-cyan-500/50 bg-cyan-950/50 text-cyan-200'
-              }`}
-            >
-              {cacheEnabled ? 'Cache: ON' : lang === 'fr' ? 'Sans Cache' : 'No-Cache'}
-            </button>
 
             <button
               type="button"
               onClick={clearAllSiteData}
-              className="px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 border border-rose-500/40 bg-rose-950/40 text-rose-200"
+              title={lang === 'fr' ? 'Réinitialiser données locales' : 'Clear local data'}
+              className="px-2.5 py-2 rounded-xl text-xs font-bold border border-rose-500/40 bg-rose-950/40 text-rose-200 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -598,7 +617,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* Modale Booster Hearthstone Flip 180° */}
+      {/* MODALE BOOSTER 5 CARTES */}
       <BoosterModal
         packCards={boosterPackCards}
         lang={lang}
@@ -606,7 +625,7 @@ export default function App() {
         onOpenAnother={openBoosterPack}
       />
 
-      {/* Modale Inspection Carte */}
+      {/* MODALE INSPECTION FICHE CARTE */}
       {inspectedCard && (() => {
         const locInspected = localizeCard(inspectedCard, lang);
         return (
@@ -620,29 +639,39 @@ export default function App() {
             >
               <HoloCard card={inspectedCard} lang={lang} />
               <div className="space-y-3 text-sm">
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                  {t.modalBadge}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                    {t.modalBadge}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-sky-950 border border-sky-400/50 text-sky-200 text-xs font-black">
+                    💎 {inspectedCard.manaCost} Mana
+                  </span>
+                  {inspectedCard.v2Type === 'unit' && (
+                    <span className="px-2 py-0.5 rounded-full bg-slate-950 border border-amber-400/40 text-amber-200 text-xs font-black">
+                      ⚔️ {inspectedCard.atk} / ❤️ {inspectedCard.hp}
+                    </span>
+                  )}
+                </div>
+
                 <h3 className="font-serif text-2xl font-bold text-white">{locInspected.name}</h3>
-                <p className="text-slate-300">
+                <p className="text-slate-300 text-xs">
                   <strong>{t.modalDiscipline}</strong> {locInspected.discipline} ({locInspected.years})
                 </p>
+
                 {locInspected.shortBio && (
                   <p className="text-slate-200 bg-slate-950/80 border border-slate-700/70 p-3 rounded-xl text-xs leading-relaxed">
-                    <strong className="text-amber-300">
-                      {inspectedCard.cardType === 'scientist' && inspectedCard.faction !== 'destroyers'
-                        ? t.cardLabelBio
-                        : t.cardLabelProblem}
-                    </strong>{' '}
-                    {locInspected.shortBio}
+                    <strong className="text-amber-300">{t.cardLabelBio}</strong> {locInspected.shortBio}
                   </p>
                 )}
+
                 <p className="text-emerald-300 bg-emerald-950/40 border border-emerald-700/40 p-3 rounded-xl text-xs leading-relaxed">
                   <strong>{t.modalTeaches}</strong> {locInspected.planetaryWarning}
                 </p>
+
                 {locInspected.quote && (
                   <p className="text-amber-200/90 italic font-serif text-xs">« {locInspected.quote} »</p>
                 )}
+
                 <div className="pt-2 flex flex-wrap gap-2">
                   <button
                     type="button"
@@ -651,14 +680,14 @@ export default function App() {
                       setInspectedCard(null);
                       startEditCard(target);
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1.5"
+                    className="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" /> {t.editInForge}
                   </button>
                   <button
                     type="button"
                     onClick={() => setInspectedCard(null)}
-                    className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold text-xs"
+                    className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold text-xs cursor-pointer"
                   >
                     {t.close}
                   </button>
@@ -669,27 +698,39 @@ export default function App() {
         );
       })()}
 
-      {/* ONGLET 1 : COLLECTION */}
+      {/* ONGLET 1 : GRIMOIRE COMPLET (730+ CARTES) */}
       {activeTab === 'collection' && (
         <main className="no-print max-w-7xl mx-auto px-4 py-6">
-          <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-r from-slate-900/90 via-slate-900 to-emerald-950/30 p-4 sm:p-5 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-r from-slate-900/90 via-slate-900 to-emerald-950/30 p-4 sm:p-5 mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="max-w-2xl">
               <h2 className="font-serif text-lg sm:text-xl font-bold text-amber-200 mb-1">
                 {t.manifestoTitle}
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{t.manifestoBody}</p>
+              <p className="text-[11px] text-emerald-300/90 font-mono mt-2">
+                📊 {catalogStats.total} cartes • {catalogStats.byType.unit} Unités • {catalogStats.byType.common} Communs •{' '}
+                {catalogStats.byType.spell} Sorts • {catalogStats.lowCostSharePct}% entre 1 et 5 Mana
+              </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={exportDeckJson}
-                className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold flex items-center gap-1.5"
+                onClick={() => setActiveTab('deckbuilder')}
+                className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow cursor-pointer"
+              >
+                <Layers className="w-4 h-4" />
+                {lang === 'fr' ? 'Bâtir mon Deck (30)' : 'Build 30-Card Deck'}
+              </button>
+              <button
+                type="button"
+                onClick={exportCatalogJson}
+                className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5 text-amber-300" /> {t.exportJson}
               </button>
               <label className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
                 <Upload className="w-3.5 h-3.5 text-emerald-300" /> {t.importJson}
-                <input type="file" accept=".json" onChange={importDeckJson} className="hidden" />
+                <input type="file" accept=".json" onChange={importCatalogJson} className="hidden" />
               </label>
               <button
                 type="button"
@@ -698,26 +739,26 @@ export default function App() {
                   setForgeForm(EMPTY_FORGE_FORM);
                   setActiveTab('forge');
                 }}
-                className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 shadow"
+                className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 shadow cursor-pointer"
               >
                 <Plus className="w-4 h-4" /> {t.newCard}
               </button>
             </div>
           </div>
 
-          {/* Factions + Bouton Booster Hearthstone */}
+          {/* Barre Camp + Booster */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4 p-3 rounded-xl bg-slate-900/90 border border-slate-800">
             <div className="flex flex-wrap items-center gap-2">
               {[
-                { id: 'all', label: lang === 'fr' ? '⚖️ Les 2 Camps' : '⚖️ Both Sides' },
-                { id: 'regenerators', label: lang === 'fr' ? '🌱 Les Régénérateurs' : '🌱 The Regenerators' },
-                { id: 'destroyers', label: lang === 'fr' ? '🔥 Les Destructeurs' : '🔥 The Destroyers' }
+                { id: 'all', label: lang === 'fr' ? '⚖️ Les 2 Camps (730+)' : '⚖️ Both Camps (730+)' },
+                { id: 'regenerators', label: lang === 'fr' ? '🌱 Régénérateurs' : '🌱 Regenerators' },
+                { id: 'destroyers', label: lang === 'fr' ? '🔥 Destroyeurs' : '🔥 Destroyers' }
               ].map((fac) => (
                 <button
                   key={fac.id}
                   type="button"
                   onClick={() => setFactionFilter(fac.id)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
                     factionFilter === fac.id
                       ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
                       : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
@@ -731,69 +772,71 @@ export default function App() {
             <button
               type="button"
               onClick={openBoosterPack}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 via-amber-500 to-emerald-500 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-lg hover:brightness-110 transition flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 via-amber-500 to-emerald-500 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-lg hover:brightness-110 transition flex items-center gap-1.5 cursor-pointer"
             >
               <Sparkles className="w-4 h-4" />
-              {lang === 'fr' ? 'Ouvrir un Booster (5 Cartes à retourner)' : 'Open Booster Pack (5 Flip Cards)'}
+              {lang === 'fr' ? 'Ouvrir un Booster (5 Cartes)' : 'Open Booster Pack (5 Cards)'}
             </button>
           </div>
 
-          {/* Filtres de lignes & types */}
-          <div className="flex flex-col md:flex-row gap-3 mb-6 items-stretch md:items-center justify-between">
-            <div className="flex flex-wrap gap-1.5">
+          {/* Filtres v2.0 : Mana, Type, Mot-Clé, Extension & Recherche */}
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <div className="flex flex-wrap items-center gap-1.5">
               {[
-                { key: 'all', label: t.filters.allRows },
-                { key: 'biosphere', label: t.filters.biosphere },
-                { key: 'matter_energy', label: t.filters.matter_energy },
-                { key: 'pure_theory', label: t.filters.pure_theory },
-                { key: 'economy_philosophy', label: t.filters.economy_philosophy },
-                { key: 'planetary_boundary', label: t.filters.planetary_boundary }
-              ].map((f) => (
+                { id: 'all', label: lang === 'fr' ? '💎 Tout Mana' : '💎 All Mana' },
+                { id: '1-2', label: '1–2M (Quotidien)' },
+                { id: '3-4', label: '3–4M (Terrain)' },
+                { id: '5-6', label: '5–6M (Cadres)' },
+                { id: '7+', label: '7–10M (Légendes)' }
+              ].map((mb) => (
                 <button
-                  key={f.key}
+                  key={mb.id}
                   type="button"
-                  onClick={() => setRowFilter(f.key)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                    rowFilter === f.key
-                      ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                      : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                  onClick={() => setManaBucketFilter(mb.id)}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                    manaBucketFilter === mb.id
+                      ? 'bg-sky-500/25 border-sky-400 text-sky-200'
+                      : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
                   }`}
                 >
-                  {f.label}
+                  {mb.label}
                 </button>
               ))}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <select
-                value={cardTypeFilter}
-                onChange={(e) => setCardTypeFilter(e.target.value)}
-                className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-amber-200 font-semibold"
+                value={v2TypeFilter}
+                onChange={(e) => setV2TypeFilter(e.target.value)}
+                className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-amber-200 font-semibold"
               >
                 <option value="all">{lang === 'fr' ? 'Tous types' : 'All Types'}</option>
-                <option value="scientist">{lang === 'fr' ? '🧑‍🔬 Scientifiques' : '🧑‍🔬 Scientists'}</option>
-                <option value="spell">{lang === 'fr' ? '✨ Sorts & Crises' : '✨ Spells & Crises'}</option>
-                <option value="process">{lang === 'fr' ? '⚙️ Systèmes / Processus' : '⚙️ Systems / Processes'}</option>
+                <option value="unit">{lang === 'fr' ? '⚔️ Unités (Front)' : '⚔️ Units (Front)'}</option>
+                <option value="common">{lang === 'fr' ? '🏛️ Communs (2e ligne)' : '🏛️ Commons (2nd row)'}</option>
+                <option value="spell">{lang === 'fr' ? '✨ Sorts' : '✨ Spells'}</option>
               </select>
 
               <select
-                value={distinctionFilter}
-                onChange={(e) => setDistinctionFilter(e.target.value)}
-                className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200"
+                value={keywordFilter}
+                onChange={(e) => setKeywordFilter(e.target.value)}
+                className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-emerald-200 font-semibold"
               >
-                <option value="all">{t.filters.allDistinctions}</option>
-                {[
-                  'Double Nobel',
-                  'Prix Nobel',
-                  'Médaille Fields',
-                  'Médaille d’Or CNRS',
-                  'Pionnier / Fondateur',
-                  'Limite Planétaire'
-                ].map((d) => (
-                  <option key={d} value={d}>
-                    {lang === 'en' ? DISTINCTION_EN[d] || d : d}
+                <option value="all">{lang === 'fr' ? 'Tous Mots-Clés' : 'All Keywords'}</option>
+                {Object.entries(V2_KEYWORDS_META).map(([k, meta]) => (
+                  <option key={k} value={k}>
+                    {meta.icon} {lang === 'en' ? meta.en : meta.fr}
                   </option>
                 ))}
+              </select>
+
+              <select
+                value={setFilter}
+                onChange={(e) => setSetFilter(e.target.value)}
+                className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200"
+              >
+                <option value="all">{lang === 'fr' ? 'Toutes Extensions (730)' : 'All Sets (730)'}</option>
+                <option value="everyday">{lang === 'fr' ? 'Quotidien & Communs (380)' : 'Everyday & Commons (380)'}</option>
+                <option value="legacy">{lang === 'fr' ? 'Scientifiques & Boss (350)' : 'Scientists & Bosses (350)'}</option>
               </select>
 
               <div className="relative">
@@ -803,46 +846,43 @@ export default function App() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t.filters.searchPlaceholder}
-                  className="bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-lg pl-8 pr-6 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 w-52 sm:w-60"
+                  className="bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-lg pl-8 pr-6 py-1.5 text-xs text-slate-100 w-52 sm:w-60"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    title={lang === 'fr' ? 'Effacer la recherche' : 'Clear search'}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold px-0.5 cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold cursor-pointer"
                   >
                     ×
                   </button>
                 )}
               </div>
 
-              <span className="text-[11px] font-semibold text-slate-400 px-1">
+              <span className="text-[11px] font-mono text-slate-400">
                 {filteredCards.length} / {cards.length}
               </span>
             </div>
           </div>
 
-          {/* Grille fixe 290x430 + État vide si aucun résultat */}
           {paginatedCards.length === 0 ? (
             <div className="text-center py-16 rounded-2xl border border-slate-800 bg-slate-900/50 space-y-3">
               <p className="text-slate-300 text-sm">
-                {lang === 'fr'
-                  ? 'Aucune carte ne correspond à cette recherche ou à ces filtres.'
-                  : 'No cards match your current search or filters.'}
+                {lang === 'fr' ? 'Aucune carte ne correspond à ces filtres.' : 'No cards match your filters.'}
               </p>
               <button
                 type="button"
                 onClick={() => {
                   setSearchQuery('');
                   setFactionFilter('all');
-                  setCardTypeFilter('all');
-                  setRowFilter('all');
-                  setDistinctionFilter('all');
+                  setManaBucketFilter('all');
+                  setV2TypeFilter('all');
+                  setKeywordFilter('all');
+                  setSetFilter('all');
                 }}
-                className="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs"
+                className="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer"
               >
-                {lang === 'fr' ? 'Réinitialiser tous les filtres' : 'Reset all filters'}
+                {lang === 'fr' ? 'Réinitialiser les filtres' : 'Reset filters'}
               </button>
             </div>
           ) : (
@@ -855,7 +895,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => startEditCard(card)}
-                        className="text-[11px] text-slate-400 hover:text-amber-300 flex items-center gap-1"
+                        className="text-[11px] text-slate-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer"
                       >
                         <Edit3 className="w-3 h-3" /> {t.customize}
                       </button>
@@ -863,7 +903,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => deleteCard(card.id)}
-                          className="text-[11px] text-rose-400 hover:text-rose-300 flex items-center gap-1"
+                          className="text-[11px] text-rose-400 hover:text-rose-300 flex items-center gap-1 cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" /> {t.delete}
                         </button>
@@ -882,29 +922,13 @@ export default function App() {
                       setCurrentPage((p) => Math.max(1, p - 1));
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 disabled:opacity-40 hover:border-amber-400"
+                    className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold disabled:opacity-40 cursor-pointer"
                   >
-                    {lang === 'fr' ? '← Précédent' : '← Previous'}
+                    ←
                   </button>
-
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                    <button
-                      key={pageNum}
-                      type="button"
-                      onClick={() => {
-                        setCurrentPage(pageNum);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className={`w-8 h-8 rounded-lg text-xs font-bold border transition ${
-                        currentPage === pageNum
-                          ? 'bg-amber-400 border-amber-300 text-slate-950'
-                          : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  ))}
-
+                  <span className="text-xs font-mono text-slate-300 px-2">
+                    Page {currentPage} / {totalPages}
+                  </span>
                   <button
                     type="button"
                     disabled={currentPage === totalPages}
@@ -912,9 +936,9 @@ export default function App() {
                       setCurrentPage((p) => Math.min(totalPages, p + 1));
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 disabled:opacity-40 hover:border-amber-400"
+                    className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold disabled:opacity-40 cursor-pointer"
                   >
-                    {lang === 'fr' ? 'Suivant →' : 'Next →'}
+                    →
                   </button>
                 </div>
               )}
@@ -923,25 +947,41 @@ export default function App() {
         </main>
       )}
 
-      {/* ONGLET 2 : DUEL ANIMÉ */}
+      {/* ONGLET 2 : CONSTRUCTEUR DE DECK (30 CARTES & COURBE DE MANA) */}
+      {activeTab === 'deckbuilder' && (
+        <DeckBuilder30
+          cards={cards}
+          lang={lang}
+          customDecks={customDecks}
+          onSaveCustomDecks={setCustomDecks}
+          onLaunchDuelWithDeck={handleLaunchDuelWithDeck}
+          onInspectCard={setInspectedCard}
+          onNotify={notify}
+        />
+      )}
+
+      {/* ONGLET 3 : ARÈNE DE DUEL TCG V2.0 (30 PV, +2 MANA, 2 LIGNES) */}
       {activeTab === 'duel' && (
         <DuelArena
           gameState={gameState}
           lang={lang}
           aiThinking={aiThinking}
+          customDecks={customDecks}
+          selectedPlayerDeckId={duelDeckConfig.playerDeckId}
+          selectedAiDeckId={duelDeckConfig.aiDeckId}
           onStartNewGame={startNewGame}
-          onPlayCard={handlePlayerPlayCard}
-          onPassRound={handlePlayerPass}
+          onUpdateGameState={setGameState}
+          onOpenDeckBuilder={() => setActiveTab('deckbuilder')}
           onInspectCard={setInspectedCard}
         />
       )}
 
-      {/* ONGLET 3 : DÉMO ROUNDS & SIMULATEUR DE BALANCE */}
+      {/* ONGLET 4 : DÉMO PAS-À-PAS & SIMULATEUR MONTE-CARLO */}
       {activeTab === 'demo' && (
         <BalanceDemoLab cards={cards} lang={lang} onInspectCard={setInspectedCard} />
       )}
 
-      {/* ONGLET 4 : FORGE */}
+      {/* ONGLET 5 : FORGE TCG V2.0 */}
       {activeTab === 'forge' && (
         <main className="no-print max-w-7xl mx-auto px-4 py-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -964,7 +1004,7 @@ export default function App() {
                       setEditingId(null);
                       setForgeForm(EMPTY_FORGE_FORM);
                     }}
-                    className="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white"
+                    className="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white cursor-pointer"
                   >
                     {t.forge.blankBtn}
                   </button>
@@ -993,6 +1033,100 @@ export default function App() {
                 </div>
               </div>
 
+              {/* Paramètres TCG v2.0 : Camp, Type, Coût Mana, ATK, PV/Durabilité */}
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3 rounded-xl bg-slate-950/90 border border-sky-500/30">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Camp</label>
+                  <select
+                    value={forgeForm.faction}
+                    onChange={(e) => setForgeForm({ ...forgeForm, faction: e.target.value })}
+                    className="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-xs text-white"
+                  >
+                    <option value="regenerators">🌱 Régén.</option>
+                    <option value="destroyers">🔥 Destr.</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-amber-300 mb-1">Type v2.0</label>
+                  <select
+                    value={forgeForm.v2Type}
+                    onChange={(e) => setForgeForm({ ...forgeForm, v2Type: e.target.value })}
+                    className="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-xs text-white"
+                  >
+                    <option value="unit">⚔️ Unité</option>
+                    <option value="common">🏛️ Commun</option>
+                    <option value="spell">✨ Sort</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-sky-300 mb-1">💎 Mana (1–10)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="10"
+                    value={forgeForm.manaCost}
+                    onChange={(e) => setForgeForm({ ...forgeForm, manaCost: Number(e.target.value) })}
+                    className="w-full rounded-lg bg-slate-900 border border-sky-500/50 px-2 py-1.5 text-xs font-black text-sky-200"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-amber-300 mb-1">⚔️ ATK</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="15"
+                    disabled={forgeForm.v2Type !== 'unit'}
+                    value={forgeForm.v2Type === 'unit' ? forgeForm.atk : 0}
+                    onChange={(e) => setForgeForm({ ...forgeForm, atk: Number(e.target.value) })}
+                    className="w-full rounded-lg bg-slate-900 border border-amber-500/50 px-2 py-1.5 text-xs font-black text-amber-200 disabled:opacity-40"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-emerald-300 mb-1">
+                    {forgeForm.v2Type === 'common' ? '🏛️ Durab.' : '❤️ PV'}
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="15"
+                    disabled={forgeForm.v2Type === 'spell'}
+                    value={forgeForm.v2Type === 'spell' ? 0 : forgeForm.hp}
+                    onChange={(e) => setForgeForm({ ...forgeForm, hp: Number(e.target.value) })}
+                    className="w-full rounded-lg bg-slate-900 border border-emerald-500/50 px-2 py-1.5 text-xs font-black text-emerald-200 disabled:opacity-40"
+                  />
+                </div>
+              </div>
+
+              {/* Sélecteur de Mots-Clés v2.0 */}
+              <div>
+                <label className="block text-xs font-semibold text-amber-200 mb-1.5">
+                  Mots-Clés Tactiques v2.0 :
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {Object.entries(V2_KEYWORDS_META).map(([kw, meta]) => {
+                    const active = (forgeForm.keywords || []).includes(kw);
+                    return (
+                      <button
+                        key={kw}
+                        type="button"
+                        onClick={() => toggleForgeKeyword(kw)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                          active
+                            ? meta.color
+                            : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {meta.icon} {lang === 'en' ? meta.en : meta.fr}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">{t.forge.disciplineLabel}</label>
@@ -1000,69 +1134,7 @@ export default function App() {
                     type="text"
                     value={forgeForm.discipline}
                     onChange={(e) => setForgeForm({ ...forgeForm, discipline: e.target.value })}
-                    className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Camp / Faction</label>
-                  <select
-                    value={forgeForm.faction || 'regenerators'}
-                    onChange={(e) => setForgeForm({ ...forgeForm, faction: e.target.value })}
-                    className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"
-                  >
-                    <option value="regenerators">🌱 Régénérateurs</option>
-                    <option value="destroyers">🔥 Destructeurs</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">{t.forge.distinctionLabel}</label>
-                  <select
-                    value={forgeForm.distinction}
-                    onChange={(e) => setForgeForm({ ...forgeForm, distinction: e.target.value })}
-                    className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"
-                  >
-                    <option value="Double Nobel">Double Nobel</option>
-                    <option value="Prix Nobel">Prix Nobel</option>
-                    <option value="Médaille Fields">Médaille Fields</option>
-                    <option value="Médaille d’Or CNRS">Médaille d’Or CNRS</option>
-                    <option value="Pionnier / Fondateur">Pionnier / Fondateur</option>
-                    <option value="Limite Planétaire">Limite Planétaire</option>
-                    <option value="Extractivisme">Extractivisme</option>
-                    <option value="Mythe">Mythe</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">{t.forge.rowLabel}</label>
-                  <select
-                    value={forgeForm.row}
-                    onChange={(e) => setForgeForm({ ...forgeForm, row: e.target.value })}
-                    className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"
-                  >
-                    <option value="biosphere">🌍 Biosphère</option>
-                    <option value="matter_energy">⚛️ Matière & Énergie</option>
-                    <option value="pure_theory">📐 Théorie Pure</option>
-                    <option value="economy_philosophy">⚖️ Économie & Philosophie</option>
-                    <option value="planetary_boundary">⚠️ Limite Planétaire (Sort)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
-                    {t.forge.powerLabel}{' '}
-                    <strong className="text-amber-300">
-                      {forgeForm.row === 'planetary_boundary' ? t.forge.specialZero : forgeForm.power}
-                    </strong>
-                  </label>
-                  <input
-                    type="range"
-                    min="1"
-                    max="15"
-                    disabled={forgeForm.row === 'planetary_boundary'}
-                    value={forgeForm.power}
-                    onChange={(e) => setForgeForm({ ...forgeForm, power: Number(e.target.value) })}
-                    className="w-full accent-amber-400 mt-2"
+                    className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"
                   />
                 </div>
                 <div>
@@ -1070,58 +1142,49 @@ export default function App() {
                   <select
                     value={forgeForm.holoStyle}
                     onChange={(e) => setForgeForm({ ...forgeForm, holoStyle: e.target.value })}
-                    className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"
+                    className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"
                   >
                     <option value="gold-nobel">✨ Or Solaire (Nobel)</option>
-                    <option value="prism-fields">💎 Prisme Cyan/Violet (Fields)</option>
-                    <option value="emerald-earth">🌿 Émeraude Vivant (Biosphère)</option>
-                    <option value="crimson-crisis">🔥 Pourpre Alerte (Limite)</option>
+                    <option value="prism-fields">💎 Prisme Cyan/Violet</option>
+                    <option value="emerald-earth">🌿 Émeraude Vivant</option>
+                    <option value="crimson-crisis">🔥 Pourpre Alerte</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">{t.forge.mechanicLabel}</label>
+                  <select
+                    value={forgeForm.effectPreset || 'none'}
+                    onChange={(e) => setForgeForm({ ...forgeForm, effectPreset: e.target.value })}
+                    className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"
+                  >
+                    {Object.entries(FORGE_EFFECT_PRESETS).map(([k, item]) => (
+                      <option key={k} value={k}>
+                        {item.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">{t.forge.mechanicLabel}</label>
-                  <select
-                    value={forgeForm.mechanic}
-                    onChange={(e) => setForgeForm({ ...forgeForm, mechanic: e.target.value })}
-                    className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"
-                  >
-                    <option value="hero">🛡️ Héros</option>
-                    <option value="purify_boost">✨ Héros + Lucidité (+2 Biosphère)</option>
-                    <option value="row_morale">⚡ Synergie (+2 ligne)</option>
-                    <option value="quantum_bond">🔗 Intrication (+5 si allié)</option>
-                    <option value="draw_one">🔭 Découverte (+1 carte)</option>
-                    <option value="shield_row">🧭 Bouclier de Ligne</option>
-                    <option value="scorch_max">⚖️ Second Principe (Détruit ≥ 9)</option>
-                    <option value="clear_weather">🌤️ Purification Crises</option>
-                    <option value="crisis_biosphere">🌡️ Crise Biosphère</option>
-                    <option value="crisis_matter">🛢️ Crise Matière & Énergie</option>
-                    <option value="crisis_theory">🌫️ Crise Théorie Pure</option>
-                    <option value="crisis_economy">📉 Crise Économie & Philosophie</option>
-                    <option value="none">Aucune capacité spéciale</option>
-                  </select>
-                </div>
-                <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">{t.forge.abilityNameLabel}</label>
                   <input
                     type="text"
                     value={forgeForm.abilityName}
                     onChange={(e) => setForgeForm({ ...forgeForm, abilityName: e.target.value })}
-                    className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"
+                    className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"
                   />
                 </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">{t.forge.abilityEffectLabel}</label>
-                <input
-                  type="text"
-                  value={forgeForm.abilityEffect}
-                  onChange={(e) => setForgeForm({ ...forgeForm, abilityEffect: e.target.value })}
-                  className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"
-                />
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">{t.forge.abilityEffectLabel}</label>
+                  <input
+                    type="text"
+                    value={forgeForm.abilityEffect}
+                    onChange={(e) => setForgeForm({ ...forgeForm, abilityEffect: e.target.value })}
+                    className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"
+                  />
+                </div>
               </div>
 
               <div>
@@ -1130,7 +1193,7 @@ export default function App() {
                   rows={2}
                   value={forgeForm.shortBio || ''}
                   onChange={(e) => setForgeForm({ ...forgeForm, shortBio: e.target.value })}
-                  className="w-full rounded-lg bg-slate-950 border border-amber-500/40 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg bg-slate-950 border border-amber-500/40 px-3 py-2 text-xs text-white"
                 />
               </div>
 
@@ -1140,22 +1203,11 @@ export default function App() {
                   rows={2}
                   value={forgeForm.planetaryWarning}
                   onChange={(e) => setForgeForm({ ...forgeForm, planetaryWarning: e.target.value })}
-                  className="w-full rounded-lg bg-slate-950 border border-emerald-700/50 px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg bg-slate-950 border border-emerald-700/50 px-3 py-2 text-xs text-white"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">{t.forge.quoteLabel}</label>
-                <input
-                  type="text"
-                  value={forgeForm.quote}
-                  onChange={(e) => setForgeForm({ ...forgeForm, quote: e.target.value })}
-                  className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"
-                />
-              </div>
-
-              {/* Emblèmes vectoriels ou Portrait personnalisé */}
-              <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-3 space-y-3">
+              <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-3 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-amber-200 flex items-center gap-1.5">
                     <ImageIcon className="w-4 h-4 text-amber-400" />
@@ -1165,41 +1217,12 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setForgeForm({ ...forgeForm, customImage: '' })}
-                      className="text-[11px] text-rose-400 hover:underline"
+                      className="text-[11px] text-rose-400 hover:underline cursor-pointer"
                     >
                       {t.forge.backToVector}
                     </button>
                   )}
                 </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    { id: 'radium', label: 'Atome / Radium' },
-                    { id: 'topology', label: 'Topologie / Maths' },
-                    { id: 'thermo', label: 'Thermodynamique' },
-                    { id: 'icecore', label: 'Glaces Polaires' },
-                    { id: 'biosphere', label: 'Biosphère' },
-                    { id: 'photons', label: 'Intrication' },
-                    { id: 'laser', label: 'Laser Attoseconde' },
-                    { id: 'lattice', label: 'Percolation' },
-                    { id: 'phase', label: 'Transition Phase' },
-                    { id: 'crisis', label: 'Alerte Crise' }
-                  ].map((emb) => (
-                    <button
-                      key={emb.id}
-                      type="button"
-                      onClick={() => setForgeForm({ ...forgeForm, emblem: emb.id, customImage: '' })}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] border ${
-                        !forgeForm.customImage && forgeForm.emblem === emb.id
-                          ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                          : 'bg-slate-900 border-slate-800 text-slate-400'
-                      }`}
-                    >
-                      {emb.label}
-                    </button>
-                  ))}
-                </div>
-
                 <div className="flex flex-col sm:flex-row gap-2 items-center">
                   <label className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs cursor-pointer shrink-0">
                     {t.forge.uploadPortrait}
@@ -1218,7 +1241,7 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-lg flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-lg flex items-center gap-2 cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
                   {editingId ? t.forge.saveChanges : t.forge.forgeAdd}
@@ -1226,11 +1249,11 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => {
-                    setCards(ALL_BASE_CARDS);
+                    setCards(ALL_V2_CARDS);
                     setEditingId(null);
-                    notify(`Collection synchronisée avec les ${ALL_BASE_CARDS.length} cartes !`);
+                    notify(`Catalogue synchronisé (${ALL_V2_CARDS.length} cartes) !`);
                   }}
-                  className="text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1"
+                  className="text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> {t.forge.resetDefault}
                 </button>
@@ -1239,61 +1262,16 @@ export default function App() {
 
             <div className="lg:col-span-5 lg:sticky lg:top-24 flex flex-col items-center">
               <span className="text-xs uppercase tracking-widest text-amber-300 font-bold mb-1">
-                {t.forge.previewTitle} (290 × 430 px fixe)
+                {t.forge.previewTitle}
               </span>
               <p className="text-xs text-slate-400 mb-3 text-center">{t.forge.previewDesc}</p>
-              <HoloCard
-                card={{
-                  ...forgeForm,
-                  power:
-                    forgeForm.row === 'planetary_boundary'
-                      ? 0
-                      : Math.max(1, Math.min(15, Number(forgeForm.power) || 8))
-                }}
-                lang={lang}
-              />
-
-              {cards.some((c) => c.isCustom) && (
-                <div className="w-full max-w-sm mt-6 rounded-xl border border-slate-800 bg-slate-900/70 p-3">
-                  <h4 className="text-xs font-bold text-amber-200 mb-2">
-                    {t.forge.customListTitle} ({cards.filter((c) => c.isCustom).length})
-                  </h4>
-                  <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
-                    {cards
-                      .filter((c) => c.isCustom)
-                      .map((c) => (
-                        <div
-                          key={c.id}
-                          className="flex items-center justify-between text-xs bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800"
-                        >
-                          <span className="font-medium text-slate-200 truncate">{c.name}</span>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => startEditCard(c)}
-                              className="text-amber-300 hover:underline"
-                            >
-                              Éditer
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => deleteCard(c.id)}
-                              className="text-rose-400 hover:underline"
-                            >
-                              Suppr.
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-              )}
+              <HoloCard card={buildForgedCardObject(forgeForm, editingId || 'preview')} lang={lang} />
             </div>
           </div>
         </main>
       )}
 
-      {/* ONGLET 5 : IMPRIMERIE A4 */}
+      {/* ONGLET 6 : IMPRIMERIE A4 (63 × 88 MM) */}
       {activeTab === 'print' && (
         <main className="max-w-7xl mx-auto px-4 py-6">
           <div className="no-print rounded-2xl border border-amber-500/30 bg-slate-900/90 p-5 mb-6 space-y-4">
@@ -1306,7 +1284,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setPrintSide('front')}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                     printSide === 'front'
                       ? 'bg-amber-500/20 border-amber-400 text-amber-200'
                       : 'bg-slate-800 border-slate-700 text-slate-300'
@@ -1317,7 +1295,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setPrintSide('back')}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
                     printSide === 'back'
                       ? 'bg-amber-500/20 border-amber-400 text-amber-200'
                       : 'bg-slate-800 border-slate-700 text-slate-300'
@@ -1328,64 +1306,61 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg"
+                  className="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg cursor-pointer"
                 >
                   <Printer className="w-4 h-4" /> {t.print.printBtn}
                 </button>
               </div>
             </div>
 
-            {/* Sélecteur des 9 cartes à imprimer */}
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span className="text-xs font-semibold text-slate-400">
-                  {t.print.selectCount} ({selectedPrintIds.length}/9) :
-                </span>
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPrintIds(cards.slice(0, 9).map((c) => c.id))}
-                    className="text-xs text-amber-300 hover:underline"
-                  >
-                    {t.print.first9}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPrintIds(cards.slice(9, 18).map((c) => c.id))}
-                    className="text-xs text-emerald-300 hover:underline"
-                  >
-                    {t.print.next9}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPrintIds([])}
-                    className="text-xs text-slate-400 hover:underline"
-                  >
-                    {t.print.clearAll}
-                  </button>
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <input
+                type="text"
+                value={printSearch}
+                onChange={(e) => setPrintSearch(e.target.value)}
+                placeholder={lang === 'fr' ? 'Filtrer une carte à imprimer...' : 'Filter cards to print...'}
+                className="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-100 w-64"
+              />
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPrintIds(Array.from(new Set(STARTER_DECKS_30[0].cardIds)).slice(0, 9))}
+                  className="text-xs text-emerald-300 hover:underline cursor-pointer"
+                >
+                  Deck Communs (9)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedPrintIds([])}
+                  className="text-xs text-slate-400 hover:underline cursor-pointer"
+                >
+                  {t.print.clearAll}
+                </button>
               </div>
+            </div>
 
-              <div className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-2 rounded-xl bg-slate-950/70 border border-slate-800">
-                {cards.map((c) => {
+            <div className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-2 rounded-xl bg-slate-950/70 border border-slate-800">
+              {cards
+                .filter((c) => !printSearch || c.name.toLowerCase().includes(printSearch.toLowerCase()))
+                .slice(0, 140)
+                .map((c) => {
                   const checked = selectedPrintIds.includes(c.id);
                   return (
                     <button
                       key={c.id}
                       type="button"
                       onClick={() => togglePrintCard(c.id)}
-                      className={`px-2.5 py-1 rounded-lg text-xs border transition ${
+                      className={`px-2.5 py-1 rounded-lg text-xs border transition cursor-pointer ${
                         checked
                           ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-semibold'
                           : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
                       }`}
                     >
                       {checked ? '✓ ' : '+ '}
-                      {c.name}
+                      [{c.manaCost}M] {c.name}
                     </button>
                   );
                 })}
-              </div>
             </div>
           </div>
 
@@ -1407,7 +1382,7 @@ export default function App() {
         </main>
       )}
 
-      {/* ONGLET 6 : RÈGLES COMPLÈTES & FORMALISME VÉRIFIÉ */}
+      {/* ONGLET 7 : MANUEL OFFICIEL V2.0 */}
       {activeTab === 'rules' && (
         <main className="no-print max-w-5xl mx-auto px-4 py-8 space-y-6">
           <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950/30 p-6 sm:p-8 shadow-2xl space-y-6">
@@ -1415,137 +1390,67 @@ export default function App() {
               <div>
                 <span className="text-xs font-bold uppercase tracking-widest text-amber-300">
                   {lang === 'fr'
-                    ? 'Manuel Officiel • 340 Cartes (170 vs 170) • Équilibre Monte-Carlo 48.5% / 48.5%'
-                    : 'Official Rulebook • 340 Cards (170 vs 170) • 48.5% / 48.5% Monte-Carlo Balance'}
+                    ? `Règles Officielles v2.0 • ${cards.length} Cartes • Deck 30 • 30 PV • +2 Mana/Tour`
+                    : `Official Rulebook v2.0 • ${cards.length} Cards • 30-Card Deck • 30 HP • +2 Mana/Turn`}
                 </span>
                 <h2 className="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">
-                  {lang === 'fr' ? 'Règles Officielles de Noosphere Scientifique' : 'Scientific Gwent Official Rules'}
+                  {lang === 'fr'
+                    ? 'Noosphère Scientifique : L’Âge des Communs'
+                    : 'Scientific Noosphere: Age of the Commons'}
                 </h2>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => setActiveTab('demo')}
-                  className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-400/50 text-cyan-200 font-bold text-xs uppercase tracking-wider"
+                  onClick={() => setActiveTab('deckbuilder')}
+                  className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-400/50 text-emerald-200 font-bold text-xs uppercase cursor-pointer"
                 >
-                  {lang === 'fr' ? 'Banc Démo & Balance' : 'Demo & Balance Lab'}
+                  {lang === 'fr' ? 'Bâtir un Deck 30' : 'Deck Builder 30'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('duel')}
-                  className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs uppercase tracking-wider"
+                  className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs uppercase cursor-pointer"
                 >
-                  {lang === 'fr' ? 'Lancer un Duel →' : 'Start a Duel →'}
+                  {lang === 'fr' ? 'Lancer un Duel →' : 'Play Duel →'}
                 </button>
               </div>
             </div>
 
-            {/* 1. Les 2 Camps Asymétriques */}
-            <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/25 p-4">
-                <h3 className="font-bold text-emerald-300 text-base mb-1.5">
-                  {lang === 'fr' ? '🌱 Les Régénérateurs (170 cartes)' : '🌱 The Regenerators (170 cards)'}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  {lang === 'fr'
-                    ? 'Prix Nobel, médailles Fields, pionniers de l’écologie, sagesses ancestrales et traités contraignants. Ils excellent par leurs Héros inaltérables, leurs Boucliers de ligne, la pioche scientifique et la Lucidité (+2 à toute la Biosphère).'
-                    : 'Nobel laureates, Fields medalists, ecology pioneers, ancestral wisdoms, and binding treaties. They excel through immune Heroes, Row Shields, scientific card draw, and Lucidity (+2 across Biosphere).'}
+            <section className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div className="rounded-xl border border-sky-500/40 bg-sky-950/20 p-4 space-y-1.5">
+                <h3 className="font-bold text-sky-300 text-sm">💎 +2 Mana & Pioche 2 / Tour</h3>
+                <p className="text-slate-300 leading-relaxed">
+                  Chaque tour, votre réserve maximale gagne <strong>+2 Mana</strong> (<code>2 → 4 → 6 → 8 → 10</code>) et vous piochez <strong>2 cartes</strong> (1 carte au Tour 1). Le 2e joueur démarre avec 5 cartes + le <strong>Jeton d’Équilibre (+1 Mana)</strong>.
                 </p>
               </div>
-              <div className="rounded-xl border border-rose-500/40 bg-rose-950/25 p-4">
-                <h3 className="font-bold text-rose-300 text-base mb-1.5">
-                  {lang === 'fr' ? '🔥 Les Destructeurs (170 cartes — 0 individu ciblé)' : '🔥 The Destroyers (170 cards — 0 individuals targeted)'}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  {lang === 'fr'
-                    ? 'Infrastructures fossiles (Carbon Lock-In), monopoles, biais court-termistes et points de bascule. Ils externalisent leurs Crises (+1 Force sous Crise et +4 pts d’Empreinte Entropique Irréversible pour la manche).'
-                    : 'Fossil lock-in infrastructures, monopolies, short-termist dogmas, and tipping points. They externalize Crises (+1 Power under Crisis and +4 Irreversible Entropy points for the round).'}
+              <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-4 space-y-1.5">
+                <h3 className="font-bold text-emerald-300 text-sm">🏛️ Front (6) + Ligne des Communs (3)</h3>
+                <p className="text-slate-300 leading-relaxed">
+                  Vos <strong>Unités</strong> combattent sur la Ligne de Front. Vos <strong>Communs</strong> (Repair Café, AMAP, Open-Source Lab) génèrent soins, pioche et réductions en 2e ligne : protégez-les derrière un <strong>Gardien</strong> !
+                </p>
+              </div>
+              <div className="rounded-xl border border-amber-500/40 bg-amber-950/20 p-4 space-y-1.5">
+                <h3 className="font-bold text-amber-300 text-sm">📚 Deck de 30 Cartes & 30 PV</h3>
+                <p className="text-slate-300 leading-relaxed">
+                  85 % d’un bon deck coûte entre <strong>1 et 5 Mana</strong> (gestes citoyens, entraide, satire du quotidien) pour activer l’<strong>Élan Quotidien</strong> et préparer vos Prix Nobel (6–10 Mana). Réduisez le Héros adverse de <strong>30 à 0 PV</strong> !
                 </p>
               </div>
             </section>
 
-            {/* 2. Structure Formelle d'un Duel */}
-            <section className="space-y-2.5">
-              <h3 className="font-serif text-xl font-bold text-amber-200">
-                {lang === 'fr'
-                  ? '1. Structure du Duel, Sobriété & Résolution des Égalités'
-                  : '1. Match Structure, Hand Sobriety & Tie Resolution'}
-              </h3>
-              <ul className="space-y-2 text-xs sm:text-sm text-slate-300 list-disc pl-5">
-                <li>
-                  <strong>{lang === 'fr' ? 'Sobriété (10 Cartes, Mulligan régulé) :' : 'Sobriety (10 Cards, Regulated Mulligan):'}</strong>{' '}
-                  {lang === 'fr'
-                    ? 'Chaque camp tire 10 cartes pour TOUTE la partie (garantissant au moins 8 unités et au maximum 2 Sorts de Limite Planétaire au départ). Aucune repioche automatique entre les manches.'
-                    : 'Each side draws 10 cards for the ENTIRE match (guaranteed at least 8 units and at most 2 Planetary Boundary Spells initially). No automatic redraw between rounds.'}
-                </li>
-                <li>
-                  <strong>{lang === 'fr' ? '4 Lignes de Combat :' : '4 Combat Rows:'}</strong>{' '}
-                  {lang === 'fr'
-                    ? 'Biosphère & Terrain 🌍, Matière & Énergie ⚛️, Théorie Pure 📐, et Économie & Philosophie ⚖️. À la fin d’une manche, toutes les unités et crises sont retirées du plateau.'
-                    : 'Biosphere & Field 🌍, Matter & Energy ⚛️, Pure Theory 📐, and Economy & Philosophy ⚖️. At round end, all units and active crises clear from the board.'}
-                </li>
-                <li>
-                  <strong>{lang === 'fr' ? '2 Gemmes de Vie & Parties Nulles :' : '2 Life Gems & Draws:'}</strong>{' '}
-                  {lang === 'fr'
-                    ? 'Chaque camp débute avec 2 gemmes. Le perdant d’une manche perd 1 gemme. En cas d’égalité exacte de points sur une manche, CHAQUE camp perd 1 gemme (un duel dure donc toujours 2 ou 3 manches, avec ~3 % de matchs nuls si les deux camps tombent à 0 gemme simultanément).'
-                    : 'Each side starts with 2 life gems. Losing a round costs 1 gem. On an exact round tie, BOTH sides lose 1 gem (matches always terminate in 2 or 3 rounds, with ~3% draws when both hit 0 gems simultaneously).'}
-                </li>
-                <li>
-                  <strong>{lang === 'fr' ? 'Asymétrie Thermodynamique des Crises :' : 'Thermodynamic Crisis Asymmetry:'}</strong>{' '}
-                  {lang === 'fr'
-                    ? 'Un Sort de Crise laisse +4 pts d’Empreinte Entropique Irréversible à son lanceur jusqu’à la fin de la manche (même si la crise est dissipée ensuite), réduit les unités Régénératrices non-Héros à 2 (sauf Bouclier actif), et octroie +1 de Spéculation aux unités Destructrices non-Héros sur la ligne touchée.'
-                    : 'A Crisis Spell grants +4 Irreversible Entropy points to its caster for the round (even if cleared later), reduces unshielded non-Hero Regenerators to 2 Power, and grants +1 Crisis Speculation to non-Hero Destroyers on that row.'}
-                </li>
-              </ul>
-            </section>
-
-            {/* 3. Les 6 Mots-Clés */}
             <section className="space-y-3">
               <h3 className="font-serif text-xl font-bold text-amber-200">
-                {lang === 'fr' ? '2. Référentiel des 6 Capacités Tactiques' : '2. Reference of the 6 Tactical Mechanics'}
+                {lang === 'fr' ? 'Les Mots-Clés Tactiques v2.0' : 'Tactical Keywords v2.0'}
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-                {[
-                  {
-                    title: lang === 'fr' ? '🛡️ Héros (Scientifique ou Systémique)' : '🛡️ Hero (Scientific or Systemic)',
-                    desc: lang === 'fr'
-                      ? 'Force fixe inaltérable : totalement immunisé aux Crises Planétaires, au Second Principe et aux bonus/malus externes.'
-                      : 'Unalterable fixed Power: completely immune to Planetary Crises, Second Law removal, and external modifiers.'
-                  },
-                  {
-                    title: lang === 'fr' ? '✨ Lucidité / Purification' : '✨ Lucidity / Purify',
-                    desc: lang === 'fr'
-                      ? 'Dissipe immédiatement toutes les Crises actives sur les 4 lignes et octroie +2 de Force aux alliés non-Héros sur Biosphère.'
-                      : 'Immediately clears active Crises across all 4 rows and grants +2 Power to non-Hero Biosphere allies.'
-                  },
-                  {
-                    title: lang === 'fr' ? '🧭 Bouclier de Ligne' : '🧭 Row Shield',
-                    desc: lang === 'fr'
-                      ? 'Protège l’intégralité de sa ligne alliée contre toute Crise Planétaire présente ou future durant la manche.'
-                      : 'Protects its entire allied row against any current or incoming Planetary Crisis for the round.'
-                  },
-                  {
-                    title: lang === 'fr' ? '🔗 Intrication / Effet Rebond (+5)' : '🔗 Entanglement / Rebound (+5)',
-                    desc: lang === 'fr'
-                      ? 'Gagne +5 de Force effective dès qu’au moins une autre unité alliée est présente sur la même ligne.'
-                      : 'Gains +5 effective Power whenever at least one other allied unit shares the same row.'
-                  },
-                  {
-                    title: lang === 'fr' ? '⚡ Synergie de Ligne (+2)' : '⚡ Row Synergy (+2)',
-                    desc: lang === 'fr'
-                      ? 'Octroie +2 de Force effective à chacune des autres unités alliées non-Héros présentes sur sa ligne (cumulatif).'
-                      : 'Grants +2 effective Power to every other non-Hero allied unit on its row (stackable).'
-                  },
-                  {
-                    title: lang === 'fr' ? '⚖️ Second Principe (Force eff. ≥ 9)' : '⚖️ Second Law (Eff. Power ≥ 9)',
-                    desc: lang === 'fr'
-                      ? 'Détruit l’unité adverse non-Héros ayant la plus haute Force effective actuelle (≥ 9). Départage aléatoire si ex-æquo.'
-                      : 'Destroys the opponent non-Hero unit with highest current effective Power (≥ 9). Random tie-break on ties.'
-                  }
-                ].map((item) => (
-                  <div key={item.title} className="rounded-xl bg-slate-950/90 border border-slate-800 p-3">
-                    <p className="font-bold text-amber-300 mb-1">{item.title}</p>
-                    <p className="text-slate-300 leading-relaxed">{item.desc}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                {Object.entries(V2_KEYWORDS_META).map(([kw, meta]) => (
+                  <div key={kw} className="rounded-xl bg-slate-950/90 border border-slate-800 p-3 space-y-1">
+                    <p className="font-extrabold text-amber-300">
+                      {meta.icon} {lang === 'en' ? meta.en : meta.fr}
+                    </p>
+                    <p className="text-slate-300 leading-relaxed">
+                      {lang === 'en' ? meta.descEn : meta.descFr}
+                    </p>
                   </div>
                 ))}
               </div>

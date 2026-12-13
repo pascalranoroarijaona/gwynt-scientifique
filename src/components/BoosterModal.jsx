@@ -13,7 +13,6 @@ export default function BoosterModal({ packCards, lang = 'fr', onClose, onOpenAn
   const flippedRef = useRef({});
   const timersRef = useRef([]);
 
-  // Réinitialise toutes les cartes face cachée à chaque nouveau booster
   useEffect(() => {
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
@@ -58,7 +57,8 @@ export default function BoosterModal({ packCards, lang = 'fr', onClose, onOpenAn
     common: 'bg-slate-800 text-slate-200 border-slate-600',
     rare: 'bg-sky-950/90 text-sky-300 border-sky-400/60',
     epic: 'bg-purple-950/90 text-purple-200 border-purple-400/60',
-    legendary: 'bg-amber-950/90 text-amber-300 border-amber-400 shadow shadow-amber-500/30'
+    legendary: 'bg-amber-950/90 text-amber-300 border-amber-400 shadow shadow-amber-500/30',
+    mythic: 'bg-gradient-to-r from-amber-900 via-yellow-800 to-purple-900 text-amber-100 border-amber-300 shadow-lg shadow-amber-400/40'
   };
 
   return (
@@ -70,19 +70,18 @@ export default function BoosterModal({ packCards, lang = 'fr', onClose, onOpenAn
         onClick={(e) => e.stopPropagation()}
         className="max-w-[1540px] w-full text-center space-y-5 my-auto py-4"
       >
-        {/* En-tête du Booster */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 max-w-5xl mx-auto px-2">
           <div className="text-left">
             <h3 className="font-serif text-xl sm:text-2xl font-bold text-amber-300 flex items-center gap-2">
               <Sparkles className="w-6 h-6 text-amber-400" />
               {lang === 'fr'
-                ? 'Booster Planétaire — Cliquez sur chaque carte pour la retourner !'
-                : 'Planetary Booster — Click each card to flip and reveal!'}
+                ? 'Booster Noosphère (730+ Cartes) — Cliquez pour révéler !'
+                : 'Noosphere Booster (730+ Cards) — Click to flip & reveal!'}
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
               {lang === 'fr'
-                ? `Survolez le dos des cartes pour sentir leur aura de rareté (${flippedCount}/${packCards.length} révélées).`
-                : `Hover over card backs to sense their rarity aura (${flippedCount}/${packCards.length} revealed).`}
+                ? `Gestes du quotidien (1–5 Mana), Communs, Sorts & Légendes (${flippedCount}/${packCards.length} révélées).`
+                : `Everyday actions (1–5 Mana), Commons, Spells & Legends (${flippedCount}/${packCards.length} revealed).`}
             </p>
           </div>
 
@@ -108,7 +107,6 @@ export default function BoosterModal({ packCards, lang = 'fr', onClose, onOpenAn
           </div>
         </div>
 
-        {/* Grille des 5 cartes — Scène 3D Flip lent à 180° (950ms) sans conflit Tailwind v4 */}
         <div className="flex flex-wrap justify-center gap-5 pt-2">
           {packCards.map((bCard, idx) => {
             const uid = getUid(bCard, idx);
@@ -116,6 +114,12 @@ export default function BoosterModal({ packCards, lang = 'fr', onClose, onOpenAn
             const rarityKey = bCard.rarity || 'common';
             const rarityLabel =
               (RARITIES[rarityKey] && RARITIES[rarityKey][lang]) || rarityKey;
+            const roleLabel =
+              bCard.v2Type === 'common'
+                ? lang === 'en' ? 'Common' : 'Commun'
+                : bCard.v2Type === 'spell'
+                ? lang === 'en' ? 'Spell' : 'Sort'
+                : lang === 'en' ? 'Unit' : 'Unité';
 
             return (
               <div key={uid} className="flex flex-col items-center gap-2.5">
@@ -149,7 +153,6 @@ export default function BoosterModal({ packCards, lang = 'fr', onClose, onOpenAn
                       !isFlipped ? 'hover:-translate-y-1.5 transition-transform' : ''
                     }`}
                   >
-                    {/* FACE ARRIÈRE (0° — capte le clic uniquement tant qu'elle n'est pas retournée) */}
                     <div
                       style={{
                         backfaceVisibility: 'hidden',
@@ -162,7 +165,6 @@ export default function BoosterModal({ packCards, lang = 'fr', onClose, onOpenAn
                       <CardBack lang={lang} rarity={rarityKey} hintFlip />
                     </div>
 
-                    {/* FACE AVANT HOLOGRAPHIQUE (180° — désactivée aux clics tant qu'elle est cachée) */}
                     <div
                       style={{
                         backfaceVisibility: 'hidden',
@@ -177,16 +179,20 @@ export default function BoosterModal({ packCards, lang = 'fr', onClose, onOpenAn
                   </div>
                 </div>
 
-                {/* Badge de Rareté révélé après retournement */}
-                <div className="h-6 flex items-center justify-center">
+                <div className="h-6 flex items-center justify-center gap-1.5">
                   {isFlipped ? (
-                    <span
-                      className={`px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider border animate-card-deploy ${
-                        rarityBadgeStyle[rarityKey] || rarityBadgeStyle.common
-                      }`}
-                    >
-                      ✦ {rarityLabel}
-                    </span>
+                    <>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider border animate-card-deploy ${
+                          rarityBadgeStyle[rarityKey] || rarityBadgeStyle.common
+                        }`}
+                      >
+                        ✦ {rarityLabel}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 border border-sky-500/40 text-sky-300">
+                        {bCard.manaCost ?? 1}M • {roleLabel}
+                      </span>
+                    </>
                   ) : (
                     <button
                       type="button"
@@ -202,7 +208,6 @@ export default function BoosterModal({ packCards, lang = 'fr', onClose, onOpenAn
           })}
         </div>
 
-        {/* Boutons d'action en pied de modale */}
         <div className="pt-2 pb-4 flex items-center justify-center gap-3">
           {allRevealed && onOpenAnother && (
             <button
