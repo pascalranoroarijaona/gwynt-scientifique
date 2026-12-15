@@ -229,7 +229,7 @@ export const INITIAL_CARDS = [
     discipline: 'Aquapoésie Nashienne & Satoshi',
     distinction: 'Pionnier / Fondateur',
     row: 'biosphere',
-    power: 7,
+    power: 0,
     mechanic: 'hero',
     abilityName: 'Réalité du Monde & Créateur du Jeu',
     abilityEffect: 'HÉROS DES PETITS MALGACHES : Temps Thermique Complexe & Planète Kardashev-I. Disciple de John Nash. Carte Décorative. Très difficile à obtenir.',

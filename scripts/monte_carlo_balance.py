@@ -177,7 +177,7 @@ def build_archetype_decks() -> Dict[str, List[CardTemplate]]:
     )
     serre_pow = CardTemplate(
         "ranaora-pascal", "Serre Cogénérative PoW", "regenerator", "unit",
-        cost=4, atk=3, hp=5, keywords=("gardien",), heal_hero=2, draw_cards=1
+        cost=0, atk=0, hp=1, keywords=("gardien",), heal_hero=2, draw_cards=1
     )
     assemblee_samedi = CardTemplate(
         "reg-sort-assemblee", "Assemblée Citoyenne du Samedi", "regenerator", "spell",
