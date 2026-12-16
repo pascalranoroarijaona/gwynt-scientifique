@@ -66,13 +66,13 @@ def organize_folders_and_assets():
 
     # 3. Gérer l'image principale NoosphereScientifique.jpeg
     cover_img = ROOT / "NoosphereScientifique.jpeg"
-    old_webp = ROOT / "gwynt-scientifique-cover.webp"
+    old_webp = ROOT / "noosphere-scientifique-cover.webp"
     if cover_img.exists():
         shutil.copy2(str(cover_img), str(public_dir / "NoosphereScientifique.jpeg"))
         print("🖼️  Copié : NoosphereScientifique.jpeg -> public/NoosphereScientifique.jpeg")
         if old_webp.exists():
             old_webp.unlink()
-            print("🗑️  Ancien visuel gwynt-scientifique-cover.webp remplacé et supprimé.")
+            print("🗑️  Ancien visuel noosphere-scientifique-cover.webp remplacé et supprimé.")
 
 def create_mit_license():
     license_path = ROOT / "LICENSE"
@@ -220,8 +220,8 @@ Chaque camp déploie ses cartes sur quatre lignes représentant les systèmes co
 
 ```bash
 # 1. Cloner le dépôt
-git clone [https://github.com/VOTRE-PSEUDO/gwynt-scientifique.git](https://github.com/VOTRE-PSEUDO/gwynt-scientifique.git)
-cd gwynt-scientifique
+git clone [https://github.com/VOTRE-PSEUDO/noosphere-scientifique.git](https://github.com/VOTRE-PSEUDO/noosphere-scientifique.git)
+cd noosphere-scientifique
 
 # 2. Installer les dépendances
 npm install

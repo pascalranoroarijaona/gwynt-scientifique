@@ -73,7 +73,7 @@ npm run build
 
 ## Check-list finale en 3 commandes sur ton PC
 
-Dans ton terminal `(base)` à la racine de `C:\Users\Pascal\OneDrive\Desktop\Projects\gwynt-scientifique` :
+Dans ton terminal `(base)` à la racine de `C:\Users\Pascal\OneDrive\Desktop\Projects\noosphere-scientifique` :
 
 1. `python scripts/generate_v2_expansion_380.py` *(vérifie que `src/data/everyday_commons_380.js` et `_en.js` sont bien générés)*
 2. `python scripts/monte_carlo_balance.py` *(vérifie la matrice Monte Carlo sur 11 200 duels)*

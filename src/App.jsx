@@ -51,7 +51,7 @@ import {
   playRoundResultSound
 } from './engine/soundEngine';
 
-const GITHUB_REPO_URL = 'https://github.com/pascalranoroarijaona/gwynt-scientifique';
+const GITHUB_REPO_URL = 'https://github.com/pascalranoroarijaona/noosphere-scientifique';
 const STORAGE_KEY = 'noosphere_scientifique_cards_v2_tcg';
 const LANG_STORAGE_KEY = 'gwynt_scientifique_lang';
 const CACHE_PREF_KEY = 'gwynt_scientifique_cache_enabled';
