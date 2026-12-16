@@ -50,8 +50,8 @@ export const GENERATED_CARD_BIOS = {
     "en": "Agronomist and first green presidential candidate (1974). He early warned of critical global water scarcity and topsoil destruction."
   },
   "ranaora-pascal": {
-    "fr": "Disciple de John Nash. Amoureux des sciences, poète de la physique Nashienne. Il conçoit une dynamique de jeu équilibrée entre sobriété systémique et dérision.",
-    "en": "Disciple of John Nash. Lover of sciences, poet of Nashian physics. He crafted systemic play balancing game theory, absolute physical limits, and ironic humor."
+    "fr": "Disciple de John Nash & Héros des petits malgaches. Temps Thermique Complexe. Amoureux des sciences, poète de la physique Nashienne. Il conçoit une dynamique de jeu équilibrée entre sobriété systémique et dérision.",
+    "en": "Disciple of John Nash & Hero of the little malagasy. Complex Thermal Time.  Lover of sciences, poet of Nashian physics. He crafted systemic play balancing game theory, absolute physical limits, and ironic humor."
   },
   "nash-ideal-21": {
     "fr": "Prix Nobel 1994. Sa théorie des monnaies idéales cherche à ancrer la valeur monétaire sur une constante d'entropie incorruptible.",
