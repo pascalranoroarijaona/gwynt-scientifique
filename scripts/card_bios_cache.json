@@ -1366,5 +1366,17 @@
   "des-boss-15": {
     "fr": "Mécanisme → Des laboratoires d'idées fabriquent le doute et freinent les lois. Bascule → Régulation du lobbying et défense de la probité scientifique.",
     "en": "Mechanism → Opaque think-tanks manufacture doubt to delay climate laws. Shift → Strict lobbying regulation and defense of scientific integrity."
+  },
+  "barrau-aurelien": {
+    "fr": "Astrophysicien spécialiste des trous noirs et de la cosmologie quantique au LPSC de Grenoble, également docteur en philosophie engagé dans la défense radicale du vivant.",
+    "en": "Astrophysicist specializing in black holes and quantum cosmology in Grenoble, also holding a PhD in philosophy and advocating for radical defense of Earth’s living biosphere."
+  },
+  "connes-alain": {
+    "fr": "Mathématicien français (Médaille Fields 1982, Médaille d’Or du CNRS 2004), fondateur de la géométrie non-commutative reliant algèbres de von Neumann, physique quantique et thermodynamique.",
+    "en": "French mathematician (1982 Fields Medalist, 2004 CNRS Gold Medal), founder of noncommutative geometry bridging von Neumann algebras, quantum physics, and KMS thermal equilibrium."
+  },
+  "rovelli-carlo": {
+    "fr": "Physicien théoricien au Centre de Physique Théorique de Luminy (Marseille), co-fondateur de la gravité quantique à boucles et co-auteur avec Alain Connes de l’hypothèse du temps thermique.",
+    "en": "Theoretical physicist at CPT Luminy (Marseille), pioneer of loop quantum gravity and co-author with Alain Connes of the thermal time hypothesis."
   }
 }

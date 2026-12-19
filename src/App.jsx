@@ -207,7 +207,11 @@ export default function App() {
     }
     setCards(ALL_V2_CARDS);
     setCustomDecks([]);
-    notify(lang === 'fr' ? 'Catalogue (730+ cartes) et decks réinitialisés !' : 'Catalog (730+ cards) & decks reset!');
+    notify(
+      lang === 'fr'
+        ? `Catalogue (${ALL_V2_CARDS.length} cartes) et decks réinitialisés !`
+        : `Catalog (${ALL_V2_CARDS.length} cards) & decks reset!`
+    );
   };
 
   // --- FILTRES DU GRIMOIRE (730+ CARTES) ---
@@ -237,7 +241,8 @@ export default function App() {
       if (v2TypeFilter !== 'all' && c.v2Type !== v2TypeFilter) return false;
       if (keywordFilter !== 'all' && !(c.keywords || []).includes(keywordFilter)) return false;
       if (setFilter === 'everyday' && c.expansion !== 'v2_everyday_commons_380') return false;
-      if (setFilter === 'legacy' && c.expansion === 'v2_everyday_commons_380') return false;
+      if (setFilter === 'symmetric' && c.expansion !== 'v2_symmetric_pairs') return false;
+      if (setFilter === 'legacy' && (c.expansion === 'v2_everyday_commons_380' || c.expansion === 'v2_symmetric_pairs')) return false;
 
       const m = c.manaCost || 1;
       if (manaBucketFilter === '1-2' && m > 2) return false;
@@ -622,6 +627,7 @@ export default function App() {
       <BoosterModal
         packCards={boosterPackCards}
         lang={lang}
+        totalCards={cards.length}
         onClose={() => setBoosterPackCards(null)}
         onOpenAnother={openBoosterPack}
       />
@@ -751,9 +757,9 @@ export default function App() {
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4 p-3 rounded-xl bg-slate-900/90 border border-slate-800">
             <div className="flex flex-wrap items-center gap-2">
               {[
-                { id: 'all', label: lang === 'fr' ? '⚖️ Les 2 Camps (730+)' : '⚖️ Both Camps (730+)' },
-                { id: 'regenerators', label: lang === 'fr' ? '🌱 Régénérateurs' : '🌱 Regenerators' },
-                { id: 'destroyers', label: lang === 'fr' ? '🔥 Destroyeurs' : '🔥 Destroyers' }
+                { id: 'all', label: lang === 'fr' ? `⚖️ Les 2 Camps (${cards.length})` : `⚖️ Both Camps (${cards.length})` },
+                { id: 'regenerators', label: lang === 'fr' ? `🌱 Régénérateurs (${catalogStats.byFaction.regenerators})` : `🌱 Regenerators (${catalogStats.byFaction.regenerators})` },
+                { id: 'destroyers', label: lang === 'fr' ? `🔥 Destroyeurs (${catalogStats.byFaction.destroyers})` : `🔥 Destroyers (${catalogStats.byFaction.destroyers})` }
               ].map((fac) => (
                 <button
                   key={fac.id}
@@ -835,9 +841,22 @@ export default function App() {
                 onChange={(e) => setSetFilter(e.target.value)}
                 className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200"
               >
-                <option value="all">{lang === 'fr' ? 'Toutes Extensions (730)' : 'All Sets (730)'}</option>
-                <option value="everyday">{lang === 'fr' ? 'Quotidien & Communs (380)' : 'Everyday & Commons (380)'}</option>
-                <option value="legacy">{lang === 'fr' ? 'Scientifiques & Boss (350)' : 'Scientists & Bosses (350)'}</option>
+                <option value="all">{lang === 'fr' ? `Toutes Extensions (${cards.length})` : `All Sets (${cards.length})`}</option>
+                <option value="symmetric">
+                  {lang === 'fr'
+                    ? `Paires Symétriques (${cards.filter((c) => c.expansion === 'v2_symmetric_pairs').length})`
+                    : `Symmetric Pairs (${cards.filter((c) => c.expansion === 'v2_symmetric_pairs').length})`}
+                </option>
+                <option value="everyday">
+                  {lang === 'fr'
+                    ? `Quotidien & Communs (${cards.filter((c) => c.expansion === 'v2_everyday_commons_380').length})`
+                    : `Everyday & Commons (${cards.filter((c) => c.expansion === 'v2_everyday_commons_380').length})`}
+                </option>
+                <option value="legacy">
+                  {lang === 'fr'
+                    ? `Scientifiques & Boss (${cards.filter((c) => c.expansion !== 'v2_everyday_commons_380' && c.expansion !== 'v2_symmetric_pairs').length})`
+                    : `Scientists & Bosses (${cards.filter((c) => c.expansion !== 'v2_everyday_commons_380' && c.expansion !== 'v2_symmetric_pairs').length})`}
+                </option>
               </select>
 
               <div className="relative">

@@ -252,8 +252,49 @@ def load_all_cards_from_repo() -> list[dict]:
                 "quote": extract_field(block, "quote"),
                 "quote_en": en_info.get("quote_en") or extract_field(block, "quote"),
                 "holoStyle": extract_field(block, "holoStyle") or "emerald-earth",
-                "emblem": emblem or "biosphere",
-            })
+            "emblem": emblem or "biosphere",
+        })
+
+    sym_db = ROOT_DIR / "scripts" / "symmetric_pairs_db.json"
+    if sym_db.exists():
+        try:
+            sym_data = json.loads(sym_db.read_text(encoding="utf-8"))
+            sym_en = sym_data.get("translations_en", {})
+            for sc in sym_data.get("cards", []):
+                cid = sc.get("id", "")
+                if not cid or cid in seen_ids:
+                    continue
+                en_info = sym_en.get(cid, {})
+                is_sci = sc.get("faction") != "destroyers" and sc.get("v2Type", "unit") == "unit"
+                seen_ids.add(cid)
+                cards.append({
+                    "id": cid,
+                    "name": sc.get("name", ""),
+                    "name_en": en_info.get("name") or sc.get("name", ""),
+                    "years": sc.get("years", ""),
+                    "years_en": en_info.get("years") or sc.get("years", ""),
+                    "discipline": sc.get("discipline", ""),
+                    "discipline_en": en_info.get("discipline") or sc.get("discipline", ""),
+                    "distinction": sc.get("distinction", ""),
+                    "rarity": sc.get("rarity", "legendary"),
+                    "faction": sc.get("faction", "regenerators"),
+                    "cardType": sc.get("cardType") or ("scientist" if is_sci else "process"),
+                    "row": sc.get("row") or "biosphere",
+                    "power": int(sc.get("atk", 0)) + int(sc.get("hp", 0)),
+                    "mechanic": sc.get("mechanic", "none"),
+                    "abilityName": sc.get("abilityName", ""),
+                    "abilityName_en": en_info.get("abilityName") or sc.get("abilityName", ""),
+                    "abilityEffect": sc.get("abilityEffect", ""),
+                    "abilityEffect_en": en_info.get("abilityEffect") or sc.get("v2AbilityEn") or sc.get("abilityEffect", ""),
+                    "planetaryWarning": sc.get("planetaryWarning", ""),
+                    "planetaryWarning_en": en_info.get("planetaryWarning") or sc.get("planetaryWarning", ""),
+                    "quote": sc.get("quote", ""),
+                    "quote_en": en_info.get("quote") or sc.get("quote", ""),
+                    "holoStyle": sc.get("holoStyle") or "emerald-earth",
+                    "emblem": sc.get("emblem") or "biosphere",
+                })
+        except Exception as exc:
+            print(f"⚠️ Lecture symmetric_pairs_db.json ignorée : {exc}")
 
     return cards
 
@@ -588,6 +629,21 @@ CUSTOM_CARD_ART_DIRECTION = {
         "flattering, majestic Magic: The Gathering portrait of a charismatic 38-year-old Malagasy-French polymath (Ranaora Pascal) with natural warm confident eyes, "
         "wearing an elegant emerald-and-solar-gold linen-and-leather coastal archmage coat, standing on a panoramic cliff overlooking turquoise tropical ocean waves, "
         "Nosy Lonjo sugarloaf island, and ancient baobabs at golden sunrise, with a subtle glowing golden thermodynamic sun-astrolabe floating above his palm"
+    ),
+    "barrau-aurelien": (
+        "authentic, dignified waist-up environmental portrait of French astrophysicist Aurélien Barrau (long wavy dark-brown hair, gentle poetic expression, natural warm human eyes) "
+        "wearing a weathered forest-green and deep-indigo astronomical velvet cloak with bronze astrolabe clasps, standing in a sunlit alpine wildflower meadow at the edge of an ancient forest "
+        "opening onto a sweeping twilight sky where a distant golden-ringed relativistic black hole nebula shimmers softly above snow-capped peaks"
+    ),
+    "connes-alain": (
+        "authentic, dignified waist-up environmental portrait of French mathematician Alain Connes (glasses, warm intelligent smile, natural expressive human eyes) "
+        "wearing tailored sapphire-and-silver Rivendell-like scholar robes, standing on an open marble astronomical colonnade overlooking a serene twilight mirror-lake and starry Milky Way, "
+        "with subtle translucent golden noncommutative spectral polyhedra and harmonic wave-lines floating gently beside him"
+    ),
+    "rovelli-carlo": (
+        "authentic, dignified waist-up environmental portrait of theoretical physicist Carlo Rovelli (curly silver-grey hair, rimless glasses, warm thoughtful gaze, natural human eyes) "
+        "wearing an ochre-and-midnight-blue Renaissance-solarpunk scholar coat, standing on a sunlit Mediterranean stone terrace overlooking turquoise sea waves and golden horizon clouds, "
+        "observing a delicate luminous woven network of golden quantum spin-loops suspended above an antique brass hourglass"
     ),
 }
 

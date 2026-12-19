@@ -29,14 +29,21 @@ export default function ScientificArtwork({
   const uid = useId();
 
   if (customImage) {
+    const isPortraitUnit =
+      card &&
+      card.faction !== 'destroyers' &&
+      (card.v2Type === 'unit' || card.cardType === 'scientist');
+    const objPos = card?.imagePosition || (isPortraitUnit ? '50% 28%' : '50% 50%');
+
     return (
       <div className="w-full h-full relative overflow-hidden bg-slate-950 flex items-center justify-center">
         <img
           src={customImage}
           alt={card?.name || 'Illustration scientifique'}
+          style={{ objectPosition: objPos }}
           className="w-full h-full object-cover opacity-92"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/35 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-slate-950/20 pointer-events-none" />
       </div>
     );
   }

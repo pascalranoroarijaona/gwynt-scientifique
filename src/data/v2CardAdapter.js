@@ -4,6 +4,7 @@ import { GENERATED_CARD_IMAGES } from './generatedCardImages';
 import { GENERATED_CARD_BIOS } from './generatedCardBios';
 import { EVERYDAY_COMMONS_380 } from './everyday_commons_380';
 import { EVERYDAY_COMMONS_380_EN } from './everyday_commons_380_en';
+import { SYMMETRIC_PAIRS_CARDS } from './symmetricPairs';
 import { applyCardBalanceOverride } from './balanceOverrides';
 
 export const V2_KEYWORDS_META = {
@@ -479,6 +480,31 @@ export function adaptCardToV2(raw) {
   const faction = override?.faction || normalizeFaction(raw);
   const isReg = faction === 'regenerators';
 
+  // --- CAS 0 : Carte v2.0 native (ex: SYMMETRIC_PAIRS_CARDS créées par add_symmetric_card.py) ---
+  if (raw.isNativeV2 || raw.expansion === 'v2_symmetric_pairs') {
+    const v2Type = raw.v2Type || 'unit';
+    const cost = Math.max(1, Math.min(10, Number(raw.manaCost) || 3));
+    const atk = v2Type === 'unit' ? (Number(raw.atk) || 0) : 0;
+    const hp = v2Type === 'spell' ? 0 : (Number(raw.hp) || 3);
+    return {
+      ...raw,
+      id,
+      faction,
+      v2Type,
+      cardType: raw.cardType || v2Type,
+      v2Row: v2Type === 'common' ? 'commons' : v2Type === 'spell' ? 'spell' : 'front',
+      rarity: normalizeRarity(raw.rarity, cost),
+      manaCost: cost,
+      atk,
+      hp,
+      power: v2Type === 'spell' ? 0 : Math.max(1, atk + hp),
+      keywords: Array.isArray(raw.keywords) ? raw.keywords : [],
+      v2Effect: raw.v2Effect || {},
+      customImage: raw.customImage || GENERATED_CARD_IMAGES[id] || '',
+      shortBio: raw.shortBio || GENERATED_CARD_BIOS[id]?.fr || ''
+    };
+  }
+
   // --- CAS 1 : Carte issue de la nouvelle extension EVERYDAY_COMMONS_380 ---
   if (raw.expansion === 'v2_everyday_commons_380') {
     const domMeta = DOMAIN_METADATA[raw.domain] || DOMAIN_METADATA.noosphere;
@@ -671,7 +697,7 @@ export function adaptCardToV2(raw) {
 // ============================================================================
 
 const mergedCatalogMap = new Map();
-for (const c of [...ALL_BASE_CARDS, ...AI_OPPONENT_DECK, ...EVERYDAY_COMMONS_380]) {
+for (const c of [...ALL_BASE_CARDS, ...AI_OPPONENT_DECK, ...EVERYDAY_COMMONS_380, ...SYMMETRIC_PAIRS_CARDS]) {
   if (c && c.id && !mergedCatalogMap.has(c.id)) {
     mergedCatalogMap.set(c.id, applyCardBalanceOverride(adaptCardToV2(c)));
   }

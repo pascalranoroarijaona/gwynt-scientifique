@@ -4,10 +4,17 @@ import { Sparkles, Eye } from 'lucide-react';
 import HoloCard from './HoloCard';
 import CardBack from './CardBack';
 import { RARITIES } from '../data/cards';
+import { ALL_V2_CARDS } from '../data/v2CardAdapter';
 import { UI_TEXT } from '../i18n';
 import { playBoosterFlipSound, playCardHoverTease } from '../engine/soundEngine';
 
-export default function BoosterModal({ packCards, lang = 'fr', onClose, onOpenAnother }) {
+export default function BoosterModal({
+  packCards,
+  lang = 'fr',
+  totalCards = ALL_V2_CARDS.length,
+  onClose,
+  onOpenAnother
+}) {
   const t = UI_TEXT[lang] || UI_TEXT.fr;
   const [flippedMap, setFlippedMap] = useState({});
   const flippedRef = useRef({});
@@ -75,8 +82,8 @@ export default function BoosterModal({ packCards, lang = 'fr', onClose, onOpenAn
             <h3 className="font-serif text-xl sm:text-2xl font-bold text-amber-300 flex items-center gap-2">
               <Sparkles className="w-6 h-6 text-amber-400" />
               {lang === 'fr'
-                ? 'Booster Noosphère (730+ Cartes) — Cliquez pour révéler !'
-                : 'Noosphere Booster (730+ Cards) — Click to flip & reveal!'}
+                ? `Booster Noosphère (${totalCards} Cartes) — Cliquez pour révéler !`
+                : `Noosphere Booster (${totalCards} Cards) — Click to flip & reveal!`}
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
               {lang === 'fr'

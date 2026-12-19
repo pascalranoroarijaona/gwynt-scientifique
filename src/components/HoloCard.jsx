@@ -482,7 +482,7 @@ export default function HoloCard({
       {/* Illustration + Pastilles de Mots-Clés v2.0 */}
       <div
         className={`relative rounded-lg overflow-hidden border border-amber-500/30 shrink-0 ${
-          forPrint ? 'h-[18.5mm] my-1' : 'h-[108px] my-1'
+          forPrint ? 'h-[20.5mm] my-1' : 'h-[122px] my-1'
         }`}
       >
         <ScientificArtwork
@@ -493,14 +493,14 @@ export default function HoloCard({
         />
 
         {activeKeywords.length > 0 && (
-          <div className="absolute top-1 left-1.5 right-1.5 flex flex-wrap gap-1">
+          <div className="absolute top-1 left-1 right-1 flex flex-wrap gap-1">
             {activeKeywords.map((kw) => {
               const meta = V2_KEYWORDS_META[kw];
               if (!meta) return null;
               return (
                 <span
                   key={kw}
-                  className={`px-1.5 py-0.2 rounded text-[7.8px] font-extrabold uppercase tracking-wide border backdrop-blur-sm ${meta.color}`}
+                  className={`px-1.5 py-0 rounded text-[7.2px] leading-tight font-extrabold uppercase tracking-wide border backdrop-blur-sm opacity-90 ${meta.color}`}
                 >
                   {meta.icon} {lang === 'en' ? meta.en : meta.fr}
                 </span>

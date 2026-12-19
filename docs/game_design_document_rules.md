@@ -84,13 +84,24 @@ Le premier joueur qui réduit les **30 PV** du Héros adverse à **0** remporte 
 
 ---
 
-## 6. Architecture du Catalogue (730+ Cartes)
+## 6. Architecture du Catalogue (<!-- AUTO-TOTAL -->738<!-- /AUTO-TOTAL --> Cartes — Synchronisé Dynamiquement)
 
-| Catégorie | Volume Cible | Coût Mana | Rôle & Identité Visuelle |
+<!-- AUTO-GDD-CATALOG:START -->
+| Catégorie | Volume Exact | Coût Mana | Rôle & Identité Visuelle |
 | :--- | :---: | :---: | :--- |
-| **Citoyens & Gestes du Quotidien** | ~220 cartes | 1 – 3 Mana | Humour, vie concrète, *Élan Quotidien*, *Initiative*, *Gardien* léger |
-| **Communs & Anti-Communs** | ~130 cartes | 1 – 5 Mana | Permanents de la 2e ligne : soins, moteurs de pioche, réductions de coût, taxes |
-| **Sorts & Événements** | ~140 cartes | 1 – 6 Mana | Pioche, *Exil / Retrait du jeu*, soins, buffs d'équipe, retournements de plateau |
-| **Chercheurs, Ingénieurs & Machines** | ~160 cartes | 3 – 7 Mana | Cœur tactique du mid-game, synergies de limites planétaires |
-| **Légendes Scientifiques & Boss** | ~80 cartes | 7 – 10 Mana | Prix Nobel, Médailles Fields, John Nash (10M `10/11` = 21 !), Boss Extractivistes |
-| **TOTAL** | **730+ cartes** | **1 – 10 Mana** | **100 % jouables en Deck 30 cartes et en mode Booster** |
+| **Citoyens & Gestes du Quotidien (Unités)** | **234 cartes** | 1 – 3 Mana | Vie concrète, *Élan Quotidien*, *Initiative*, *Gardien* léger |
+| **Communs & Anti-Communs (2e Ligne)** | **149 cartes** | 1 – 5 Mana | Permanents à Durabilité : soins, pioche, réductions de coût, auras |
+| **Sorts & Événements** | **146 cartes** | 1 – 6 Mana | Pioche, *Exil / Retrait du jeu*, soins, retournements de plateau |
+| **Chercheurs, Ingénieurs & Machines (Unités)** | **142 cartes** | 4 – 6 Mana | Cœur tactique du mid-game, synergies de limites planétaires |
+| **Légendes Scientifiques, Mythiques (21) & Boss** | **67 cartes** | 7 – 10 Mana | Prix Nobel, Médailles Fields, Barrau, Connes, Rovelli, Nash (21), Moloch (21) |
+| **TOTAL DYNAMIQUE (364 🌱 / 374 🔥)** | **738 cartes** | **1 – 10 Mana** | **Dont 6 cartes en Paires Symétriques (3 paires) • 82.9 % en 1–5M** |
+<!-- AUTO-GDD-CATALOG:END -->
+
+---
+
+## 7. Loi d'Extension par Paires Symétriques (`1 Régénérateur ↔ 1 Destroyeur`)
+
+Afin de préserver l'équilibre structurel entre factions lors de l'évolution du jeu :
+1. **Parité de Création (`scripts/add_symmetric_card.py`) :** Toute nouvelle carte ajoutée dans un camp génère simultanément sa carte miroir dans le camp opposé au **même coût en Mana** et au **même type** (`unit`, `common` ou `spell`), enregistrée dans `src/data/symmetricPairs.js` et `symmetricPairs_en.js`.
+2. **Éthique Asymétrique :** Les nouvelles cartes Régénérateurs peuvent honorer des scientifiques réels documentés via Wikipédia et Wikimedia Commons (*Aurélien Barrau, Alain Connes, Carlo Rovelli...*), tandis que leurs miroirs Destroyeurs représentent exclusivement des **verrous systémiques, biais cognitifs, instruments financiers opaques ou infrastructures extractives** (aucun individu réel ciblé).
+3. **Synchronisation & Certification :** Chaque ajout déclenche automatiquement `scripts/sync_doc_counts.mjs` pour mettre à jour les compteurs du `README.md` et du présent document, avant certification statistique sur 1 000 000+ de matchs via `scripts/rebalance_1m.mjs`.

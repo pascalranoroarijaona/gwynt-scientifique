@@ -1241,6 +1241,7 @@ export function applyCardBalanceOverride(card, overrideMap = CARD_BALANCE_OVERRI
 
     fs.writeFileSync(targetJs, newFileContent, 'utf-8');
     console.log(`Patch appliqué en direct dans : src/data/balanceOverrides.js (${Object.keys(overrides).length} cartes ajustées) !`);
+    await import('./sync_doc_counts.mjs');
   }
 }
 

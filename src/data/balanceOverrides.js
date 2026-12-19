@@ -1,5 +1,5 @@
 // src/data/balanceOverrides.js
-// Mis à jour automatiquement par scripts/rebalance_1m.mjs (1 000 000 matchs)
+// Mis à jour automatiquement par scripts/rebalance_1m.mjs (10 000 000 matchs)
 
 export const ENGINE_BALANCE_CONFIG = {
   "p1Round1Draw": 0,
@@ -109,11 +109,11 @@ export const CARD_BALANCE_OVERRIDES = {
   },
   "v2-novel_entities-dest-13": {
     "atk": 6,
-    "hp": 6
+    "hp": 5
   },
   "v2-noosphere-dest-13": {
     "atk": 6,
-    "hp": 6
+    "hp": 5
   },
   "v2-dest-quot-23": {
     "hp": 4
@@ -126,7 +126,7 @@ export const CARD_BALANCE_OVERRIDES = {
   },
   "v2-land-dest-13": {
     "atk": 6,
-    "hp": 6
+    "hp": 5
   },
   "des-015": {
     "atk": 6
@@ -136,62 +136,79 @@ export const CARD_BALANCE_OVERRIDES = {
   },
   "v2-biogeochem-dest-13": {
     "atk": 6,
-    "hp": 6
+    "hp": 5
   },
   "v2-climate-dest-13": {
     "atk": 6,
-    "hp": 6
+    "hp": 5
   },
   "v2-ozone-dest-13": {
     "atk": 6,
-    "hp": 6
+    "hp": 5
   },
   "des-155": {
     "atk": 7
   },
   "v2-aerosols-dest-13": {
     "atk": 6,
-    "hp": 6
+    "hp": 5
   },
   "v2-biosphere-dest-13": {
     "atk": 6,
-    "hp": 6
+    "hp": 5
   },
   "des-195": {
     "atk": 7
   },
   "econ-des-06": {
-    "atk": 5
+    "atk": 4,
+    "hp": 4
+  },
+  "des-sym-opaque-derivatives": {
+    "atk": 6,
+    "hp": 5
+  },
+  "v2-reg-com-18": {
+    "hp": 6
+  },
+  "v2-climate-reg-07": {
+    "hp": 5
+  },
+  "v2-reg-com-05": {
+    "hp": 4
+  },
+  "v2-dest-quot-01": {
+    "hp": 2
   }
 };
 
 export const LAST_1M_REPORT = {
-  "date": "2026-12-13",
-  "totalMatches": 1000000,
-  "speedMatchesPerSec": 209161,
-  "regWinRate": 51.06,
-  "desWinRate": 48.94,
-  "p1WinRate": 52.89,
-  "p2WinRate": 47.11,
-  "avgRounds": 9.88,
-  "manaEfficiencyPct": 92,
+  "date": "2026-12-19",
+  "totalMatches": 10000000,
+  "speedMatchesPerSec": 306061,
+  "regWinRate": 49.98,
+  "desWinRate": 50.02,
+  "p1WinRate": 53.12,
+  "p2WinRate": 46.88,
+  "avgRounds": 9.85,
+  "manaEfficiencyPct": 91.9,
   "lowCostPlayedPct": 86.3,
-  "patchedCardsCount": 35,
+  "patchedCardsCount": 40,
   "matchupMatrix": {
     "reg-everyday-commons": {
-      "dest-consumer-blitz": 60.9,
-      "dest-techno-monopoly": 63.8,
-      "dest-petro-leviathan": 39.6
+      "dest-consumer-blitz": 56.9,
+      "dest-techno-monopoly": 59.8,
+      "dest-petro-leviathan": 33.5
     },
     "reg-thermo-audit": {
-      "dest-consumer-blitz": 89.4,
-      "dest-techno-monopoly": 63.1,
-      "dest-petro-leviathan": 63.5
+      "dest-consumer-blitz": 87.5,
+      "dest-techno-monopoly": 61.2,
+      "dest-petro-leviathan": 60.2
     },
     "reg-agro-elan": {
-      "dest-consumer-blitz": 63.3,
-      "dest-techno-monopoly": 36.2,
-      "dest-petro-leviathan": 34.4
+      "dest-consumer-blitz": 63.1,
+      "dest-techno-monopoly": 36,
+      "dest-petro-leviathan": 34.2
     }
   }
 };

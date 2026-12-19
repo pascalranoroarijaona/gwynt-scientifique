@@ -14,7 +14,8 @@ import {
   Atom,
   Flame
 } from 'lucide-react';
-import { V2_KEYWORDS_META } from '../data/v2CardAdapter';
+import { ALL_V2_CARDS, V2_KEYWORDS_META } from '../data/v2CardAdapter';
+import { SYMMETRIC_PAIRS_CARDS } from '../data/symmetricPairs';
 import { ENGINE_BALANCE_CONFIG, LAST_1M_REPORT } from '../data/balanceOverrides';
 
 /**
@@ -302,7 +303,12 @@ function buildRuleSections(lang, cfg, cardsCount) {
           {
             ref: '9.1',
             heading: 'Offline Empirical Bayes Architecture (rebalance_1m.mjs)',
-            body: 'To keep printed A4 sheets and all browsers synchronized on a single canonical ruleset, card balancing runs offline across all CPU cores via Node worker_threads: 500,000 Championship matches (3×3 archetype matrix × P1/P2) + 500,000 Open-Meta matches (stratified 30-card deck sampling across all 732 cards).'
+            body: `To keep printed A4 sheets and all browsers synchronized on a single canonical ruleset, card balancing runs offline across all CPU cores via Node worker_threads: 500,000 Championship matches (3×3 archetype matrix × P1/P2) + 500,000 Open-Meta matches (stratified 30-card deck sampling across all ${cardsCount} cards).`
+          },
+          {
+            ref: '9.3',
+            heading: 'Symmetric Pair Expansion Invariant (1 Regenerator ↔ 1 Destroyer)',
+            body: `Every catalog addition via scripts/add_symmetric_card.py enforces 1-to-1 faction parity at identical Mana cost and card type (currently ${SYMMETRIC_PAIRS_CARDS.length} symmetric-pair cards, i.e. ${Math.floor(SYMMETRIC_PAIRS_CARDS.length / 2)} pairs), keeping Regenerators and Destroyers structurally balanced while targeting systemic locks rather than individuals.`
           },
           {
             ref: '9.2',
@@ -588,7 +594,12 @@ function buildRuleSections(lang, cfg, cardsCount) {
         {
           ref: '9.1',
           heading: 'Architecture Hors-Ligne Multi-Threads (scripts/rebalance_1m.mjs)',
-          body: 'Afin que tous les joueurs et toutes les planches A4 imprimées partagent exactement les mêmes statistiques canoniques, l’équilibrage est calculé hors-ligne sur l’ensemble des cœurs CPU via Node.js worker_threads : 500 000 duels Championnat (matrice 3×3 des 6 archétypes × J1/J2) + 500 000 duels Open-Meta (échantillonnage stratifié de decks de 30 cartes couvrant les 732 cartes).'
+          body: `Afin que tous les joueurs et toutes les planches A4 imprimées partagent exactement les mêmes statistiques canoniques, l’équilibrage est calculé hors-ligne sur l’ensemble des cœurs CPU via Node.js worker_threads : 500 000 duels Championnat (matrice 3×3 des 6 archétypes × J1/J2) + 500 000 duels Open-Meta (échantillonnage stratifié de decks de 30 cartes couvrant les ${cardsCount} cartes).`
+        },
+        {
+          ref: '9.3',
+          heading: 'Invariant d’Extension par Paires Symétriques (1 Régénérateur ↔ 1 Destroyeur)',
+          body: `Toute extension du catalogue via scripts/add_symmetric_card.py génère simultanément une carte Régénérateur et son miroir systémique Destroyeur au même coût en Mana (actuellement ${SYMMETRIC_PAIRS_CARDS.length} cartes dans symmetricPairs.js, soit ${Math.floor(SYMMETRIC_PAIRS_CARDS.length / 2)} paires), puis synchronise automatiquement la documentation avant certification.`
         },
         {
           ref: '9.2',
@@ -601,7 +612,7 @@ function buildRuleSections(lang, cfg, cardsCount) {
 }
 
 export default function OfficialRulebook({
-  cardsCount = 732,
+  cardsCount = ALL_V2_CARDS.length,
   lang = 'fr',
   onNavigateTab = null
 }) {

@@ -4,11 +4,15 @@ import { EXPANSION_300_EN } from './data/expansion_300_en';
 import { DESTROYERS_15_BOSSES_EN } from './data/destroyers_15_bosses';
 import { GENERATED_CARD_BIOS } from './data/generatedCardBios';
 import { EVERYDAY_COMMONS_380_EN } from './data/everyday_commons_380_en';
+import { SYMMETRIC_PAIRS_EN } from './data/symmetricPairs_en';
+import { ALL_V2_CARDS } from './data/v2CardAdapter';
+
+const CATALOG_COUNT = ALL_V2_CARDS.length;
 
 export const UI_TEXT = {
   fr: {
     subtitleTag: 'L’Âge des Communs • TCG v2.0',
-    headerDesc: '730+ Cartes • Deck de 30 Cartes • 30 PV • +2 Mana / Tour • Du Quotidien aux Prix Nobel',
+    headerDesc: `${CATALOG_COUNT} Cartes • Deck de 30 Cartes • 30 PV • +2 Mana / Tour • Du Quotidien aux Prix Nobel`,
     tabs: {
       collection: 'Grimoire',
       deckbuilder: 'Deck 30',
@@ -78,7 +82,7 @@ export const UI_TEXT = {
       urlPlaceholder: '...ou coller une URL d’image',
       saveChanges: 'Enregistrer les modifications',
       forgeAdd: 'Forger & Ajouter au Grimoire',
-      resetDefault: 'Réinitialiser le catalogue (730+ cartes)',
+      resetDefault: `Réinitialiser le catalogue (${CATALOG_COUNT} cartes)`,
       previewTitle: 'Aperçu Holographique TCG en Direct',
       previewDesc: 'Survolez la carte pour vérifier son Cristal de Mana, ses mots-clés et ses badges ATK/PV',
       customListTitle: 'Vos cartes forgées sur mesure'
@@ -97,7 +101,7 @@ export const UI_TEXT = {
   },
   en: {
     subtitleTag: 'Age of the Commons • TCG v2.0',
-    headerDesc: '730+ Cards • 30-Card Decks • 30 HP • +2 Mana / Turn • From Everyday Habits to Nobel Legends',
+    headerDesc: `${CATALOG_COUNT} Cards • 30-Card Decks • 30 HP • +2 Mana / Turn • From Everyday Habits to Nobel Legends`,
     tabs: {
       collection: 'Codex',
       deckbuilder: 'Deck 30',
@@ -167,7 +171,7 @@ export const UI_TEXT = {
       urlPlaceholder: '...or paste an image URL',
       saveChanges: 'Save Changes',
       forgeAdd: 'Forge & Add to Codex',
-      resetDefault: 'Reset Full Catalog (730+ cards)',
+      resetDefault: `Reset Full Catalog (${CATALOG_COUNT} cards)`,
       previewTitle: 'Live 3D TCG Holographic Preview',
       previewDesc: 'Hover over the card to check its Mana Crystal, keywords, and ATK/HP badges',
       customListTitle: 'Your Custom Forged Cards'
@@ -342,7 +346,8 @@ export const CARD_TRANSLATIONS_EN = {
   ...GENERATED_TRANSLATIONS_EN,
   ...EXPANSION_300_EN,
   ...DESTROYERS_15_BOSSES_EN,
-  ...EVERYDAY_COMMONS_380_EN
+  ...EVERYDAY_COMMONS_380_EN,
+  ...SYMMETRIC_PAIRS_EN
 };
 
 export function localizeCard(card, lang = 'fr') {

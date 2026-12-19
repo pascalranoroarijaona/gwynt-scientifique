@@ -313,7 +313,8 @@ export default function DeckBuilder30({
         if (typeFilter !== 'all' && c.v2Type !== typeFilter) return false;
         if (keywordFilter !== 'all' && !(c.keywords || []).includes(keywordFilter)) return false;
         if (setFilter === 'everyday' && c.expansion !== 'v2_everyday_commons_380') return false;
-        if (setFilter === 'legacy' && c.expansion === 'v2_everyday_commons_380') return false;
+        if (setFilter === 'symmetric' && c.expansion !== 'v2_symmetric_pairs') return false;
+        if (setFilter === 'legacy' && (c.expansion === 'v2_everyday_commons_380' || c.expansion === 'v2_symmetric_pairs')) return false;
 
         if (q) {
           const loc = localizeCard(c, lang);
@@ -505,9 +506,24 @@ export default function DeckBuilder30({
                 onChange={(e) => setSetFilter(e.target.value)}
                 className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-emerald-200 font-semibold"
               >
-                <option value="all">{lang === 'en' ? 'All Sets (730+)' : 'Tout le Catalogue (730+)'}</option>
-                <option value="everyday">{lang === 'en' ? 'Everyday & Commons (380)' : 'Quotidien & Communs (380)'}</option>
-                <option value="legacy">{lang === 'en' ? 'Scientists & Bosses (350)' : 'Scientifiques & Boss (350)'}</option>
+                <option value="all">
+                  {lang === 'en' ? `All Sets (${catalog.length})` : `Tout le Catalogue (${catalog.length})`}
+                </option>
+                <option value="symmetric">
+                  {lang === 'en'
+                    ? `Symmetric Pairs (${catalog.filter((c) => c.expansion === 'v2_symmetric_pairs').length})`
+                    : `Paires Symétriques (${catalog.filter((c) => c.expansion === 'v2_symmetric_pairs').length})`}
+                </option>
+                <option value="everyday">
+                  {lang === 'en'
+                    ? `Everyday & Commons (${catalog.filter((c) => c.expansion === 'v2_everyday_commons_380').length})`
+                    : `Quotidien & Communs (${catalog.filter((c) => c.expansion === 'v2_everyday_commons_380').length})`}
+                </option>
+                <option value="legacy">
+                  {lang === 'en'
+                    ? `Scientists & Bosses (${catalog.filter((c) => c.expansion !== 'v2_everyday_commons_380' && c.expansion !== 'v2_symmetric_pairs').length})`
+                    : `Scientifiques & Boss (${catalog.filter((c) => c.expansion !== 'v2_everyday_commons_380' && c.expansion !== 'v2_symmetric_pairs').length})`}
+                </option>
               </select>
 
               <div className="relative flex-1 min-w-[170px]">
